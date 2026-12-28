@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纯本地 CSV 乱码修复 (GBK↔UTF-8)、脏数据去重与标准 Excel 导出器 · 小沭工具工坊</title>
+  <meta name="description" content="免费纯本地浏览器 CSV 乱码修复与表格清洗工具：自动识别 GB18030 / GBK 与 UTF-8 编码彻底解决 Excel 打开 CSV 中文乱码，一键清理空格、统一 YYYY-MM-DD 日期、提取纯数字金额、剔除空行与重复行并导出 UTF-8-BOM 标准 CSV。">
+  <meta name="keywords" content="CSV乱码修复,GBK转UTF8,Excel打开CSV乱码,CSV去重清洗,纯本地表格清洗,UTF8 BOM导出">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/studio.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "纯本地 CSV 乱码修复与脏数据去重清洗器",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+    "description": "纯浏览器本地运行的 CSV/TSV 编码自动识别修复（GBK/GB18030 与 UTF-8）、日期与金额格式规范化、空行重复行剔除及 Excel UTF-8-BOM 导出工具。"
+  }
+  </script>
+  <style>
+    .clean-rules-grid {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 18px;
+    }
+    .rule-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .rule-toggle input {
+      margin-top: 3px;
+      accent-color: var(--ink);
+      flex-shrink: 0;
+    }
+    .rule-sub {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .encoding-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .cell-fixed {
+      background: var(--emerald-soft);
+      border-radius: 5px;
+      padding: 2px 6px;
+      color: var(--emerald);
+      font-weight: 550;
+      display: inline-block;
+    }
+    .diff-old {
+      display: block;
+      font-size: 11px;
+      color: var(--rose);
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+    .diff-new {
+      display: block;
+      font-size: 12.5px;
+      color: var(--emerald);
+      font-weight: 600;
+    }
+    .row-removed {
+      background: #FFF6F7;
+      color: var(--ink-secondary);
+    }
+    .row-removed td:first-child {
+      box-shadow: inset 3px 0 0 var(--rose);
+    }
+    .funnel-actions-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 960px) {
+      .clean-rules-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .clean-rules-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">XiaoShu Studio</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="../index.html#software">桌面软件</a>
+        <a class="nav-link is-active" href="excel-csv-cleaner.html">在线免费工具</a>
+        <a class="nav-link" href="../index.html#b2b-services">定制交付</a>
+        <a class="nav-link" href="../openclaw-guide.html">云端部署指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-sm btn-secondary btn-desktop-only" href="invoice-xml-check.html">
+          切换 · 数电票 XML 查验器
+        </a>
+        <button id="navToggle" class="nav-toggle" type="button" aria-label="切换导航菜单" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileNav" class="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-list">
+        <a class="nav-link" href="../index.html">返回工坊首页</a>
+        <a class="nav-link" href="watermark-studio.html">证件防盗水印器</a>
+        <a class="nav-link" href="id-photo-maker.html">证件照裁剪换底排版</a>
+        <a class="nav-link is-active" href="excel-csv-cleaner.html">CSV 乱码修复清洗器</a>
+        <a class="nav-link" href="subtitle-toolkit.html">SRT/VTT 字幕工具箱</a>
+        <a class="nav-link" href="qrcode-studio.html">永久二维码生成器</a>
+        <a class="nav-link" href="invoice-xml-check.html">数电票 XML 查验器</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="tool-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="../index.html">小沭工具工坊</a>
+          <span>/</span>
+          <span>在线免费工具</span>
+          <span>/</span>
+          <span style="color: var(--ink);">CSV 乱码修复 (GBK↔UTF-8) 与脏数据清洗器</span>
+        </nav>
+
+        <div class="tool-head-row">
+          <div class="tool-head-title">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              TEXTDECODER GB18030 / UTF-8 · 零上传财务数据清洗
+            </div>
+            <h1>CSV 乱码修复、脏数据去重与标准 Excel 导出器</h1>
+            <p class="section-desc">
+              专治中国版 Excel / WPS 打开银行流水、ERP 订单与平台报表时的中文乱码难题。纯浏览器本地自动检测 <code>GB18030 (GBK)</code> / <code>UTF-8</code> 编码，一键统一日期与货币数值、剔除空行及重复行，导出双击直开零乱码的 <code>UTF-8-BOM</code> CSV。
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="badge badge--emerald">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              财务报表零上传
+            </span>
+            <span class="badge">UTF-8-BOM 双击无乱码</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--first" style="padding-top: 0;">
+      <div class="container">
+        <div class="tool-panel">
+          <!-- Dropzone -->
+          <div id="csvDropzone" class="dropzone" tabindex="0" role="button" aria-label="点击或拖拽 CSV 或 TSV 文件到此区域">
+            <input id="csvFileInput" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+            <div class="dropzone-icon">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+            </div>
+            <div class="dropzone-title">将 .csv / .tsv 报表文件拖拽到此处，或点击选择本地文件</div>
+            <div class="dropzone-sub">自动识别 GBK / GB18030 与 UTF-8 字节流，支持十万级单元格纯内存高速清洗</div>
+            <div class="dropzone-actions">
+              <button id="btnSelectCsv" class="btn btn-primary btn-sm" type="button">
+                选择本地 CSV / TSV 文件
+              </button>
+              <button id="btnLoadMessyCsv" class="btn btn-secondary btn-sm" type="button">
+                <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                载入真实 GBK 乱码脏数据示例一键体验
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label"><span>编码检测与分隔符</span></div>
+              <div id="kpiEncoding" class="kpi-value" style="font-size: 18px;">等待载入</div>
+              <div id="kpiDelim" class="kpi-sub">支持 GB18030 / UTF-8 自动识别</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span>有效数据行（清洗前 → 后）</span></div>
+              <div id="kpiRows" class="kpi-value num" style="font-size: 20px;">0 → 0 行</div>
+              <div id="kpiCols" class="kpi-sub">不含表头行</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span>剔除空行与重复行</span></div>
+              <div id="kpiRemoved" class="kpi-value num" style="font-size: 20px;">0 行</div>
+              <div id="kpiRemovedSub" class="kpi-sub">空行 0 · 重复行 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span>单元格格式规范修复</span></div>
+              <div id="kpiFixedCells" class="kpi-value num" style="font-size: 20px; color: var(--emerald);">0 处</div>
+              <div class="kpi-sub">空格 / 日期 / 货币数值自动清洗</div>
+            </div>
+          </div>
+
+          <!-- Cleaning Pipeline Rules -->
+          <div class="clean-rules-grid" aria-label="数据清洗规则">
+            <label class="rule-toggle">
+              <input id="optTrim" type="checkbox" checked>
+              <span>
+                <strong>清理首尾空格与全角空格</strong>
+                <span class="rule-sub">移除首尾空白、全角 <code>\u3000</code> 并折叠多余连续空格</span>
+              </span>
+            </label>
+            <label class="rule-toggle">
+              <input id="optDates" type="checkbox" checked>
+              <span>
+                <strong>统一日期为 YYYY-MM-DD</strong>
+                <span class="rule-sub">自动标准化 <code>2026/1/5</code>、<code>2026年1月5日</code>、<code>2026.01.05</code></span>
+              </span>
+            </label>
+            <label class="rule-toggle">
+              <input id="optCurrency" type="checkbox" checked>
+              <span>
+                <strong>清洗货币符号为纯数值</strong>
+                <span class="rule-sub">如 <code>¥1,280.00元</code> / <code>RMB 890</code> → <code>1280.00</code> / <code>890.00</code></span>
+              </span>
+            </label>
+            <label class="rule-toggle">
+              <input id="optBlankRows" type="checkbox" checked>
+              <span>
+                <strong>剔除纯空白行</strong>
+                <span class="rule-sub">过滤整行全为空白字符或纯逗号的无效空行</span>
+              </span>
+            </label>
+            <label class="rule-toggle">
+              <input id="optDedup" type="checkbox" checked>
+              <span>
+                <strong>剔除完全重复数据行</strong>
+                <span class="rule-sub">基于清洗后的整行内容精准去重（保留首次出现）</span>
+              </span>
+            </label>
+            <label class="rule-toggle">
+              <input id="optFirstHeader" type="checkbox" checked>
+              <span>
+                <strong>首行作为表头锁定</strong>
+                <span class="rule-sub">保留表头结构，仅对数据主体执行去重与行号统计</span>
+              </span>
+            </label>
+          </div>
+
+          <!-- Encoding / View / Export Toolbar -->
+          <div class="encoding-bar">
+            <div class="toolbar-group">
+              <label for="encodingSelect" style="font-size: 13px; color: var(--ink-secondary); font-weight: 550;">输入编码</label>
+              <select id="encodingSelect" class="select">
+                <option value="auto" selected>自动检测 (UTF-8 / GB18030)</option>
+                <option value="gb18030">强制 GB18030 / GBK（修复 Excel 乱码）</option>
+                <option value="utf-8">强制 UTF-8</option>
+              </select>
+
+              <label for="delimSelect" style="font-size: 13px; color: var(--ink-secondary); font-weight: 550;">分隔符</label>
+              <select id="delimSelect" class="select">
+                <option value="auto" selected>自动识别</option>
+                <option value=",">逗号 (CSV)</option>
+                <option value="tab">制表符 (TSV)</option>
+                <option value=";">分号 (;)</option>
+              </select>
+
+              <div class="filter-pills" role="tablist" aria-label="视图模式">
+                <button class="filter-pill is-active" type="button" data-view="clean">清洗结果 (<span id="cntClean">0</span>)</button>
+                <button class="filter-pill" type="button" data-view="diff">修复对比 (Diff)</button>
+                <button class="filter-pill" type="button" data-view="removed">已剔除行 (<span id="cntRemoved">0</span>)</button>
+              </div>
+            </div>
+
+            <div class="toolbar-group">
+              <button id="btnCopyTsv" class="btn btn-secondary btn-sm" type="button" disabled>
+                复制并粘贴进 Excel
+              </button>
+              <button id="btnExportCleanCsv" class="btn btn-primary btn-sm" type="button" disabled>
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                导出 Excel 兼容 CSV (UTF-8-BOM)
+              </button>
+              <button id="btnClearCsv" class="btn btn-ghost btn-sm" type="button" disabled>
+                清空
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Data Table -->
+        <div class="table-wrap">
+          <table class="data-table" id="csvDataTable">
+            <thead id="csvTableHead">
+              <tr>
+                <th>状态</th>
+                <th>数据预览区</th>
+              </tr>
+            </thead>
+            <tbody id="csvTableBody">
+              <tr>
+                <td colspan="2" class="empty-state">
+                  尚未载入表格文件。拖入您的 <code>.csv</code> / <code>.tsv</code> 报表，或点击上方「载入真实 GBK 乱码脏数据示例一键体验」，即可实时查看 GBK 自动解码、日期/货币规范化对比与一键去重导出。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Restrained Desktop + B2B Funnel -->
+        <div class="funnel-callout">
+          <div class="funnel-callout-text">
+            <strong>需要批量汇总 PDF / OFD / XML 数电票生成 4 表财务 Excel，或需要定制多源对账清洗流水线？</strong>
+            桌面离线版 BillCraft 票据工坊支持全格式发票一键汇总去重与 A4 拼版打印（¥19.9 终身买断）；复杂跨表对账与历史脏数据治理可查看我们的 B2B 数据脚本定制交付。
+          </div>
+          <div class="funnel-actions-wrap">
+            <a class="btn btn-secondary" href="../index.html#billcraft">
+              查看 BillCraft 票据工坊
+              <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="../index.html#b2b-services">
+              查看 B2B 数据定制服务
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16"/>
+              <path d="M4 12h10"/>
+              <path d="M4 17h16"/>
+              <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+            </svg>
+          </span>
+          <span>小沭工具工坊</span>
+        </a>
+        <div class="footer-links">
+          <a href="../index.html">返回首页</a>
+          <a href="watermark-studio.html">证件防盗水印器</a>
+          <a href="id-photo-maker.html">证件照换底排版</a>
+          <a href="excel-csv-cleaner.html">CSV 乱码修复清洗</a>
+          <a href="subtitle-toolkit.html">SRT/VTT 字幕工具</a>
+          <a href="qrcode-studio.html">永久二维码生成</a>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>本页全部编码转换与数据去重在浏览器本地内存完成，绝不上传任何业务报表</span>
+        <span>小沭工具工坊 · XiaoShu Studio</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/site.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      // Authentic GB18030-encoded messy Chinese sales CSV (fails strict UTF-8, decodes cleanly as GB18030)
+      var DEMO_GB18030_B64 =
+        "tqm1pbHgusUsz8K1pcjVxtosv827p8P7s8YsyczGt8DgxL8ss8m9u73wtu4swarPtbXnu7AssbjXogogIFhTLTIwMjYwMTAxICwyMDI2LzEvNSyhocnPuqPQx7O9v8a8vNPQz965q8u+ICzXwMPmyO28/srayKgsIoEwhDYxLDI4MC4wMNSqIiwgMTM4IDAwMTMgODAwMSAsytfF+rLJuboKWFMtMjAyNjAxMDIsMjAyNsTqMdTCOMjVLLq81t3H4LrMyei8xrmk1/fK0iy2qNbGvcWxvr27uLYsIqOkIDMsNDUwLjUiLDEzOS0wMDEzLTgwMDIsICDS0b+qvt/K/bXn16jGsSAKLCwsLCwsClhTLTIwMjYwMTAyLDIwMjbE6jHUwjjI1Sy6vNbdx+C6zMnovMa5pNf3ytIstqjWxr3Fsb69u7i2LCKjpCAzLDQ1MC41IiwxMzktMDAxMy04MDAyLCAg0tG/qr7fyv2159eoxrEgClhTLTIwMjYwMTAzLDIwMjYuMDEuMTIsICCxsb6p1qrQ0LLGy7DXydGvICxCaWxsQ3JhZnQgzcW207DmLFJNQiA4OTAsMTM2MDAxMzgwMDMsserXvL27uLYKWFMtMjAyNjAxMDQsMjAyNi0xLTE1LMnu29rOorniv+e+s7XnycwsU3ViQ3JhZnQg19bEu7f+zvEsIoEwhDYyLDYwMC4wMCIsMTM3IDAwMTMgODAwNCzLq9PvvqvS6wogICAsICwgLCAsICwgLApYUy0yMDI2MDEwNSwyMDI2LzAxLzE4LLPJtry99bPHtKvDvdPQz965q8u+LERvY0ZvcmdlIMX6wb/K2sioLCKjpDEsNDkw1KoiLDEzNTAwMTM4MDA1LNX9s6O56bW1ClhTLTIwMjYwMTAzLDIwMjYuMDEuMTIsICCxsb6p1qrQ0LLGy7DXydGvICxCaWxsQ3JhZnQgzcW207DmLFJNQiA4OTAsMTM2MDAxMzgwMDMsserXvL27uLYKWFMtMjAyNjAxMDYsMjAyNsTqMdTCMjLI1Sy549bd1Ma3q7mp06bBtLncwO0sxOq2yMr9vt3H5c+0LCKBMIQ2NCw5ODAuMDDUqiIsMTM0MDAxMzgwMDYsILqsUERG0enK1bGouOYK";
+
+      var el = function (id) { return document.getElementById(id); };
+      var dropzone = el("csvDropzone");
+      var fileInput = el("csvFileInput");
+      var btnSelectCsv = el("btnSelectCsv");
+      var btnLoadMessyCsv = el("btnLoadMessyCsv");
+      var btnExportCleanCsv = el("btnExportCleanCsv");
+      var btnCopyTsv = el("btnCopyTsv");
+      var btnClearCsv = el("btnClearCsv");
+
+      var optTrim = el("optTrim");
+      var optDates = el("optDates");
+      var optCurrency = el("optCurrency");
+      var optBlankRows = el("optBlankRows");
+      var optDedup = el("optDedup");
+      var optFirstHeader = el("optFirstHeader");
+      var encodingSelect = el("encodingSelect");
+      var delimSelect = el("delimSelect");
+
+      var kpiEncoding = el("kpiEncoding");
+      var kpiDelim = el("kpiDelim");
+      var kpiRows = el("kpiRows");
+      var kpiCols = el("kpiCols");
+      var kpiRemoved = el("kpiRemoved");
+      var kpiRemovedSub = el("kpiRemovedSub");
+      var kpiFixedCells = el("kpiFixedCells");
+      var cntClean = el("cntClean");
+      var cntRemoved = el("cntRemoved");
+      var tableHead = el("csvTableHead");
+      var tableBody = el("csvTableBody");
+
+      var rawBytes = null;
+      var sourceFileName = "cleaned-data";
+      var activeView = "clean";
+      var lastResult = null;
+
+      function base64ToUint8(b64) {
+        var bin = atob(b64);
+        var out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) {
+          out[i] = bin.charCodeAt(i);
+        }
+        return out;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function decodeBytes(bytes, mode) {
+        var detected = "utf-8";
+        var text = "";
+
+        if (mode === "gb18030") {
+          detected = "GB18030 (强制)";
+          text = new TextDecoder("gb18030").decode(bytes);
+          return { text: text, label: detected };
+        }
+        if (mode === "utf-8") {
+          detected = "UTF-8 (强制)";
+          text = new TextDecoder("utf-8").decode(bytes);
+          return { text: text.replace(/^\uFEFF/, ""), label: detected };
+        }
+
+        // Auto detect
+        if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+          return {
+            text: new TextDecoder("utf-8").decode(bytes.subarray(3)),
+            label: "UTF-8 BOM"
+          };
+        }
+        try {
+          text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+          return { text: text, label: "UTF-8" };
+        } catch (e) {
+          text = new TextDecoder("gb18030").decode(bytes);
+          return { text: text, label: "GB18030 / GBK (已修复)" };
+        }
+      }
+
+      function detectDelimiter(text) {
+        var firstLine = text.split(/\r?\n/).find(function (l) { return l.trim().length > 0; }) || "";
+        var counts = {
+          ",": (firstLine.match(/,/g) || []).length,
+          "\t": (firstLine.match(/\t/g) || []).length,
+          ";": (firstLine.match(/;/g) || []).length
+        };
+        if (counts["\t"] > counts[","] && counts["\t"] >= counts[";"]) return "\t";
+        if (counts[";"] > counts[","] && counts[";"] > counts["\t"]) return ";";
+        return ",";
+      }
+
+      // RFC-4180 compliant parser
+      function parseDelimited(text, delim) {
+        var rows = [];
+        var row = [];
+        var field = "";
+        var inQuotes = false;
+        var i = 0;
+        var len = text.length;
+
+        while (i < len) {
+          var ch = text[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (i + 1 < len && text[i + 1] === '"') {
+                field += '"';
+                i += 2;
+              } else {
+                inQuotes = false;
+                i++;
+              }
+            } else {
+              field += ch;
+              i++;
+            }
+          } else {
+            if (ch === '"' && field.length === 0) {
+              inQuotes = true;
+              i++;
+            } else if (ch === delim) {
+              row.push(field);
+              field = "";
+              i++;
+            } else if (ch === "\r" || ch === "\n") {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+              if (ch === "\r" && i + 1 < len && text[i + 1] === "\n") i += 2;
+              else i++;
+            } else {
+              field += ch;
+              i++;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+        // Drop single trailing empty EOF line if generated by final newline
+        if (rows.length > 0) {
+          var last = rows[rows.length - 1];
+          if (last.length === 1 && last[0] === "") {
+            rows.pop();
+          }
+        }
+        return rows;
+      }
+
+      function normalizeDateCell(val) {
+        var s = val.trim();
+        // Match 2026年1月5日 or 2026/1/5 or 2026.01.05 or 2026-1-5
+        var m = s.match(/^(\d{4})\s*(?:年|[\/\.\-])\s*(\d{1,2})\s*(?:月|[\/\.\-])\s*(\d{1,2})\s*日?$/);
+        if (!m) return val;
+        var y = parseInt(m[1], 10);
+        var mo = parseInt(m[2], 10);
+        var d = parseInt(m[3], 10);
+        if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) return val;
+        return m[1] + "-" + String(mo).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      }
+
+      function normalizeCurrencyCell(val) {
+        var s = val.trim();
+        // Detect explicit currency tokens or formatted comma currency with prefix/suffix
+        var hasCurrencyHint = /(?:^[¥￥$€£]|^(?:RMB|CNY|USD)\s*|[元块]$)/i.test(s);
+        if (!hasCurrencyHint) return val;
+        var stripped = s
+          .replace(/^(?:RMB|CNY|USD)\s*/i, "")
+          .replace(/[¥￥$€£,，\s]/g, "")
+          .replace(/[元块]$/g, "");
+        if (!/^-?\d+(?:\.\d+)?$/.test(stripped)) return val;
+        var num = Number(stripped);
+        if (!isFinite(num)) return val;
+        return num.toFixed(2);
+      }
+
+      function cleanCell(rawVal) {
+        var v = rawVal;
+        if (optTrim.checked) {
+          v = v.replace(/\u3000/g, " ").replace(/[ \t]+/g, " ").trim();
+        }
+        if (optDates.checked) {
+          v = normalizeDateCell(v);
+        }
+        if (optCurrency.checked) {
+          v = normalizeCurrencyCell(v);
+        }
+        return v;
+      }
+
+      function toCsvField(v) {
+        var s = String(v == null ? "" : v);
+        if (/[",\r\n]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function processPipeline() {
+        if (!rawBytes) return;
+
+        var decoded = decodeBytes(rawBytes, encodingSelect.value);
+        var delim = delimSelect.value === "auto"
+          ? detectDelimiter(decoded.text)
+          : (delimSelect.value === "tab" ? "\t" : delimSelect.value);
+
+        var rawRows = parseDelimited(decoded.text, delim);
+        if (rawRows.length === 0) return;
+
+        var maxCols = 0;
+        rawRows.forEach(function (r) { if (r.length > maxCols) maxCols = r.length; });
+
+        var normalizedRaw = rawRows.map(function (r) {
+          var copy = r.slice();
+          while (copy.length < maxCols) copy.push("");
+          return copy;
+        });
+
+        var hasHeader = optFirstHeader.checked && normalizedRaw.length > 0;
+        var headerRaw = hasHeader ? normalizedRaw[0] : Array.from({ length: maxCols }, function (_, idx) { return "列 " + (idx + 1); });
+        var headerClean = headerRaw.map(function (cell) {
+          return optTrim.checked ? cell.replace(/\u3000/g, " ").replace(/\s+/g, " ").trim() : cell;
+        });
+
+        var bodyRaw = hasHeader ? normalizedRaw.slice(1) : normalizedRaw;
+        var keptRows = [];
+        var removedRows = [];
+        var seenKeys = Object.create(null);
+        var blankCount = 0;
+        var dupCount = 0;
+        var fixedCellsCount = 0;
+
+        bodyRaw.forEach(function (row, idx) {
+          var lineNo = (hasHeader ? 2 : 1) + idx;
+          var isBlank = row.every(function (c) { return c.replace(/\u3000/g, " ").trim() === ""; });
+          if (isBlank && optBlankRows.checked) {
+            blankCount++;
+            removedRows.push({ lineNo: lineNo, reason: "空白行", cells: row });
+            return;
+          }
+
+          var cleaned = [];
+          var diffs = [];
+          for (var c = 0; c < maxCols; c++) {
+            var before = row[c];
+            var after = cleanCell(before);
+            cleaned.push(after);
+            var changed = before !== after;
+            diffs.push(changed);
+          }
+
+          var key = cleaned.join("\u001F");
+          if (optDedup.checked && seenKeys[key]) {
+            dupCount++;
+            removedRows.push({ lineNo: lineNo, reason: "重复行", cells: cleaned });
+            return;
+          }
+          seenKeys[key] = true;
+
+          diffs.forEach(function (ch) { if (ch) fixedCellsCount++; });
+          keptRows.push({
+            lineNo: lineNo,
+            before: row,
+            after: cleaned,
+            diffs: diffs
+          });
+        });
+
+        lastResult = {
+          encodingLabel: decoded.label,
+          delim: delim,
+          maxCols: maxCols,
+          headerClean: headerClean,
+          rawBodyCount: bodyRaw.length,
+          keptRows: keptRows,
+          removedRows: removedRows,
+          blankCount: blankCount,
+          dupCount: dupCount,
+          fixedCellsCount: fixedCellsCount
+        };
+
+        renderMetricsAndTable();
+      }
+
+      function renderMetricsAndTable() {
+        if (!lastResult) return;
+        var r = lastResult;
+        var delimName = r.delim === "\t" ? "制表符 TSV" : (r.delim === ";" ? "分号 CSV" : "标准逗号 CSV");
+
+        kpiEncoding.textContent = r.encodingLabel;
+        kpiDelim.textContent = delimName + " · " + r.maxCols + " 列";
+        kpiRows.textContent = r.rawBodyCount + " → " + r.keptRows.length + " 行";
+        kpiCols.textContent = "已保留完整表头与 " + r.keptRows.length + " 条有效记录";
+        kpiRemoved.textContent = (r.blankCount + r.dupCount) + " 行";
+        kpiRemovedSub.textContent = "空行 " + r.blankCount + " · 重复行 " + r.dupCount;
+        kpiFixedCells.textContent = r.fixedCellsCount + " 处";
+
+        cntClean.textContent = String(r.keptRows.length);
+        cntRemoved.textContent = String(r.removedRows.length);
+
+        btnExportCleanCsv.disabled = false;
+        btnCopyTsv.disabled = false;
+        btnClearCsv.disabled = false;
+
+        // Build thead
+        var headHtml = "<tr><th style=\"width: 96px;\">原行号 / 状态</th>";
+        r.headerClean.forEach(function (h) {
+          headHtml += "<th>" + escapeHtml(h || "(未命名列)") + "</th>";
+        });
+        headHtml += "</tr>";
+        tableHead.innerHTML = headHtml;
+
+        // Build tbody (cap preview at 300 rows for buttery-smooth rendering; export always includes 100% rows!)
+        var rowsHtml = "";
+        var maxPreview = 300;
+
+        if (activeView === "removed") {
+          if (r.removedRows.length === 0) {
+            rowsHtml = '<tr><td colspan="' + (r.maxCols + 1) + '" class="empty-state">当前清洗规则下没有被剔除的空行或重复行。</td></tr>';
+          } else {
+            r.removedRows.slice(0, maxPreview).forEach(function (item) {
+              var badgeClass = item.reason === "重复行" ? "badge--rose" : "badge--amber";
+              rowsHtml += '<tr class="row-removed">';
+              rowsHtml += '<td><span class="badge ' + badgeClass + '">#' + item.lineNo + " " + item.reason + "</span></td>";
+              item.cells.forEach(function (val) {
+                rowsHtml += "<td>" + escapeHtml(val || "—") + "</td>";
+              });
+              rowsHtml += "</tr>";
+            });
+          }
+        } else {
+          if (r.keptRows.length === 0) {
+            rowsHtml = '<tr><td colspan="' + (r.maxCols + 1) + '" class="empty-state">清洗后没有剩余有效数据行。</td></tr>';
+          } else {
+            r.keptRows.slice(0, maxPreview).forEach(function (item) {
+              var changedCount = item.diffs.filter(Boolean).length;
+              rowsHtml += "<tr>";
+              if (changedCount > 0) {
+                rowsHtml += '<td><span class="badge badge--emerald">#' + item.lineNo + " 修复 " + changedCount + "</span></td>";
+              } else {
+                rowsHtml += '<td><span class="badge">#' + item.lineNo + " 正常</span></td>";
+              }
+              for (var c = 0; c < r.maxCols; c++) {
+                var changed = item.diffs[c];
+                if (activeView === "diff" && changed) {
+                  rowsHtml += '<td><span class="diff-old">' + escapeHtml(item.before[c]) + '</span><span class="diff-new">' + escapeHtml(item.after[c]) + "</span></td>";
+                } else if (changed) {
+                  rowsHtml += '<td><span class="cell-fixed" title="原值: ' + escapeHtml(item.before[c]) + '">' + escapeHtml(item.after[c]) + "</span></td>";
+                } else {
+                  rowsHtml += "<td>" + escapeHtml(item.after[c]) + "</td>";
+                }
+              }
+              rowsHtml += "</tr>";
+            });
+          }
+        }
+        tableBody.innerHTML = rowsHtml;
+      }
+
+      function loadFile(file) {
+        if (!file) return;
+        sourceFileName = file.name.replace(/\.[^.]+$/, "");
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          rawBytes = new Uint8Array(ev.target.result);
+          encodingSelect.value = "auto";
+          delimSelect.value = "auto";
+          processPipeline();
+          if (window.showStudioToast) {
+            window.showStudioToast("已解析 " + file.name + "（编码：" + lastResult.encodingLabel + "）");
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      // Wire events
+      btnSelectCsv.addEventListener("click", function (e) {
+        e.stopPropagation();
+        fileInput.click();
+      });
+      dropzone.addEventListener("click", function (e) {
+        if (e.target.closest("button")) return;
+        fileInput.click();
+      });
+      dropzone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+      fileInput.addEventListener("change", function () {
+        if (fileInput.files && fileInput.files[0]) {
+          loadFile(fileInput.files[0]);
+          fileInput.value = "";
+        }
+      });
+      ["dragenter", "dragover"].forEach(function (n) {
+        dropzone.addEventListener(n, function (e) {
+          e.preventDefault();
+          dropzone.classList.add("is-dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach(function (n) {
+        dropzone.addEventListener(n, function (e) {
+          e.preventDefault();
+          dropzone.classList.remove("is-dragover");
+        });
+      });
+      dropzone.addEventListener("drop", function (e) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      btnLoadMessyCsv.addEventListener("click", function (e) {
+        e.stopPropagation();
+        rawBytes = base64ToUint8(DEMO_GB18030_B64);
+        sourceFileName = "sales_report_gbk_sample";
+        encodingSelect.value = "auto";
+        delimSelect.value = "auto";
+        processPipeline();
+        if (window.showStudioToast) {
+          window.showStudioToast("已载入 GB18030 示例报表并自动修复中文乱码与脏数据");
+        }
+      });
+
+      [optTrim, optDates, optCurrency, optBlankRows, optDedup, optFirstHeader, encodingSelect, delimSelect].forEach(function (ctrl) {
+        ctrl.addEventListener("change", processPipeline);
+      });
+
+      document.querySelectorAll(".filter-pill[data-view]").forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          document.querySelectorAll(".filter-pill[data-view]").forEach(function (p) {
+            p.classList.remove("is-active");
+          });
+          pill.classList.add("is-active");
+          activeView = pill.getAttribute("data-view");
+          renderMetricsAndTable();
+        });
+      });
+
+      btnExportCleanCsv.addEventListener("click", function () {
+        if (!lastResult) return;
+        var lines = [];
+        if (optFirstHeader.checked) {
+          lines.push(lastResult.headerClean.map(toCsvField).join(","));
+        }
+        lastResult.keptRows.forEach(function (row) {
+          lines.push(row.after.map(toCsvField).join(","));
+        });
+        var csvBody = "\uFEFF" + lines.join("\r\n");
+        var blob = new Blob([csvBody], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = sourceFileName + "_clean_utf8bom.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        if (window.showStudioToast) {
+          window.showStudioToast("已导出 UTF-8-BOM CSV，Excel 双击打开零乱码");
+        }
+      });
+
+      btnCopyTsv.addEventListener("click", function () {
+        if (!lastResult) return;
+        var lines = [];
+        if (optFirstHeader.checked) {
+          lines.push(lastResult.headerClean.join("\t"));
+        }
+        lastResult.keptRows.forEach(function (row) {
+          lines.push(row.after.join("\t"));
+        });
+        var tsv = lines.join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(tsv).then(function () {
+            if (window.showStudioToast) window.showStudioToast("已复制 TSV 表格，可直接 Ctrl+V 粘贴到 Excel");
+          });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = tsv;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (window.showStudioToast) window.showStudioToast("已复制表格数据");
+        }
+      });
+
+      btnClearCsv.addEventListener("click", function () {
+        rawBytes = null;
+        lastResult = null;
+        btnExportCleanCsv.disabled = true;
+        btnCopyTsv.disabled = true;
+        btnClearCsv.disabled = true;
+        kpiEncoding.textContent = "等待载入";
+        kpiDelim.textContent = "支持 GB18030 / UTF-8 自动识别";
+        kpiRows.textContent = "0 → 0 行";
+        kpiCols.textContent = "不含表头行";
+        kpiRemoved.textContent = "0 行";
+        kpiRemovedSub.textContent = "空行 0 · 重复行 0";
+        kpiFixedCells.textContent = "0 处";
+        cntClean.textContent = "0";
+        cntRemoved.textContent = "0";
+        tableHead.innerHTML = "<tr><th>状态</th><th>数据预览区</th></tr>";
+        tableBody.innerHTML = '<tr><td colspan="2" class="empty-state">已清空数据。拖拽文件或点击示例按钮重新开始。</td></tr>';
+      });
+    })();
+  </script>
+</body>
+</html>

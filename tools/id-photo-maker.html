@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纯本地证件照裁剪、智能换底色与 A4 排版器（零上传） · 小沭工具工坊</title>
+  <meta name="description" content="免费纯本地浏览器证件照制作工具：支持一寸、二寸、小二寸、公务员、护照签证标准像素裁剪，边缘感知智能换纯白/蓝底/红底/浅灰底色，一键生成单张高清照与 5 寸 / A4 冲印排版图（含裁切线）。">
+  <meta name="keywords" content="免费证件照制作,证件照换底色,一寸照片裁剪,证件照A4排版,纯本地证件照工具,公务员证件照">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/studio.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "纯本地证件照裁剪换底与 A4 排版器",
+    "applicationCategory": "PhotographyApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+    "description": "纯浏览器本地运行的证件照裁剪、智能边缘感知换底色与 5 寸 / A4 冲印排版工具，零文件上传，支持一寸、二寸、小二寸与护照签证规格。"
+  }
+  </script>
+  <style>
+    .id-grid {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .id-grid > * {
+      min-width: 0;
+    }
+    .bg-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .bg-swatch {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .bg-swatch.is-active {
+      border-color: var(--ink);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 0 0 2px rgba(17, 17, 19, 0.12);
+    }
+    .bg-chip {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(17, 17, 19, 0.14);
+    }
+    .bg-chip--orig {
+      background: linear-gradient(135deg, #E4E4E7 25%, #FFFFFF 25%, #FFFFFF 50%, #E4E4E7 50%, #E4E4E7 75%, #FFFFFF 75%);
+      background-size: 10px 10px;
+    }
+    .preview-split {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .preview-split > * {
+      min-width: 0;
+    }
+    .preview-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .preview-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      flex-wrap: wrap;
+    }
+    .preview-frame {
+      flex: 1;
+      min-height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      padding: 14px;
+      overflow: hidden;
+    }
+    .preview-frame.has-photo {
+      border-style: solid;
+      border-color: var(--border);
+    }
+    .preview-frame canvas {
+      display: none;
+      max-width: 100%;
+      max-height: 350px;
+      width: auto;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: 0 10px 26px -12px rgba(17, 17, 19, 0.25);
+      border: 1px solid rgba(17, 17, 19, 0.08);
+    }
+    .preview-frame.has-photo canvas {
+      display: block;
+    }
+    .preview-frame.has-photo .frame-empty {
+      display: none;
+    }
+    #idCropCanvas {
+      cursor: grab;
+      touch-action: none;
+    }
+    #idCropCanvas:active {
+      cursor: grabbing;
+    }
+    #idCropCanvas.is-picking {
+      cursor: crosshair;
+    }
+    .frame-empty {
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 13px;
+      line-height: 1.6;
+      max-width: 240px;
+    }
+    .dual-sliders {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .check-inline input {
+      accent-color: var(--ink);
+    }
+    @media (max-width: 1024px) {
+      .id-grid,
+      .preview-split {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .dual-sliders {
+        grid-template-columns: 1fr;
+      }
+      .bg-swatch-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">XiaoShu Studio</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="../index.html#software">桌面软件</a>
+        <a class="nav-link is-active" href="id-photo-maker.html">在线免费工具</a>
+        <a class="nav-link" href="../index.html#b2b-services">定制交付</a>
+        <a class="nav-link" href="../openclaw-guide.html">云端部署指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-sm btn-secondary btn-desktop-only" href="watermark-studio.html">
+          切换 · 证件防盗水印器
+        </a>
+        <button id="navToggle" class="nav-toggle" type="button" aria-label="切换导航菜单" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileNav" class="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-list">
+        <a class="nav-link" href="../index.html">返回工坊首页</a>
+        <a class="nav-link" href="watermark-studio.html">证件防盗水印器</a>
+        <a class="nav-link is-active" href="id-photo-maker.html">证件照裁剪换底排版</a>
+        <a class="nav-link" href="excel-csv-cleaner.html">CSV 乱码修复清洗器</a>
+        <a class="nav-link" href="subtitle-toolkit.html">SRT/VTT 字幕工具箱</a>
+        <a class="nav-link" href="qrcode-studio.html">永久二维码生成器</a>
+        <a class="nav-link" href="image-privacy.html">图片去 EXIF 压缩</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="tool-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="../index.html">小沭工具工坊</a>
+          <span>/</span>
+          <span>在线免费工具</span>
+          <span>/</span>
+          <span style="color: var(--ink);">纯本地证件照裁剪、换底色与 A4 排版器</span>
+        </nav>
+
+        <div class="tool-head-row">
+          <div class="tool-head-title">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              CLIENT-SIDE PORTRAIT ENGINE · 无需花钱 · 零上传
+            </div>
+            <h1>纯本地证件照裁剪、智能换底色与 A4 排版器</h1>
+            <p class="section-desc">
+              无需付费下载证件照 App、无需上传人脸照片到云端。支持国标一寸、二寸、小二寸、公务员与护照规格精确裁剪，基于边缘感知泛洪算法离线切换白 / 蓝 / 红 / 浅灰底色，并一键拼出带裁切引导线的 5 寸或 A4 冲印版。
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="badge badge--emerald">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              人脸照片零上传
+            </span>
+            <span class="badge">300 DPI 标准冲印排版</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--first" style="padding-top: 0;">
+      <div class="container">
+        <div class="id-grid">
+          <!-- Left Controls -->
+          <aside class="tool-panel">
+            <h3 style="font-size: 16px; margin-bottom: 16px;">规格裁剪与换底参数</h3>
+
+            <div class="control-group">
+              <label class="control-label" for="idSizePreset">
+                <span>标准证件照尺寸 (300 DPI)</span>
+              </label>
+              <select id="idSizePreset" class="select" style="width: 100%;">
+                <option value="295x413|一寸 (25×35mm)" selected>标准一寸（25×35mm · 295×413 px）</option>
+                <option value="413x579|二寸 (35×49mm)">标准二寸（35×49mm · 413×579 px）</option>
+                <option value="413x531|小二寸 (35×45mm)">小二寸 / 毕业证（35×45mm · 413×531 px）</option>
+                <option value="295x413|公务员/教资 (25×35mm)">公务员 / 教师资格证（295×413 px）</option>
+                <option value="390x567|护照/签证 (33×48mm)">护照 / 签证照（33×48mm · 390×567 px）</option>
+                <option value="358x441|社保证/大一寸 (26×32mm)">社保证 / 简历大一寸（358×441 px）</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">
+                <span>智能换底色（边缘感知抠图）</span>
+                <span id="bgColorText" class="mono" style="font-size: 11.5px; color: var(--ink-muted);">#438EDB</span>
+              </label>
+              <div class="bg-swatch-grid" id="bgSwatches">
+                <button type="button" class="bg-swatch" data-bg="original">
+                  <span class="bg-chip bg-chip--orig"></span>
+                  <span>原底色</span>
+                </button>
+                <button type="button" class="bg-swatch" data-bg="#FFFFFF">
+                  <span class="bg-chip" style="background:#FFFFFF;"></span>
+                  <span>纯白底</span>
+                </button>
+                <button type="button" class="bg-swatch is-active" data-bg="#438EDB">
+                  <span class="bg-chip" style="background:#438EDB;"></span>
+                  <span>标准蓝</span>
+                </button>
+                <button type="button" class="bg-swatch" data-bg="#D9363E">
+                  <span class="bg-chip" style="background:#D9363E;"></span>
+                  <span>标准红</span>
+                </button>
+                <button type="button" class="bg-swatch" data-bg="#EAECEF">
+                  <span class="bg-chip" style="background:#EAECEF;"></span>
+                  <span>商务灰</span>
+                </button>
+              </div>
+              <div style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <button id="btnPickBgSample" class="btn btn-ghost btn-sm" type="button" disabled style="padding: 0 8px; height: 28px; font-size: 12px;">
+                  吸管点选背景色
+                </button>
+                <span id="sampledBgHint" class="mono" style="font-size: 11.5px; color: var(--ink-muted);">自动采样边缘背景</span>
+              </div>
+            </div>
+
+            <div class="dual-sliders">
+              <div class="control-group">
+                <label class="control-label" for="bgTolerance">
+                  <span>背景容差</span>
+                  <span id="bgToleranceVal" class="mono num">46</span>
+                </label>
+                <input id="bgTolerance" class="range-input" type="range" min="8" max="115" step="1" value="46">
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="bgFeather">
+                  <span>边缘羽化</span>
+                  <span id="bgFeatherVal" class="mono num">2 px</span>
+                </label>
+                <input id="bgFeather" class="range-input" type="range" min="0" max="6" step="1" value="2">
+              </div>
+            </div>
+
+            <div class="control-group" style="padding-top: 12px; border-top: 1px solid var(--border);">
+              <label class="control-label" for="cropZoom">
+                <span>画面缩放（支持滚轮与拖拽平移）</span>
+                <span id="cropZoomVal" class="mono num">100%</span>
+              </label>
+              <input id="cropZoom" class="range-input" type="range" min="100" max="260" step="2" value="100">
+            </div>
+
+            <div class="dual-sliders">
+              <div class="control-group">
+                <label class="control-label" for="cropOffsetX">
+                  <span>水平偏移</span>
+                  <span id="cropOffsetXVal" class="mono num">0%</span>
+                </label>
+                <input id="cropOffsetX" class="range-input" type="range" min="-50" max="50" step="1" value="0">
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="cropOffsetY">
+                  <span>垂直偏移</span>
+                  <span id="cropOffsetYVal" class="mono num">0%</span>
+                </label>
+                <input id="cropOffsetY" class="range-input" type="range" min="-50" max="50" step="1" value="0">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="check-inline">
+                <input id="chkShowGuide" type="checkbox" checked>
+                <span>预览时显示人像头肩参考线（导出自动隐藏）</span>
+              </label>
+            </div>
+
+            <div class="control-group" style="padding-top: 12px; border-top: 1px solid var(--border);">
+              <label class="control-label" for="sheetPreset">
+                <span>冲印排版纸张模板</span>
+              </label>
+              <select id="sheetPreset" class="select" style="width: 100%;">
+                <option value="5inch_8" selected>5 寸相纸排版（8 张 · 127×89mm @300DPI）</option>
+                <option value="a4_8">A4 纸居中排版（8 张 · 210×297mm 含裁切线）</option>
+                <option value="a4_16">A4 纸满版排版（16 张 · 210×297mm 含裁切线）</option>
+              </select>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
+              <button id="btnDownloadSingle" class="btn btn-primary" type="button" disabled>
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                下载单张高清证件照 (.png)
+              </button>
+              <button id="btnDownloadSheet" class="btn btn-secondary" type="button" disabled>
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                下载冲印排版大图 (.png)
+              </button>
+              <button id="btnResetCrop" class="btn btn-ghost btn-sm" type="button" disabled>
+                重置缩放与构图
+              </button>
+            </div>
+          </aside>
+
+          <!-- Right Workspace -->
+          <div>
+            <div class="tool-panel">
+              <div id="idDropzone" class="dropzone" tabindex="0" role="button" aria-label="点击或拖拽人像照片到此区域">
+                <input id="idFileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                <div class="dropzone-icon">
+                  <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div class="dropzone-title">拖入正面半身人像照片（建议纯色浅墙背景），或点击选择</div>
+                <div class="dropzone-sub">纯浏览器本地像素抠图与排版合成，绝不上传任何生物特征照片</div>
+                <div class="dropzone-actions">
+                  <button id="btnSelectIdPhoto" class="btn btn-primary btn-sm" type="button">
+                    选择本地人像照片
+                  </button>
+                  <button id="btnLoadDemoPortrait" class="btn btn-secondary btn-sm" type="button">
+                    <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    载入模拟人像样张一键体验
+                  </button>
+                </div>
+              </div>
+
+              <!-- Side-by-side Live Previews -->
+              <div class="preview-split">
+                <div class="preview-card">
+                  <div class="preview-card-head">
+                    <span>单张裁剪与换底预览</span>
+                    <span id="cropSpecBadge" class="badge mono num">295 × 413 px</span>
+                  </div>
+                  <div id="cropFrame" class="preview-frame">
+                    <div class="frame-empty">
+                      载入照片后，可在此直接拖拽画面调整头肩居中比例，实时切换证件底色。
+                    </div>
+                    <canvas id="idCropCanvas" aria-label="单张证件照预览画布"></canvas>
+                  </div>
+                  <div class="mono" style="font-size: 11.5px; color: var(--ink-muted);">
+                    提示：按住画面拖动平移，滚动鼠标滚轮缩放构图
+                  </div>
+                </div>
+
+                <div class="preview-card">
+                  <div class="preview-card-head">
+                    <span>冲印排版预览（含裁切线）</span>
+                    <span id="sheetSpecBadge" class="badge">5 寸 · 8 张</span>
+                  </div>
+                  <div id="sheetFrame" class="preview-frame">
+                    <div class="frame-empty">
+                      自动按 300 DPI 标准尺寸排布多联冲印图，可直接送打印店或家用彩色喷墨打印机输出。
+                    </div>
+                    <canvas id="idSheetPreviewCanvas" aria-label="冲印排版预览画布"></canvas>
+                  </div>
+                  <div id="sheetDimsText" class="mono" style="font-size: 11.5px; color: var(--ink-muted);">
+                    打印输出规格：1500 × 1050 px (300 DPI)
+                  </div>
+                </div>
+              </div>
+
+              <!-- KPI Bar -->
+              <div class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>输出单张规格</span></div>
+                  <div id="kpiSingleSpec" class="kpi-value num" style="font-size: 19px;">295 × 413 px</div>
+                  <div id="kpiSingleName" class="kpi-sub">一寸 (25×35mm) · 300 DPI</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>背景抠图状态</span></div>
+                  <div id="kpiBgStatus" class="kpi-value" style="font-size: 19px;">标准蓝底</div>
+                  <div id="kpiBgSub" class="kpi-sub">边缘感知泛洪 + 2px 羽化</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>冲印排版张数</span></div>
+                  <div id="kpiSheetCount" class="kpi-value num" style="font-size: 19px;">8 张 / 页</div>
+                  <div class="kpi-sub">附带四角裁切标记与规格注脚</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calm Desktop Funnel -->
+        <div class="funnel-callout">
+          <div class="funnel-callout-text">
+            <strong>需要批量压缩照片、统一添加防盗中文水印，或把多张证照扫描件合并成一份规范 PDF？</strong>
+            Windows 离线桌面版 DocForge 纸墨工坊提供 PDF 合并拆分压缩、证照批量加水印与图片批量去 EXIF 处理（3 文件免费试跑，¥14.9 一次买断）。
+          </div>
+          <a class="btn btn-secondary" href="../index.html#docforge">
+            查看 DocForge 纸墨工坊
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16"/>
+              <path d="M4 12h10"/>
+              <path d="M4 17h16"/>
+              <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+            </svg>
+          </span>
+          <span>小沭工具工坊</span>
+        </a>
+        <div class="footer-links">
+          <a href="../index.html">返回首页</a>
+          <a href="watermark-studio.html">证件防盗水印器</a>
+          <a href="id-photo-maker.html">证件照换底排版</a>
+          <a href="excel-csv-cleaner.html">CSV 乱码修复清洗</a>
+          <a href="subtitle-toolkit.html">SRT/VTT 字幕工具</a>
+          <a href="qrcode-studio.html">永久二维码生成</a>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>本页证件照裁剪与抠图换底全部在本地浏览器内存执行，零人脸数据上传</span>
+        <span>小沭工具工坊 · XiaoShu Studio</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/site.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var el = function (id) { return document.getElementById(id); };
+      var idSizePreset = el("idSizePreset");
+      var bgTolerance = el("bgTolerance");
+      var bgToleranceVal = el("bgToleranceVal");
+      var bgFeather = el("bgFeather");
+      var bgFeatherVal = el("bgFeatherVal");
+      var bgColorText = el("bgColorText");
+      var btnPickBgSample = el("btnPickBgSample");
+      var sampledBgHint = el("sampledBgHint");
+      var cropZoom = el("cropZoom");
+      var cropZoomVal = el("cropZoomVal");
+      var cropOffsetX = el("cropOffsetX");
+      var cropOffsetXVal = el("cropOffsetXVal");
+      var cropOffsetY = el("cropOffsetY");
+      var cropOffsetYVal = el("cropOffsetYVal");
+      var chkShowGuide = el("chkShowGuide");
+      var sheetPreset = el("sheetPreset");
+
+      var dropzone = el("idDropzone");
+      var fileInput = el("idFileInput");
+      var btnSelectPhoto = el("btnSelectIdPhoto");
+      var btnLoadDemo = el("btnLoadDemoPortrait");
+      var btnDownloadSingle = el("btnDownloadSingle");
+      var btnDownloadSheet = el("btnDownloadSheet");
+      var btnResetCrop = el("btnResetCrop");
+
+      var cropFrame = el("cropFrame");
+      var sheetFrame = el("sheetFrame");
+      var cropCanvas = el("idCropCanvas");
+      var cropCtx = cropCanvas.getContext("2d");
+      var sheetPreviewCanvas = el("idSheetPreviewCanvas");
+      var sheetPreviewCtx = sheetPreviewCanvas.getContext("2d");
+
+      var cropSpecBadge = el("cropSpecBadge");
+      var sheetSpecBadge = el("sheetSpecBadge");
+      var sheetDimsText = el("sheetDimsText");
+      var kpiSingleSpec = el("kpiSingleSpec");
+      var kpiSingleName = el("kpiSingleName");
+      var kpiBgStatus = el("kpiBgStatus");
+      var kpiBgSub = el("kpiBgSub");
+      var kpiSheetCount = el("kpiSheetCount");
+
+      // Clean export buffer (no overlay guides)
+      var cleanSingleCanvas = document.createElement("canvas");
+      var cleanSingleCtx = cleanSingleCanvas.getContext("2d", { willReadFrequently: true });
+
+      var sourceImage = null;
+      var activeBg = "#438EDB";
+      var manualSampleRgb = null;
+      var pickingMode = false;
+      var dragging = false;
+      var dragStartX = 0;
+      var dragStartY = 0;
+      var startOffX = 0;
+      var startOffY = 0;
+
+      var BG_NAMES = {
+        "original": "保持原底色",
+        "#FFFFFF": "标准纯白底",
+        "#438EDB": "标准证件蓝",
+        "#D9363E": "标准证件红",
+        "#EAECEF": "商务浅灰底"
+      };
+
+      function getTargetSpec() {
+        var parts = idSizePreset.value.split("|");
+        var dims = parts[0].split("x");
+        return {
+          w: parseInt(dims[0], 10),
+          h: parseInt(dims[1], 10),
+          label: parts[1]
+        };
+      }
+
+      function hexToRgb(hex) {
+        var h = hex.replace("#", "");
+        var n = parseInt(h, 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function colorDist(r1, g1, b1, r2, g2, b2) {
+        var dr = r1 - r2;
+        var dg = g1 - g2;
+        var db = b1 - b2;
+        return Math.sqrt((2 * dr * dr + 4 * dg * dg + 3 * db * db) / 9);
+      }
+
+      function estimateBorderBg(data, w, h) {
+        var rs = [], gs = [], bs = [];
+        var stepX = Math.max(1, Math.floor(w / 24));
+        var stepY = Math.max(1, Math.floor(h / 24));
+        // Top row
+        for (var x = 0; x < w; x += stepX) {
+          var idx = (2 * w + x) * 4;
+          rs.push(data[idx]); gs.push(data[idx + 1]); bs.push(data[idx + 2]);
+        }
+        // Upper 65% of left & right borders
+        var maxY = Math.floor(h * 0.65);
+        for (var y = 4; y < maxY; y += stepY) {
+          var idxL = (y * w + 2) * 4;
+          var idxR = (y * w + (w - 3)) * 4;
+          rs.push(data[idxL], data[idxR]);
+          gs.push(data[idxL + 1], data[idxR + 1]);
+          bs.push(data[idxL + 2], data[idxR + 2]);
+        }
+        rs.sort(function (a, b) { return a - b; });
+        gs.sort(function (a, b) { return a - b; });
+        bs.sort(function (a, b) { return a - b; });
+        var mid = Math.floor(rs.length / 2);
+        return { r: rs[mid], g: gs[mid], b: bs[mid] };
+      }
+
+      function applyBackgroundReplacement(ctx, w, h, targetHex) {
+        var imgData = ctx.getImageData(0, 0, w, h);
+        var data = imgData.data;
+        var total = w * h;
+        var seed = manualSampleRgb || estimateBorderBg(data, w, h);
+        var target = hexToRgb(targetHex);
+        var tol = Number(bgTolerance.value);
+        var feather = Number(bgFeather.value);
+
+        // Edge-aware BFS flood-fill from top & upper side borders
+        var mask = new Float32Array(total); // 1.0 = background, 0.0 = foreground
+        var visited = new Uint8Array(total);
+        var queue = new Int32Array(total);
+        var qHead = 0;
+        var qTail = 0;
+
+        function tryEnqueue(x, y) {
+          var p = y * w + x;
+          if (visited[p]) return;
+          var i4 = p * 4;
+          var d = colorDist(data[i4], data[i4 + 1], data[i4 + 2], seed.r, seed.g, seed.b);
+          if (d <= tol * 1.08) {
+            visited[p] = 1;
+            mask[p] = 1.0;
+            queue[qTail++] = p;
+          }
+        }
+
+        // Seed border perimeter
+        for (var x = 0; x < w; x++) {
+          tryEnqueue(x, 0);
+          tryEnqueue(x, 1);
+        }
+        var sideLimit = Math.floor(h * 0.88);
+        for (var y = 0; y < sideLimit; y++) {
+          tryEnqueue(0, y);
+          tryEnqueue(w - 1, y);
+        }
+
+        var edgeGuard = Math.max(18, tol * 0.78);
+        while (qHead < qTail) {
+          var curr = queue[qHead++];
+          var cx = curr % w;
+          var cy = (curr - cx) / w;
+          var c4 = curr * 4;
+          var cr = data[c4], cg = data[c4 + 1], cb = data[c4 + 2];
+
+          // 4-connected neighbors
+          var neighbors = [
+            cx > 0 ? curr - 1 : -1,
+            cx < w - 1 ? curr + 1 : -1,
+            cy > 0 ? curr - w : -1,
+            cy < h - 1 ? curr + w : -1
+          ];
+
+          for (var k = 0; k < 4; k++) {
+            var np = neighbors[k];
+            if (np < 0 || visited[np]) continue;
+            var n4 = np * 4;
+            var nr = data[n4], ng = data[n4 + 1], nb = data[n4 + 2];
+            var dSeed = colorDist(nr, ng, nb, seed.r, seed.g, seed.b);
+            if (dSeed <= tol) {
+              var dLocal = colorDist(nr, ng, nb, cr, cg, cb);
+              if (dLocal <= edgeGuard) {
+                visited[np] = 1;
+                mask[np] = 1.0;
+                queue[qTail++] = np;
+              }
+            }
+          }
+        }
+
+        // Soft edge feathering + fringe spill suppression
+        if (feather > 0) {
+          var tempMask = new Float32Array(mask);
+          for (var pass = 0; pass < feather; pass++) {
+            for (var fy = 1; fy < h - 1; fy++) {
+              for (var fx = 1; fx < w - 1; fx++) {
+                var idx = fy * w + fx;
+                if (mask[idx] >= 0.99) continue;
+                var maxN = Math.max(
+                  mask[idx - 1],
+                  mask[idx + 1],
+                  mask[idx - w],
+                  mask[idx + w]
+                );
+                if (maxN > 0.15) {
+                  var f4 = idx * 4;
+                  var distSeed = colorDist(data[f4], data[f4 + 1], data[f4 + 2], seed.r, seed.g, seed.b);
+                  var sim = Math.max(0, 1 - distSeed / (tol * 1.9 + 12));
+                  var soft = Math.min(0.92, maxN * (0.45 + 0.55 * sim));
+                  if (soft > tempMask[idx]) {
+                    tempMask[idx] = soft;
+                  }
+                }
+              }
+            }
+            mask.set(tempMask);
+          }
+        }
+
+        // Composite target background
+        for (var pIdx = 0; pIdx < total; pIdx++) {
+          var bgWeight = mask[pIdx];
+          if (bgWeight <= 0.001) continue;
+          var p4 = pIdx * 4;
+          var fgWeight = 1 - bgWeight;
+          data[p4] = Math.round(data[p4] * fgWeight + target.r * bgWeight);
+          data[p4 + 1] = Math.round(data[p4 + 1] * fgWeight + target.g * bgWeight);
+          data[p4 + 2] = Math.round(data[p4 + 2] * fgWeight + target.b * bgWeight);
+          data[p4 + 3] = 255;
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      function drawCompositionGuide(ctx, w, h) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(17, 17, 19, 0.35)";
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([5, 4]);
+
+        // Vertical center axis
+        ctx.beginPath();
+        ctx.moveTo(w / 2, h * 0.06);
+        ctx.lineTo(w / 2, h * 0.94);
+        ctx.stroke();
+
+        // Top headroom line (~10%) & eye level (~42%)
+        ctx.beginPath();
+        ctx.moveTo(w * 0.12, h * 0.1);
+        ctx.lineTo(w * 0.88, h * 0.1);
+        ctx.moveTo(w * 0.18, h * 0.42);
+        ctx.lineTo(w * 0.82, h * 0.42);
+        ctx.stroke();
+
+        // Head oval guide
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h * 0.41, w * 0.25, h * 0.25, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Shoulder arc
+        ctx.beginPath();
+        ctx.moveTo(w * 0.1, h * 0.96);
+        ctx.quadraticCurveTo(w * 0.18, h * 0.72, w * 0.5, h * 0.72);
+        ctx.quadraticCurveTo(w * 0.82, h * 0.72, w * 0.9, h * 0.96);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function getSheetConfig() {
+        var val = sheetPreset.value;
+        if (val === "a4_8") {
+          return {
+            name: "A4 居中 · 8 张",
+            sheetW: 2480,
+            sheetH: 3508,
+            cols: 2,
+            rows: 4,
+            gap: 44,
+            count: 8,
+            footer: "A4 (210×297mm @300DPI) · 8 张标准排版"
+          };
+        }
+        if (val === "a4_16") {
+          return {
+            name: "A4 满版 · 16 张",
+            sheetW: 2480,
+            sheetH: 3508,
+            cols: 4,
+            rows: 4,
+            gap: 36,
+            count: 16,
+            footer: "A4 (210×297mm @300DPI) · 16 张标准排版"
+          };
+        }
+        return {
+          name: "5 寸相纸 · 8 张",
+          sheetW: 1500,
+          sheetH: 1050,
+          cols: 4,
+          rows: 2,
+          gap: 32,
+          count: 8,
+          footer: "5 寸相纸 (127×89mm @300DPI) · 8 张标准排版"
+        };
+      }
+
+      function buildPrintSheetCanvas(photoCanvas, spec, sheetCfg) {
+        var sc = document.createElement("canvas");
+        sc.width = sheetCfg.sheetW;
+        sc.height = sheetCfg.sheetH;
+        var g = sc.getContext("2d");
+
+        g.fillStyle = "#FFFFFF";
+        g.fillRect(0, 0, sc.width, sc.height);
+
+        // Compute fit scale if photo size exceeds sheet margins
+        var maxBlockW = sc.width - 140;
+        var maxBlockH = sc.height - 180;
+        var rawGridW = sheetCfg.cols * spec.w + (sheetCfg.cols - 1) * sheetCfg.gap;
+        var rawGridH = sheetCfg.rows * spec.h + (sheetCfg.rows - 1) * sheetCfg.gap;
+        var fitScale = Math.min(1, maxBlockW / rawGridW, maxBlockH / rawGridH);
+
+        var pw = Math.round(spec.w * fitScale);
+        var ph = Math.round(spec.h * fitScale);
+        var gap = Math.round(sheetCfg.gap * fitScale);
+        var gridW = sheetCfg.cols * pw + (sheetCfg.cols - 1) * gap;
+        var gridH = sheetCfg.rows * ph + (sheetCfg.rows - 1) * gap;
+        var startX = Math.round((sc.width - gridW) / 2);
+        var startY = Math.round((sc.height - gridH) / 2) - 14;
+
+        // Draw photos + hairline borders + corner crop guides
+        for (var r = 0; r < sheetCfg.rows; r++) {
+          for (var c = 0; c < sheetCfg.cols; c++) {
+            var x = startX + c * (pw + gap);
+            var y = startY + r * (ph + gap);
+            g.drawImage(photoCanvas, x, y, pw, ph);
+
+            // Subtle trim line
+            g.strokeStyle = "#CBD5E1";
+            g.lineWidth = 1.5;
+            g.strokeRect(x, y, pw, ph);
+
+            // Corner cut guides
+            var tick = Math.max(10, Math.round(gap * 0.42));
+            g.strokeStyle = "#71717A";
+            g.lineWidth = 1.5;
+            g.beginPath();
+            // Top-left
+            g.moveTo(x - tick, y); g.lineTo(x - 3, y);
+            g.moveTo(x, y - tick); g.lineTo(x, y - 3);
+            // Top-right
+            g.moveTo(x + pw + 3, y); g.lineTo(x + pw + tick, y);
+            g.moveTo(x + pw, y - tick); g.lineTo(x + pw, y - 3);
+            // Bottom-left
+            g.moveTo(x - tick, y + ph); g.lineTo(x - 3, y + ph);
+            g.moveTo(x, y + ph + 3); g.lineTo(x, y + ph + tick);
+            // Bottom-right
+            g.moveTo(x + pw + 3, y + ph); g.lineTo(x + pw + tick, y + ph);
+            g.moveTo(x + pw, y + ph + 3); g.lineTo(x + pw, y + ph + tick);
+            g.stroke();
+          }
+        }
+
+        // Crisp margin label
+        g.fillStyle = "#71717A";
+        g.font = '500 ' + Math.round(sc.width * 0.0145) + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
+        g.textAlign = "center";
+        g.fillText(
+          "小沭工具工坊纯本地证件照排版 · " + spec.label + " (" + spec.w + "×" + spec.h + "px) · " + sheetCfg.footer,
+          sc.width / 2,
+          sc.height - Math.round(sc.height * 0.032)
+        );
+        return sc;
+      }
+
+      function syncReadouts() {
+        bgToleranceVal.textContent = bgTolerance.value;
+        bgFeatherVal.textContent = bgFeather.value + " px";
+        cropZoomVal.textContent = cropZoom.value + "%";
+        cropOffsetXVal.textContent = cropOffsetX.value + "%";
+        cropOffsetYVal.textContent = cropOffsetY.value + "%";
+        bgColorText.textContent = activeBg === "original" ? "原底色" : activeBg;
+
+        var spec = getTargetSpec();
+        var sheetCfg = getSheetConfig();
+        cropSpecBadge.textContent = spec.w + " × " + spec.h + " px";
+        sheetSpecBadge.textContent = sheetCfg.name;
+        sheetDimsText.textContent = "打印输出规格：" + sheetCfg.sheetW + " × " + sheetCfg.sheetH + " px (300 DPI)";
+        kpiSingleSpec.textContent = spec.w + " × " + spec.h + " px";
+        kpiSingleName.textContent = spec.label + " · 300 DPI";
+        kpiBgStatus.textContent = BG_NAMES[activeBg] || activeBg;
+        kpiBgSub.textContent = activeBg === "original" ? "未启用换底，保留原始背景" : "边缘感知泛洪 · 容差 " + bgTolerance.value + " · 羽化 " + bgFeather.value + "px";
+        kpiSheetCount.textContent = sheetCfg.count + " 张 / 页";
+      }
+
+      function renderAll() {
+        syncReadouts();
+        if (!sourceImage) return;
+
+        var spec = getTargetSpec();
+        cleanSingleCanvas.width = spec.w;
+        cleanSingleCanvas.height = spec.h;
+
+        // Compute cover-fit crop with zoom & pan offsets
+        var iw = sourceImage.naturalWidth || sourceImage.width;
+        var ih = sourceImage.naturalHeight || sourceImage.height;
+        var baseScale = Math.max(spec.w / iw, spec.h / ih);
+        var zoom = Number(cropZoom.value) / 100;
+        var drawW = iw * baseScale * zoom;
+        var drawH = ih * baseScale * zoom;
+
+        var offX = (Number(cropOffsetX.value) / 100) * spec.w;
+        var offY = (Number(cropOffsetY.value) / 100) * spec.h;
+        var dx = (spec.w - drawW) / 2 + offX;
+        var dy = (spec.h - drawH) / 2 + offY;
+
+        cleanSingleCtx.fillStyle = "#EAECEF";
+        cleanSingleCtx.fillRect(0, 0, spec.w, spec.h);
+        cleanSingleCtx.drawImage(sourceImage, dx, dy, drawW, drawH);
+
+        if (activeBg !== "original") {
+          applyBackgroundReplacement(cleanSingleCtx, spec.w, spec.h, activeBg);
+        }
+
+        // Draw preview canvas (with optional composition guide)
+        cropCanvas.width = spec.w;
+        cropCanvas.height = spec.h;
+        cropCtx.clearRect(0, 0, spec.w, spec.h);
+        cropCtx.drawImage(cleanSingleCanvas, 0, 0);
+        if (chkShowGuide.checked) {
+          drawCompositionGuide(cropCtx, spec.w, spec.h);
+        }
+
+        // Draw downscaled print-sheet preview
+        var sheetCfg = getSheetConfig();
+        var fullSheet = buildPrintSheetCanvas(cleanSingleCanvas, spec, sheetCfg);
+        var previewMax = 680;
+        var pScale = Math.min(previewMax / fullSheet.width, previewMax / fullSheet.height);
+        sheetPreviewCanvas.width = Math.round(fullSheet.width * pScale);
+        sheetPreviewCanvas.height = Math.round(fullSheet.height * pScale);
+        sheetPreviewCtx.clearRect(0, 0, sheetPreviewCanvas.width, sheetPreviewCanvas.height);
+        sheetPreviewCtx.drawImage(fullSheet, 0, 0, sheetPreviewCanvas.width, sheetPreviewCanvas.height);
+
+        cropFrame.classList.add("has-photo");
+        sheetFrame.classList.add("has-photo");
+        btnDownloadSingle.disabled = false;
+        btnDownloadSheet.disabled = false;
+        btnResetCrop.disabled = false;
+        btnPickBgSample.disabled = false;
+      }
+
+      // Synthetic high-contrast studio portrait for 1-click zero-upload testing
+      function createDemoPortrait() {
+        var c = document.createElement("canvas");
+        c.width = 640;
+        c.height = 840;
+        var g = c.getContext("2d");
+
+        // Uniform light neutral studio backdrop (#DDE3EA)
+        var bgGrad = g.createLinearGradient(0, 0, 0, 840);
+        bgGrad.addColorStop(0, "#DFE5EC");
+        bgGrad.addColorStop(1, "#D5DCE5");
+        g.fillStyle = bgGrad;
+        g.fillRect(0, 0, 640, 840);
+
+        // Dark charcoal suit shoulders
+        g.fillStyle = "#1E293B";
+        g.beginPath();
+        g.moveTo(56, 840);
+        g.quadraticCurveTo(96, 610, 232, 578);
+        g.lineTo(408, 578);
+        g.quadraticCurveTo(544, 610, 584, 840);
+        g.closePath();
+        g.fill();
+
+        // Crisp white dress shirt V-neck
+        g.fillStyle = "#F8FAFC";
+        g.beginPath();
+        g.moveTo(246, 578);
+        g.lineTo(320, 742);
+        g.lineTo(394, 578);
+        g.closePath();
+        g.fill();
+
+        // Suit lapels
+        g.fillStyle = "#0F172A";
+        g.beginPath();
+        g.moveTo(232, 578);
+        g.lineTo(286, 756);
+        g.lineTo(208, 696);
+        g.closePath();
+        g.fill();
+        g.beginPath();
+        g.moveTo(408, 578);
+        g.lineTo(354, 756);
+        g.lineTo(432, 696);
+        g.closePath();
+        g.fill();
+
+        // Subtle terracotta-slate tie
+        g.fillStyle = "#8C4A27";
+        g.beginPath();
+        g.moveTo(304, 618);
+        g.lineTo(336, 618);
+        g.lineTo(342, 744);
+        g.lineTo(320, 774);
+        g.lineTo(298, 744);
+        g.closePath();
+        g.fill();
+
+        // Neck
+        g.fillStyle = "#E8BDA0";
+        g.beginPath();
+        g.roundRect(272, 482, 96, 128, 34);
+        g.fill();
+
+        // Subtle neck shadow
+        g.fillStyle = "rgba(140, 85, 58, 0.22)";
+        g.beginPath();
+        g.ellipse(320, 514, 48, 22, 0, 0, Math.PI * 2);
+        g.fill();
+
+        // Ears
+        g.fillStyle = "#E8BDA0";
+        g.beginPath();
+        g.ellipse(202, 376, 18, 32, -0.1, 0, Math.PI * 2);
+        g.ellipse(438, 376, 18, 32, 0.1, 0, Math.PI * 2);
+        g.fill();
+
+        // Back hair volume
+        g.fillStyle = "#18181B";
+        g.beginPath();
+        g.ellipse(320, 316, 128, 148, 0, 0, Math.PI * 2);
+        g.fill();
+
+        // Face oval
+        var skinGrad = g.createRadialGradient(304, 338, 22, 320, 366, 150);
+        skinGrad.addColorStop(0, "#F6D5BD");
+        skinGrad.addColorStop(1, "#E5B798");
+        g.fillStyle = skinGrad;
+        g.beginPath();
+        g.ellipse(320, 366, 114, 142, 0, 0, Math.PI * 2);
+        g.fill();
+
+        // Top structured hair sweep
+        g.fillStyle = "#18181B";
+        g.beginPath();
+        g.moveTo(202, 348);
+        g.quadraticCurveTo(204, 190, 322, 188);
+        g.quadraticCurveTo(436, 190, 438, 348);
+        g.quadraticCurveTo(418, 266, 372, 254);
+        g.quadraticCurveTo(304, 236, 250, 276);
+        g.quadraticCurveTo(222, 298, 202, 348);
+        g.closePath();
+        g.fill();
+
+        // Minimalist facial features (brows, eyes, nose shadow, calm smile)
+        g.strokeStyle = "#27272A";
+        g.lineWidth = 4.5;
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(256, 324); g.quadraticCurveTo(278, 316, 298, 324);
+        g.moveTo(342, 324); g.quadraticCurveTo(362, 316, 384, 324);
+        g.stroke();
+
+        g.fillStyle = "#18181B";
+        g.beginPath();
+        g.ellipse(278, 354, 10, 7, 0, 0, Math.PI * 2);
+        g.ellipse(362, 354, 10, 7, 0, 0, Math.PI * 2);
+        g.fill();
+
+        // Nose bridge hint
+        g.strokeStyle = "rgba(138, 86, 62, 0.45)";
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(320, 358);
+        g.lineTo(316, 408);
+        g.quadraticCurveTo(320, 414, 328, 410);
+        g.stroke();
+
+        // Calm mouth
+        g.strokeStyle = "#B46458";
+        g.lineWidth = 4.5;
+        g.beginPath();
+        g.moveTo(294, 444);
+        g.quadraticCurveTo(320, 456, 346, 444);
+        g.stroke();
+
+        return c;
+      }
+
+      function handleFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+          if (window.showStudioToast) window.showStudioToast("请选择 JPG / PNG / WebP 人像照片");
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            sourceImage = img;
+            manualSampleRgb = null;
+            sampledBgHint.textContent = "自动采样边缘背景";
+            cropZoom.value = "100";
+            cropOffsetX.value = "0";
+            cropOffsetY.value = "0";
+            renderAll();
+            if (window.showStudioToast) window.showStudioToast("已载入人像照片，已实时完成裁剪与换底预览");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Wire events
+      btnSelectPhoto.addEventListener("click", function (e) {
+        e.stopPropagation();
+        fileInput.click();
+      });
+      dropzone.addEventListener("click", function (e) {
+        if (e.target.closest("button")) return;
+        fileInput.click();
+      });
+      dropzone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+      fileInput.addEventListener("change", function () {
+        if (fileInput.files && fileInput.files[0]) {
+          handleFile(fileInput.files[0]);
+          fileInput.value = "";
+        }
+      });
+      ["dragenter", "dragover"].forEach(function (n) {
+        dropzone.addEventListener(n, function (e) {
+          e.preventDefault();
+          dropzone.classList.add("is-dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach(function (n) {
+        dropzone.addEventListener(n, function (e) {
+          e.preventDefault();
+          dropzone.classList.remove("is-dragover");
+        });
+      });
+      dropzone.addEventListener("drop", function (e) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      btnLoadDemo.addEventListener("click", function (e) {
+        e.stopPropagation();
+        sourceImage = createDemoPortrait();
+        manualSampleRgb = null;
+        sampledBgHint.textContent = "自动采样边缘背景";
+        cropZoom.value = "100";
+        cropOffsetX.value = "0";
+        cropOffsetY.value = "0";
+        renderAll();
+        if (window.showStudioToast) window.showStudioToast("已载入模拟人像样张，可点击切换蓝 / 红 / 白底色");
+      });
+
+      document.querySelectorAll("#bgSwatches .bg-swatch").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#bgSwatches .bg-swatch").forEach(function (b) {
+            b.classList.remove("is-active");
+          });
+          btn.classList.add("is-active");
+          activeBg = btn.getAttribute("data-bg");
+          renderAll();
+        });
+      });
+
+      btnPickBgSample.addEventListener("click", function () {
+        if (!sourceImage) return;
+        pickingMode = !pickingMode;
+        cropCanvas.classList.toggle("is-picking", pickingMode);
+        btnPickBgSample.textContent = pickingMode ? "请在预览图背景处点击..." : "吸管点选背景色";
+      });
+
+      // Interactive drag-to-pan or eyedropper sample on cropCanvas
+      cropCanvas.addEventListener("pointerdown", function (e) {
+        if (!sourceImage) return;
+        if (pickingMode) {
+          var rect = cropCanvas.getBoundingClientRect();
+          var px = Math.floor(((e.clientX - rect.left) / rect.width) * cropCanvas.width);
+          var py = Math.floor(((e.clientY - rect.top) / rect.height) * cropCanvas.height);
+          // Re-render raw cropped image temporarily to read original pixel color
+          var spec = getTargetSpec();
+          var tmp = document.createElement("canvas");
+          tmp.width = spec.w;
+          tmp.height = spec.h;
+          var tg = tmp.getContext("2d");
+          var iw = sourceImage.naturalWidth || sourceImage.width;
+          var ih = sourceImage.naturalHeight || sourceImage.height;
+          var baseScale = Math.max(spec.w / iw, spec.h / ih);
+          var zoom = Number(cropZoom.value) / 100;
+          var drawW = iw * baseScale * zoom;
+          var drawH = ih * baseScale * zoom;
+          var dx = (spec.w - drawW) / 2 + (Number(cropOffsetX.value) / 100) * spec.w;
+          var dy = (spec.h - drawH) / 2 + (Number(cropOffsetY.value) / 100) * spec.h;
+          tg.drawImage(sourceImage, dx, dy, drawW, drawH);
+          var sample = tg.getImageData(Math.max(0, Math.min(spec.w - 1, px)), Math.max(0, Math.min(spec.h - 1, py)), 1, 1).data;
+          manualSampleRgb = { r: sample[0], g: sample[1], b: sample[2] };
+          sampledBgHint.textContent = "已采样 RGB(" + sample[0] + "," + sample[1] + "," + sample[2] + ")";
+          pickingMode = false;
+          cropCanvas.classList.remove("is-picking");
+          btnPickBgSample.textContent = "吸管点选背景色";
+          renderAll();
+          return;
+        }
+        dragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        startOffX = Number(cropOffsetX.value);
+        startOffY = Number(cropOffsetY.value);
+        cropCanvas.setPointerCapture(e.pointerId);
+      });
+
+      cropCanvas.addEventListener("pointermove", function (e) {
+        if (!dragging) return;
+        var rect = cropCanvas.getBoundingClientRect();
+        var dxPct = ((e.clientX - dragStartX) / Math.max(120, rect.width)) * 100;
+        var dyPct = ((e.clientY - dragStartY) / Math.max(120, rect.height)) * 100;
+        cropOffsetX.value = String(Math.max(-50, Math.min(50, Math.round(startOffX + dxPct))));
+        cropOffsetY.value = String(Math.max(-50, Math.min(50, Math.round(startOffY + dyPct))));
+        renderAll();
+      });
+
+      cropCanvas.addEventListener("pointerup", function () {
+        dragging = false;
+      });
+      cropCanvas.addEventListener("wheel", function (e) {
+        if (!sourceImage) return;
+        e.preventDefault();
+        var next = Number(cropZoom.value) + (e.deltaY < 0 ? 6 : -6);
+        cropZoom.value = String(Math.max(100, Math.min(260, next)));
+        renderAll();
+      }, { passive: false });
+
+      [idSizePreset, bgTolerance, bgFeather, cropZoom, cropOffsetX, cropOffsetY, chkShowGuide, sheetPreset].forEach(function (ctrl) {
+        ctrl.addEventListener("input", renderAll);
+        ctrl.addEventListener("change", renderAll);
+      });
+
+      btnResetCrop.addEventListener("click", function () {
+        cropZoom.value = "100";
+        cropOffsetX.value = "0";
+        cropOffsetY.value = "0";
+        bgTolerance.value = "46";
+        bgFeather.value = "2";
+        manualSampleRgb = null;
+        sampledBgHint.textContent = "自动采样边缘背景";
+        renderAll();
+      });
+
+      btnDownloadSingle.addEventListener("click", function () {
+        if (!sourceImage) return;
+        var spec = getTargetSpec();
+        var a = document.createElement("a");
+        a.href = cleanSingleCanvas.toDataURL("image/png");
+        a.download = "id-photo_" + spec.w + "x" + spec.h + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        if (window.showStudioToast) window.showStudioToast("已导出单张高清证件照 (" + spec.w + "×" + spec.h + " px)");
+      });
+
+      btnDownloadSheet.addEventListener("click", function () {
+        if (!sourceImage) return;
+        var spec = getTargetSpec();
+        var sheetCfg = getSheetConfig();
+        var fullSheet = buildPrintSheetCanvas(cleanSingleCanvas, spec, sheetCfg);
+        var a = document.createElement("a");
+        a.href = fullSheet.toDataURL("image/png");
+        a.download = "id-photo-sheet_" + sheetPreset.value + "_" + spec.w + "x" + spec.h + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        if (window.showStudioToast) window.showStudioToast("已导出 " + sheetCfg.name + " 冲印排版大图");
+      });
+
+      syncReadouts();
+    })();
+  </script>
+</body>
+</html>

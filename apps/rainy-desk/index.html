@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>雨夜书房 · 纯离线白噪音与番茄专注空间 · XiaoShu Lab</title>
+  <meta name="description" content="全屏雨夜窗景、四轨纯算法 WebAudio 白噪音混音器与极简番茄专注钟，支持一键生成今日专注热敏小票 PNG。零广告、零登录、断网可用。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --rd-bg: #0B1018;
+      --rd-panel: rgba(16, 21, 30, 0.72);
+      --rd-panel-strong: rgba(14, 19, 27, 0.86);
+      --rd-border: rgba(244, 236, 224, 0.12);
+      --rd-border-hover: rgba(244, 236, 224, 0.24);
+      --rd-ink: #F3EDE3;
+      --rd-ink-soft: rgba(243, 237, 227, 0.72);
+      --rd-ink-muted: rgba(243, 237, 227, 0.48);
+      --rd-amber: #D98C45;
+      --rd-amber-soft: rgba(217, 140, 69, 0.18);
+      --rd-sage: #7AB396;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--rd-bg);
+      color: var(--rd-ink);
+      overflow-x: hidden;
+    }
+
+    #rainCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Subtle warm desk lamp corner glow + condensation edge vignette */
+    .ambient-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 86% 92%, rgba(217, 140, 69, 0.24) 0%, rgba(196, 114, 52, 0.08) 32%, transparent 62%),
+        radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(6, 9, 14, 0.62) 100%);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .rd-topbar {
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .rd-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rd-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--rd-border);
+      background: rgba(15, 20, 29, 0.66);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--rd-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .rd-pill-btn:hover {
+      background: rgba(26, 33, 46, 0.84);
+      border-color: var(--rd-border-hover);
+    }
+
+    .rd-pill-btn.is-active {
+      border-color: rgba(217, 140, 69, 0.55);
+      background: rgba(217, 140, 69, 0.16);
+      color: #F7D4AE;
+    }
+
+    .rd-pill-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .rd-title-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--rd-ink-soft);
+    }
+
+    .rd-title-meta strong {
+      color: var(--rd-ink);
+      font-weight: 600;
+    }
+
+    .rd-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Main Workspace Grid */
+    .rd-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 22px;
+      align-items: start;
+      transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
+    }
+
+    body.is-pure-view .rd-main {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+    }
+
+    .pure-view-dock {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(14, 19, 28, 0.78);
+      border: 1px solid var(--rd-border);
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
+    }
+
+    body.is-pure-view .pure-view-dock {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .rd-card {
+      background: var(--rd-panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--rd-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 18px 48px rgba(4, 7, 12, 0.42);
+    }
+
+    .rd-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .rd-card-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--rd-ink-muted);
+    }
+
+    .rd-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--rd-ink-soft);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--rd-border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .rd-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--rd-ink-muted);
+    }
+
+    .rd-status-dot.is-running {
+      background: var(--rd-amber);
+      box-shadow: 0 0 0 3px rgba(217, 140, 69, 0.24);
+    }
+
+    /* Timer Section */
+    .mode-pills {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--rd-border);
+      margin-bottom: 22px;
+    }
+
+    .mode-pill {
+      height: 30px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--rd-ink-soft);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: background 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .mode-pill.is-active {
+      background: rgba(243, 237, 227, 0.14);
+      color: var(--rd-ink);
+    }
+
+    .timer-display-wrap {
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .timer-digits {
+      font-family: var(--font-mono);
+      font-size: clamp(56px, 8vw, 76px);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--rd-ink);
+      margin: 0;
+    }
+
+    .timer-sub {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--rd-ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .timer-progress-track {
+      width: 100%;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .timer-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #C77C3A, #E7A967);
+      border-radius: 99px;
+      transition: width 300ms linear;
+    }
+
+    .timer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .rd-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--rd-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--rd-ink);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .rd-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--rd-border-hover);
+    }
+
+    .rd-btn:active {
+      transform: translateY(1px);
+    }
+
+    .rd-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .rd-btn-amber {
+      background: var(--rd-amber);
+      border-color: var(--rd-amber);
+      color: #1A130C;
+      font-weight: 600;
+    }
+
+    .rd-btn-amber:hover {
+      background: #E29B56;
+      border-color: #E29B56;
+    }
+
+    /* Intention Input */
+    .intention-box {
+      padding-top: 18px;
+      border-top: 1px solid var(--rd-border);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--rd-ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .rd-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--rd-border);
+      background: rgba(8, 12, 18, 0.56);
+      color: var(--rd-ink);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 180ms var(--ease-out);
+    }
+
+    .rd-input:focus {
+      border-color: rgba(217, 140, 69, 0.65);
+    }
+
+    .rd-input::placeholder {
+      color: rgba(243, 237, 227, 0.35);
+    }
+
+    /* Right Column Stack */
+    .rd-side-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    /* Soundscape Presets */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-chip {
+      height: 32px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--rd-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--rd-ink-soft);
+      font-size: 12px;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .preset-chip:hover {
+      border-color: var(--rd-border-hover);
+      color: var(--rd-ink);
+    }
+
+    .preset-chip.is-active {
+      background: var(--rd-amber-soft);
+      border-color: rgba(217, 140, 69, 0.45);
+      color: #F6D5B0;
+    }
+
+    /* Mixer Sliders */
+    .mixer-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .mixer-row {
+      display: grid;
+      gap: 7px;
+    }
+
+    .mixer-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .mixer-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--rd-ink);
+    }
+
+    .mixer-name span.sub {
+      font-size: 11.5px;
+      color: var(--rd-ink-muted);
+    }
+
+    .mixer-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--rd-ink-soft);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .audio-note {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rd-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--rd-ink-muted);
+    }
+
+    /* Checklist */
+    .task-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-xs);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(244, 236, 224, 0.08);
+    }
+
+    .task-check-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      color: var(--rd-ink);
+    }
+
+    .task-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid rgba(243, 237, 227, 0.36);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .task-item.is-done .task-box {
+      background: var(--rd-sage);
+      border-color: var(--rd-sage);
+    }
+
+    .task-item.is-done .task-text {
+      text-decoration: line-through;
+      color: var(--rd-ink-muted);
+    }
+
+    .task-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .task-del {
+      background: none;
+      border: none;
+      color: var(--rd-ink-muted);
+      padding: 2px 6px;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+
+    .task-del:hover {
+      color: #E8948A;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Receipt CTA Bar */
+    .receipt-bar {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rd-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .receipt-stat {
+      font-size: 12.5px;
+      color: var(--rd-ink-soft);
+    }
+
+    .receipt-stat strong {
+      color: #F6D5B0;
+      font-family: var(--font-mono);
+    }
+
+    @media (max-width: 880px) {
+      .rd-main {
+        grid-template-columns: 1fr;
+        padding: 8px 16px 28px;
+      }
+
+      .rd-topbar {
+        padding: 12px 16px;
+      }
+
+      .rd-title-meta {
+        display: none;
+      }
+
+      .rd-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="rainCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="rd-topbar">
+      <div class="rd-nav-left">
+        <a class="rd-pill-btn" href="../../index.html">
+          <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>返回实验室</span>
+        </a>
+        <div class="rd-title-meta">
+          <strong>雨夜书房</strong>
+          <span>· 纯离线白噪音与番茄专注空间</span>
+        </div>
+      </div>
+
+      <div class="rd-nav-right">
+        <button id="audioToggleBtn" class="rd-pill-btn" type="button">
+          <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span id="audioToggleLabel">开启雨夜声场</span>
+        </button>
+        <button id="pureViewBtn" class="rd-pill-btn" type="button">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>纯景模式</span>
+        </button>
+        <button id="openReceiptBtn" class="rd-pill-btn is-active" type="button">
+          <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+          <span>生成今日专注小票 PNG</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="rd-main">
+      <!-- Left: Pomodoro Focus Console -->
+      <section class="rd-card" aria-label="番茄专注计时器">
+        <div class="rd-card-head">
+          <span class="rd-card-label">FOCUS TIMER · 番茄专注钟</span>
+          <span class="rd-status-badge">
+            <span id="timerDot" class="rd-status-dot"></span>
+            <span id="timerStatusText">待机中</span>
+          </span>
+        </div>
+
+        <div class="mode-pills" role="tablist" aria-label="计时模式">
+          <button class="mode-pill is-active" type="button" data-minutes="25" data-label="标准专注">25m 专注</button>
+          <button class="mode-pill" type="button" data-minutes="45" data-label="深度心流">45m 深度</button>
+          <button class="mode-pill" type="button" data-minutes="5" data-label="短休小憩">5m 小憩</button>
+        </div>
+
+        <div class="timer-display-wrap">
+          <p id="timerDigits" class="timer-digits num">25:00</p>
+          <div class="timer-sub">
+            <span id="modeSubtitle">当前阶段：标准专注</span>
+            <span>今日已专注 <strong id="todayMinutesText" class="num">0</strong> 分钟</span>
+          </div>
+        </div>
+
+        <div class="timer-progress-track" aria-hidden="true">
+          <div id="timerProgressFill" class="timer-progress-fill"></div>
+        </div>
+
+        <div class="timer-actions">
+          <button id="startPauseBtn" class="rd-btn rd-btn-amber" type="button">
+            <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span id="startPauseLabel">开始专注</span>
+          </button>
+          <button id="resetTimerBtn" class="rd-btn" type="button">
+            <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>重置</span>
+          </button>
+          <button id="completeSessionBtn" class="rd-btn" type="button" title="提前结束并将本次进度记入今日专注小票">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>结束并记入</span>
+          </button>
+        </div>
+
+        <div class="intention-box">
+          <label class="field-label" for="intentionInput">本轮专注意图（将印在专注小票上）</label>
+          <input id="intentionInput" class="rd-input" type="text" maxlength="40" value="安静写完今天最重要的那一件事" placeholder="例如：写完毕业论文第三章 / 整理月度报销单">
+        </div>
+
+        <div class="receipt-bar">
+          <div class="receipt-stat">
+            已完成番茄 <strong id="sessionCountText">0</strong> 轮 · 勾选待办 <strong id="doneTaskCountText">0</strong> 项
+          </div>
+          <button id="cardReceiptBtn" class="rd-btn" type="button">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>打印专注小票</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Multi-Track WebAudio Mixer + Checklist -->
+      <div class="rd-side-stack">
+        <section class="rd-card" aria-label="四轨环境音调音台">
+          <div class="rd-card-head">
+            <span class="rd-card-label">WEBAUDIO MIXER · 离线声场调音</span>
+            <button id="masterMuteBtn" class="rd-pill-btn" type="button" style="height:28px;padding:0 10px;font-size:11.5px;">
+              <span id="masterMuteLabel">未静音</span>
+            </button>
+          </div>
+
+          <div class="preset-row" aria-label="预设配方">
+            <button class="preset-chip is-active" type="button" data-preset="meiyu">江南梅雨</button>
+            <button class="preset-chip" type="button" data-preset="hearth">冬夜炉火</button>
+            <button class="preset-chip" type="button" data-preset="midnight">凌晨赶稿</button>
+          </div>
+
+          <div class="mixer-list">
+            <div class="mixer-row">
+              <div class="mixer-row-top">
+                <label class="mixer-name" for="volRain">窗外细雨 <span class="sub">粉红噪声柔化带通</span></label>
+                <span id="valRain" class="mixer-val">68%</span>
+              </div>
+              <input id="volRain" class="tactile-range" type="range" min="0" max="100" value="68">
+            </div>
+
+            <div class="mixer-row">
+              <div class="mixer-row-top">
+                <label class="mixer-name" for="volThunder">远方雷鸣 <span class="sub">低通深沉回响</span></label>
+                <span id="valThunder" class="mixer-val">24%</span>
+              </div>
+              <input id="volThunder" class="tactile-range" type="range" min="0" max="100" value="24">
+            </div>
+
+            <div class="mixer-row">
+              <div class="mixer-row-top">
+                <label class="mixer-name" for="volFire">木炭壁炉 <span class="sub">暖底噪与轻脆火星</span></label>
+                <span id="valFire" class="mixer-val">42%</span>
+              </div>
+              <input id="volFire" class="tactile-range" type="range" min="0" max="100" value="42">
+            </div>
+
+            <div class="mixer-row">
+              <div class="mixer-row-top">
+                <label class="mixer-name" for="volClock">深夜书页与摆钟 <span class="sub">1Hz 温润木质节拍</span></label>
+                <span id="valClock" class="mixer-val">28%</span>
+              </div>
+              <input id="volClock" class="tactile-range" type="range" min="0" max="100" value="28">
+            </div>
+          </div>
+
+          <div class="audio-note">
+            <span id="audioEngineStatus">纯算法实时合成 · 滑动任意滑块自动发声</span>
+            <span class="mono">0 MP3</span>
+          </div>
+        </section>
+
+        <section class="rd-card" aria-label="雨夜待办清单">
+          <div class="rd-card-head">
+            <span class="rd-card-label">DESK CHECKLIST · 桌边清单</span>
+            <span id="taskCounterLabel" class="rd-card-label">0 / 0</span>
+          </div>
+
+          <form id="taskForm" class="task-form">
+            <input id="taskInput" class="rd-input" type="text" maxlength="48" placeholder="记下一件轻小的待办，回车添加...">
+            <button class="rd-btn" type="submit" style="flex-shrink:0;">添加</button>
+          </form>
+
+          <ul id="taskList" class="task-list"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Pure View Floating Dock -->
+  <div class="pure-view-dock">
+    <span id="pureViewTimer" class="mono" style="font-size:16px;font-weight:500;">25:00</span>
+    <button id="exitPureViewBtn" class="rd-pill-btn" type="button" style="height:30px;">退出纯景模式</button>
+  </div>
+
+  <!-- Thermal Receipt Export Modal -->
+  <div id="receiptModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+    <div class="export-dialog">
+      <div class="export-dialog-head">
+        <h2 id="receiptModalTitle" class="export-dialog-title">今日雨夜专注小票预览</h2>
+        <button id="closeReceiptModal" class="btn btn-sm btn-ghost" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="receiptPreviewImg" class="export-preview-img" alt="今日专注热敏小票预览">
+      </div>
+      <div class="export-dialog-foot">
+        <span class="export-hint">高清 760×1140 PNG · 适合直接发小红书</span>
+        <button id="downloadReceiptPngBtn" class="btn btn-primary btn-sm" type="button">下载高清 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================================================================
+         1. Layered Rainy Window Canvas2D Renderer (60fps, Warm Desk Lamp)
+         ================================================================ */
+      var canvas = document.getElementById("rainCanvas");
+      var ctx = canvas.getContext("2d");
+      var W = 0, H = 0, DPR = 1;
+      var farDrops = [];
+      var midDrops = [];
+      var glassBeads = [];
+      var staticMist = [];
+      var bokehLights = [];
+      var lightningFlash = 0;
+
+      function resizeCanvas() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        initSceneEntities();
+      }
+
+      function initSceneEntities() {
+        var areaScale = Math.max(0.6, Math.min(1.5, (W * H) / (1280 * 800)));
+        farDrops = [];
+        for (var i = 0; i < Math.floor(95 * areaScale); i++) {
+          farDrops.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            len: 10 + Math.random() * 16,
+            vy: 5.5 + Math.random() * 4.5,
+            vx: -0.9 - Math.random() * 0.5,
+            alpha: 0.08 + Math.random() * 0.12
+          });
+        }
+
+        midDrops = [];
+        for (var j = 0; j < Math.floor(60 * areaScale); j++) {
+          midDrops.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            len: 18 + Math.random() * 28,
+            vy: 10 + Math.random() * 7,
+            vx: -1.4 - Math.random() * 0.7,
+            alpha: 0.14 + Math.random() * 0.18
+          });
+        }
+
+        glassBeads = [];
+        for (var k = 0; k < Math.floor(38 * areaScale); k++) {
+          glassBeads.push(makeGlassBead(true));
+        }
+
+        staticMist = [];
+        for (var m = 0; m < Math.floor(110 * areaScale); m++) {
+          staticMist.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 0.8 + Math.random() * 1.6,
+            a: 0.06 + Math.random() * 0.14
+          });
+        }
+
+        bokehLights = [];
+        var palette = [
+          "rgba(224, 168, 102, 0.11)",
+          "rgba(241, 206, 152, 0.08)",
+          "rgba(164, 186, 210, 0.07)",
+          "rgba(209, 134, 78, 0.09)"
+        ];
+        for (var b = 0; b < 14; b++) {
+          bokehLights.push({
+            x: Math.random() * W,
+            y: H * (0.48 + Math.random() * 0.42),
+            r: 14 + Math.random() * 34,
+            color: palette[b % palette.length],
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function makeGlassBead(randomY) {
+        return {
+          x: Math.random() * W,
+          y: randomY ? Math.random() * H : -15 - Math.random() * 90,
+          r: 1.8 + Math.random() * 2.6,
+          vy: 0.25 + Math.random() * 0.9,
+          wobblePhase: Math.random() * Math.PI * 2,
+          trail: [],
+          pauseTick: Math.random() < 0.35 ? Math.floor(Math.random() * 80) : 0
+        };
+      }
+
+      var rainIntensity = 0.68;
+
+      function renderRain(ts) {
+        var t = ts * 0.001;
+
+        // Sky gradient
+        var sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#0A0F18");
+        sky.addColorStop(0.58, "#121B28");
+        sky.addColorStop(1, "#1A2330");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle distant lightning illumination
+        if (lightningFlash > 0.004) {
+          ctx.fillStyle = "rgba(212, 226, 244, " + (lightningFlash * 0.14).toFixed(3) + ")";
+          ctx.fillRect(0, 0, W, H);
+          lightningFlash *= 0.91;
+        }
+
+        // Distant soft warm city bokeh lights
+        for (var b = 0; b < bokehLights.length; b++) {
+          var bl = bokehLights[b];
+          var pulse = 0.85 + 0.15 * Math.sin(t * 0.6 + bl.phase);
+          ctx.save();
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = bl.color;
+          ctx.beginPath();
+          ctx.arc(bl.x, bl.y, bl.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Warm desk lamp reflection on bottom-right window corner
+        var lampGrad = ctx.createRadialGradient(W * 0.88, H * 0.92, 10, W * 0.88, H * 0.92, Math.max(W, H) * 0.56);
+        lampGrad.addColorStop(0, "rgba(224, 147, 74, 0.22)");
+        lampGrad.addColorStop(0.42, "rgba(189, 108, 49, 0.07)");
+        lampGrad.addColorStop(1, "rgba(20, 26, 36, 0)");
+        ctx.fillStyle = lampGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle architectural window muntins
+        ctx.strokeStyle = "rgba(6, 9, 14, 0.42)";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5, 0);
+        ctx.lineTo(W * 0.5, H);
+        ctx.moveTo(0, H * 0.62);
+        ctx.lineTo(W, H * 0.62);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(244, 224, 198, 0.04)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5 + 3, 0);
+        ctx.lineTo(W * 0.5 + 3, H);
+        ctx.moveTo(0, H * 0.62 + 3);
+        ctx.lineTo(W, H * 0.62 + 3);
+        ctx.stroke();
+
+        var rainFactor = 0.22 + rainIntensity * 1.15;
+
+        // Far rain layer
+        ctx.strokeStyle = "rgba(182, 204, 228, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var i = 0; i < farDrops.length; i++) {
+          var d = farDrops[i];
+          d.x += d.vx * rainFactor;
+          d.y += d.vy * rainFactor;
+          if (d.y > H + 30 || d.x < -30) {
+            d.x = Math.random() * (W + 80);
+            d.y = -20 - Math.random() * 40;
+          }
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x + d.vx * 1.5, d.y + d.len);
+        }
+        ctx.stroke();
+
+        // Mid rain layer
+        ctx.strokeStyle = "rgba(208, 224, 240, 0.30)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        for (var j = 0; j < midDrops.length; j++) {
+          var md = midDrops[j];
+          md.x += md.vx * rainFactor;
+          md.y += md.vy * rainFactor;
+          if (md.y > H + 40 || md.x < -40) {
+            md.x = Math.random() * (W + 100);
+            md.y = -30 - Math.random() * 60;
+          }
+          ctx.moveTo(md.x, md.y);
+          ctx.lineTo(md.x + md.vx * 1.8, md.y + md.len);
+        }
+        ctx.stroke();
+
+        // Static tiny glass condensation beads
+        for (var m = 0; m < staticMist.length; m++) {
+          var sm = staticMist[m];
+          ctx.fillStyle = "rgba(218, 230, 244, " + sm.a.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Foreground sliding glass rain droplets with warm lamp specular tint
+        for (var k = 0; k < glassBeads.length; k++) {
+          var gb = glassBeads[k];
+          if (gb.pauseTick > 0) {
+            gb.pauseTick--;
+          } else {
+            var speed = gb.vy * (0.45 + rainIntensity * 1.05);
+            gb.y += speed;
+            gb.x += Math.sin(gb.y * 0.03 + gb.wobblePhase) * 0.28;
+            if (Math.random() < 0.008) {
+              gb.pauseTick = 20 + Math.floor(Math.random() * 55);
+            }
+            gb.trail.push({ x: gb.x, y: gb.y });
+            if (gb.trail.length > 26) gb.trail.shift();
+          }
+
+          if (gb.y > H + 20) {
+            glassBeads[k] = makeGlassBead(false);
+            continue;
+          }
+
+          // Warm amber influence nearer bottom-right lamp
+          var distLamp = Math.hypot((gb.x - W * 0.88) / W, (gb.y - H * 0.92) / H);
+          var warmMix = Math.max(0, 1 - distLamp * 1.45);
+
+          if (gb.trail.length > 2) {
+            ctx.strokeStyle = warmMix > 0.25
+              ? "rgba(242, 206, 162, 0.16)"
+              : "rgba(200, 218, 236, 0.13)";
+            ctx.lineWidth = Math.max(0.8, gb.r * 0.52);
+            ctx.beginPath();
+            ctx.moveTo(gb.trail[0].x, gb.trail[0].y);
+            for (var p = 1; p < gb.trail.length; p++) {
+              ctx.lineTo(gb.trail[p].x, gb.trail[p].y);
+            }
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = warmMix > 0.25
+            ? "rgba(248, 214, 170, 0.54)"
+            : "rgba(218, 232, 246, 0.44)";
+          ctx.beginPath();
+          ctx.ellipse(gb.x, gb.y, gb.r * 0.86, gb.r * 1.18, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tiny crisp highlight inside droplet
+          ctx.fillStyle = "rgba(255, 250, 240, 0.55)";
+          ctx.beginPath();
+          ctx.arc(gb.x - gb.r * 0.25, gb.y - gb.r * 0.3, Math.max(0.5, gb.r * 0.26), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(renderRain);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      requestAnimationFrame(renderRain);
+
+      /* ================================================================
+         2. Pure Procedural WebAudio 4-Track Ambient Synthesizer
+         ================================================================ */
+      var audioCtx = null;
+      var masterGain = null;
+      var trackGains = { rain: null, thunder: null, fire: null, clock: null };
+      var thunderBaseGain = null;
+      var audioEnabled = false;
+      var isMuted = false;
+      var volumes = { rain: 68, thunder: 24, fire: 42, clock: 28 };
+      var schedulersStarted = false;
+      var clockParity = 0;
+
+      function createPinkNoiseBuffer(ctxRef, seconds) {
+        var sr = ctxRef.sampleRate;
+        var len = Math.floor(sr * seconds);
+        var buf = ctxRef.createBuffer(2, len, sr);
+        for (var ch = 0; ch < 2; ch++) {
+          var out = buf.getChannelData(ch);
+          var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (var i = 0; i < len; i++) {
+            var white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+            b6 = white * 0.115926;
+          }
+        }
+        return buf;
+      }
+
+      function createBrownNoiseBuffer(ctxRef, seconds) {
+        var sr = ctxRef.sampleRate;
+        var len = Math.floor(sr * seconds);
+        var buf = ctxRef.createBuffer(2, len, sr);
+        for (var ch = 0; ch < 2; ch++) {
+          var out = buf.getChannelData(ch);
+          var lastOut = 0;
+          for (var i = 0; i < len; i++) {
+            var white = Math.random() * 2 - 1;
+            out[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = out[i];
+            out[i] *= 1.8;
+          }
+        }
+        return buf;
+      }
+
+      function ensureAudioEngine() {
+        if (!audioCtx) {
+          var AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextCtor) return false;
+          audioCtx = new AudioContextCtor();
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.0001;
+          masterGain.connect(audioCtx.destination);
+
+          var pinkBuf = createPinkNoiseBuffer(audioCtx, 3);
+          var brownBuf = createBrownNoiseBuffer(audioCtx, 3);
+
+          // Track 1: Soft Window Rain (Pink noise -> Bandpass + Gentle Lowpass)
+          var rainSrc = audioCtx.createBufferSource();
+          rainSrc.buffer = pinkBuf;
+          rainSrc.loop = true;
+          var rainBp = audioCtx.createBiquadFilter();
+          rainBp.type = "bandpass";
+          rainBp.frequency.value = 760;
+          rainBp.Q.value = 0.42;
+          var rainLp = audioCtx.createBiquadFilter();
+          rainLp.type = "lowpass";
+          rainLp.frequency.value = 2150;
+          trackGains.rain = audioCtx.createGain();
+          rainSrc.connect(rainBp);
+          rainBp.connect(rainLp);
+          rainLp.connect(trackGains.rain);
+          trackGains.rain.connect(masterGain);
+          rainSrc.start();
+
+          // Track 2: Distant Thunder (Deep Brown Noise -> Lowpass + Swell Gain)
+          var thSrc = audioCtx.createBufferSource();
+          thSrc.buffer = brownBuf;
+          thSrc.loop = true;
+          var thLp = audioCtx.createBiquadFilter();
+          thLp.type = "lowpass";
+          thLp.frequency.value = 115;
+          thunderBaseGain = audioCtx.createGain();
+          thunderBaseGain.gain.value = 0.25;
+          trackGains.thunder = audioCtx.createGain();
+          thSrc.connect(thLp);
+          thLp.connect(thunderBaseGain);
+          thunderBaseGain.connect(trackGains.thunder);
+          trackGains.thunder.connect(masterGain);
+          thSrc.start();
+
+          // Track 3: Charcoal Fireplace (Warm Brown Rumble + Crackle Impulses)
+          var fireSrc = audioCtx.createBufferSource();
+          fireSrc.buffer = brownBuf;
+          fireSrc.loop = true;
+          var fireLp = audioCtx.createBiquadFilter();
+          fireLp.type = "lowpass";
+          fireLp.frequency.value = 165;
+          var fireRumbleGain = audioCtx.createGain();
+          fireRumbleGain.gain.value = 0.42;
+          trackGains.fire = audioCtx.createGain();
+          fireSrc.connect(fireLp);
+          fireLp.connect(fireRumbleGain);
+          fireRumbleGain.connect(trackGains.fire);
+          trackGains.fire.connect(masterGain);
+          fireSrc.start();
+
+          // Track 4: Warm Wooden Clock Tick & Gentle Page Turn
+          trackGains.clock = audioCtx.createGain();
+          trackGains.clock.connect(masterGain);
+
+          if (!schedulersStarted) {
+            schedulersStarted = true;
+            startProceduralSchedulers();
+          }
+        }
+
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+
+        audioEnabled = true;
+        applyVolumesSmooth();
+        updateAudioUI();
+        return true;
+      }
+
+      function applyVolumesSmooth() {
+        if (!audioCtx || !masterGain) return;
+        var now = audioCtx.currentTime;
+        var targetMaster = (audioEnabled && !isMuted) ? 0.92 : 0.0001;
+        masterGain.gain.setTargetAtTime(targetMaster, now, 0.14);
+
+        if (trackGains.rain) {
+          trackGains.rain.gain.setTargetAtTime((volumes.rain / 100) * 0.58, now, 0.1);
+        }
+        if (trackGains.thunder) {
+          trackGains.thunder.gain.setTargetAtTime((volumes.thunder / 100) * 0.55, now, 0.12);
+        }
+        if (trackGains.fire) {
+          trackGains.fire.gain.setTargetAtTime((volumes.fire / 100) * 0.52, now, 0.1);
+        }
+        if (trackGains.clock) {
+          trackGains.clock.gain.setTargetAtTime((volumes.clock / 100) * 0.45, now, 0.1);
+        }
+      }
+
+      function triggerFireCrackle() {
+        if (!audioCtx || !audioEnabled || isMuted || volumes.fire < 3 || !trackGains.fire) return;
+        var now = audioCtx.currentTime;
+        var len = Math.floor(audioCtx.sampleRate * 0.022);
+        var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        var ch = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) {
+          var env = Math.exp(-i / (len * 0.24));
+          ch[i] = (Math.random() * 2 - 1) * env;
+        }
+        var src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        var bp = audioCtx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1400 + Math.random() * 1400;
+        bp.Q.value = 2.2;
+        var g = audioCtx.createGain();
+        g.gain.value = 0.12 + Math.random() * 0.22;
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(trackGains.fire);
+        src.start(now);
+      }
+
+      function triggerClockTick() {
+        if (!audioCtx || !audioEnabled || isMuted || volumes.clock < 3 || !trackGains.clock) return;
+        var now = audioCtx.currentTime;
+        var osc = audioCtx.createOscillator();
+        var lp = audioCtx.createBiquadFilter();
+        var g = audioCtx.createGain();
+
+        clockParity = 1 - clockParity;
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(clockParity ? 920 : 770, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.018);
+
+        lp.type = "lowpass";
+        lp.frequency.value = 1280;
+
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.18, now + 0.0025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(trackGains.clock);
+        osc.start(now);
+        osc.stop(now + 0.03);
+      }
+
+      function triggerThunderSwell() {
+        if (!audioCtx || !audioEnabled || isMuted || volumes.thunder < 8 || !thunderBaseGain) return;
+        var now = audioCtx.currentTime;
+        thunderBaseGain.gain.cancelScheduledValues(now);
+        thunderBaseGain.gain.setValueAtTime(thunderBaseGain.gain.value, now);
+        thunderBaseGain.gain.linearRampToValueAtTime(1.1, now + 1.1);
+        thunderBaseGain.gain.exponentialRampToValueAtTime(0.24, now + 4.8);
+        lightningFlash = Math.min(1, 0.35 + (volumes.thunder / 100) * 0.55);
+      }
+
+      function startProceduralSchedulers() {
+        // 1 Hz warm clock tick
+        setInterval(triggerClockTick, 1000);
+
+        // Organic fireplace crackle bursts
+        (function loopCrackle() {
+          triggerFireCrackle();
+          setTimeout(loopCrackle, 190 + Math.random() * 780);
+        })();
+
+        // Distant slow rolling thunder swell
+        (function loopThunder() {
+          setTimeout(function () {
+            triggerThunderSwell();
+            loopThunder();
+          }, 9500 + Math.random() * 8500);
+        })();
+      }
+
+      var audioToggleBtn = document.getElementById("audioToggleBtn");
+      var audioToggleLabel = document.getElementById("audioToggleLabel");
+      var masterMuteBtn = document.getElementById("masterMuteBtn");
+      var masterMuteLabel = document.getElementById("masterMuteLabel");
+      var audioEngineStatus = document.getElementById("audioEngineStatus");
+
+      function updateAudioUI() {
+        if (audioEnabled && !isMuted) {
+          audioToggleBtn.classList.add("is-active");
+          audioToggleLabel.textContent = "声场运行中";
+          masterMuteLabel.textContent = "一键静音";
+          audioEngineStatus.textContent = "WebAudio 四轨实时合成中 · 零网络流量";
+        } else if (audioEnabled && isMuted) {
+          audioToggleBtn.classList.remove("is-active");
+          audioToggleLabel.textContent = "声场已静音";
+          masterMuteLabel.textContent = "取消静音";
+          audioEngineStatus.textContent = "已静音 · 点击恢复雨夜声场";
+        } else {
+          audioToggleBtn.classList.remove("is-active");
+          audioToggleLabel.textContent = "开启雨夜声场";
+          masterMuteLabel.textContent = "未静音";
+          audioEngineStatus.textContent = "纯算法实时合成 · 滑动任意滑块自动发声";
+        }
+      }
+
+      audioToggleBtn.addEventListener("click", function () {
+        if (!audioEnabled) {
+          ensureAudioEngine();
+        } else {
+          isMuted = !isMuted;
+          applyVolumesSmooth();
+          updateAudioUI();
+        }
+      });
+
+      masterMuteBtn.addEventListener("click", function () {
+        if (!audioEnabled) {
+          ensureAudioEngine();
+        } else {
+          isMuted = !isMuted;
+          applyVolumesSmooth();
+          updateAudioUI();
+        }
+      });
+
+      var sliders = {
+        rain: { el: document.getElementById("volRain"), out: document.getElementById("valRain") },
+        thunder: { el: document.getElementById("volThunder"), out: document.getElementById("valThunder") },
+        fire: { el: document.getElementById("volFire"), out: document.getElementById("valFire") },
+        clock: { el: document.getElementById("volClock"), out: document.getElementById("valClock") }
+      };
+
+      function syncSlidersFromState() {
+        Object.keys(sliders).forEach(function (k) {
+          sliders[k].el.value = volumes[k];
+          sliders[k].out.textContent = volumes[k] + "%";
+        });
+        rainIntensity = volumes.rain / 100;
+      }
+
+      Object.keys(sliders).forEach(function (key) {
+        sliders[key].el.addEventListener("input", function () {
+          volumes[key] = parseInt(this.value, 10) || 0;
+          sliders[key].out.textContent = volumes[key] + "%";
+          if (key === "rain") rainIntensity = volumes.rain / 100;
+          if (!audioEnabled) ensureAudioEngine();
+          else applyVolumesSmooth();
+          document.querySelectorAll(".preset-chip").forEach(function (c) { c.classList.remove("is-active"); });
+        });
+      });
+
+      var PRESETS = {
+        meiyu: { rain: 68, thunder: 24, fire: 42, clock: 28 },
+        hearth: { rain: 40, thunder: 8, fire: 78, clock: 34 },
+        midnight: { rain: 62, thunder: 0, fire: 22, clock: 58 }
+      };
+
+      document.querySelectorAll(".preset-chip").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var p = PRESETS[this.getAttribute("data-preset")];
+          if (!p) return;
+          volumes = { rain: p.rain, thunder: p.thunder, fire: p.fire, clock: p.clock };
+          syncSlidersFromState();
+          document.querySelectorAll(".preset-chip").forEach(function (c) { c.classList.remove("is-active"); });
+          this.classList.add("is-active");
+          ensureAudioEngine();
+        });
+      });
+
+      /* ================================================================
+         3. Pomodoro Focus Timer + Intention + LocalStorage Persistence
+         ================================================================ */
+      var STORAGE_KEY = "xiaoshu_rainy_desk_v1";
+      var todayKey = new Date().toISOString().slice(0, 10);
+
+      function loadStore() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed.date !== todayKey) {
+              parsed.date = todayKey;
+              parsed.focusedSeconds = 0;
+              parsed.sessions = 0;
+            }
+            return parsed;
+          }
+        } catch (e) {}
+        return {
+          date: todayKey,
+          focusedSeconds: 0,
+          sessions: 0,
+          intention: "安静写完今天最重要的那一件事",
+          tasks: [
+            { id: "t1", text: "整理今日待办与核心目标", done: true },
+            { id: "t2", text: "完成一轮不被打断的 25 分钟专注", done: false },
+            { id: "t3", text: "给桌边倒一杯温水，放松双肩", done: false }
+          ]
+        };
+      }
+
+      var store = loadStore();
+      function saveStore() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (e) {}
+      }
+
+      var totalDurationSec = 25 * 60;
+      var remainingSec = totalDurationSec;
+      var currentModeLabel = "标准专注";
+      var timerRunning = false;
+      var timerInterval = null;
+      var elapsedThisRunSec = 0;
+
+      var timerDigits = document.getElementById("timerDigits");
+      var pureViewTimer = document.getElementById("pureViewTimer");
+      var timerProgressFill = document.getElementById("timerProgressFill");
+      var timerStatusText = document.getElementById("timerStatusText");
+      var timerDot = document.getElementById("timerDot");
+      var modeSubtitle = document.getElementById("modeSubtitle");
+      var startPauseBtn = document.getElementById("startPauseBtn");
+      var startPauseLabel = document.getElementById("startPauseLabel");
+      var todayMinutesText = document.getElementById("todayMinutesText");
+      var sessionCountText = document.getElementById("sessionCountText");
+      var doneTaskCountText = document.getElementById("doneTaskCountText");
+      var intentionInput = document.getElementById("intentionInput");
+
+      intentionInput.value = store.intention || "";
+      intentionInput.addEventListener("input", function () {
+        store.intention = this.value;
+        saveStore();
+      });
+
+      function formatClock(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var mm = String(Math.floor(s / 60)).padStart(2, "0");
+        var ss = String(s % 60).padStart(2, "0");
+        return mm + ":" + ss;
+      }
+
+      function updateTimerUI() {
+        var str = formatClock(remainingSec);
+        timerDigits.textContent = str;
+        pureViewTimer.textContent = str;
+        var pct = totalDurationSec > 0 ? ((totalDurationSec - remainingSec) / totalDurationSec) * 100 : 0;
+        timerProgressFill.style.width = Math.min(100, Math.max(0, pct)).toFixed(2) + "%";
+        modeSubtitle.textContent = "当前阶段：" + currentModeLabel;
+
+        var totalFocusedMins = Math.floor((store.focusedSeconds + elapsedThisRunSec) / 60);
+        todayMinutesText.textContent = String(totalFocusedMins);
+        sessionCountText.textContent = String(store.sessions);
+
+        if (timerRunning) {
+          timerStatusText.textContent = "专注进行中";
+          timerDot.classList.add("is-running");
+          startPauseLabel.textContent = "暂停专注";
+        } else {
+          timerStatusText.textContent = remainingSec < totalDurationSec ? "已暂停" : "待机中";
+          timerDot.classList.remove("is-running");
+          startPauseLabel.textContent = remainingSec < totalDurationSec ? "继续专注" : "开始专注";
+        }
+      }
+
+      function commitElapsed(countAsSession) {
+        if (elapsedThisRunSec > 0) {
+          store.focusedSeconds += elapsedThisRunSec;
+          elapsedThisRunSec = 0;
+        }
+        if (countAsSession) {
+          store.sessions += 1;
+        }
+        saveStore();
+      }
+
+      var lastTickMs = 0;
+
+      function startTimer() {
+        if (timerRunning) return;
+        timerRunning = true;
+        lastTickMs = Date.now();
+        timerInterval = setInterval(function () {
+          var nowMs = Date.now();
+          var deltaSec = Math.floor((nowMs - lastTickMs) / 1000);
+          if (deltaSec <= 0) return;
+          lastTickMs += deltaSec * 1000;
+          if (remainingSec > deltaSec) {
+            remainingSec -= deltaSec;
+            elapsedThisRunSec += deltaSec;
+            if (elapsedThisRunSec >= 15) {
+              commitElapsed(false);
+            }
+            updateTimerUI();
+          } else {
+            elapsedThisRunSec += remainingSec;
+            remainingSec = 0;
+            pauseTimer();
+            commitElapsed(true);
+            remainingSec = totalDurationSec;
+            updateTimerUI();
+          }
+        }, 250);
+        updateTimerUI();
+        if (!audioEnabled) {
+          setTimeout(function () { ensureAudioEngine(); }, 0);
+        }
+      }
+
+      function pauseTimer() {
+        timerRunning = false;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        commitElapsed(false);
+        updateTimerUI();
+      }
+
+      startPauseBtn.addEventListener("click", function () {
+        if (timerRunning) pauseTimer();
+        else startTimer();
+      });
+
+      document.getElementById("resetTimerBtn").addEventListener("click", function () {
+        pauseTimer();
+        remainingSec = totalDurationSec;
+        updateTimerUI();
+      });
+
+      document.getElementById("completeSessionBtn").addEventListener("click", function () {
+        var hadProgress = elapsedThisRunSec > 0 || remainingSec < totalDurationSec;
+        pauseTimer();
+        if (!hadProgress) {
+          // If user finishes immediately for quick log, credit 1 gentle check-in minute
+          store.focusedSeconds += 60;
+        }
+        commitElapsed(true);
+        remainingSec = totalDurationSec;
+        updateTimerUI();
+      });
+
+      document.querySelectorAll(".mode-pill").forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          pauseTimer();
+          var mins = parseInt(this.getAttribute("data-minutes"), 10) || 25;
+          currentModeLabel = this.getAttribute("data-label") || "标准专注";
+          totalDurationSec = mins * 60;
+          remainingSec = totalDurationSec;
+          document.querySelectorAll(".mode-pill").forEach(function (p) { p.classList.remove("is-active"); });
+          this.classList.add("is-active");
+          updateTimerUI();
+        });
+      });
+
+      /* ================================================================
+         4. Ambient Checklist
+         ================================================================ */
+      var taskForm = document.getElementById("taskForm");
+      var taskInput = document.getElementById("taskInput");
+      var taskList = document.getElementById("taskList");
+      var taskCounterLabel = document.getElementById("taskCounterLabel");
+
+      function renderTasks() {
+        taskList.innerHTML = "";
+        var doneCount = 0;
+        store.tasks.forEach(function (task) {
+          if (task.done) doneCount++;
+          var li = document.createElement("li");
+          li.className = "task-item" + (task.done ? " is-done" : "");
+
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "task-check-btn";
+          btn.innerHTML =
+            '<span class="task-box">' +
+            (task.done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#101816" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : "") +
+            '</span><span class="task-text"></span>';
+          btn.querySelector(".task-text").textContent = task.text;
+          btn.addEventListener("click", function () {
+            task.done = !task.done;
+            saveStore();
+            renderTasks();
+          });
+
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "task-del";
+          del.textContent = "移除";
+          del.addEventListener("click", function () {
+            store.tasks = store.tasks.filter(function (t) { return t.id !== task.id; });
+            saveStore();
+            renderTasks();
+          });
+
+          li.appendChild(btn);
+          li.appendChild(del);
+          taskList.appendChild(li);
+        });
+        taskCounterLabel.textContent = doneCount + " / " + store.tasks.length;
+        doneTaskCountText.textContent = String(doneCount);
+      }
+
+      taskForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var text = (taskInput.value || "").trim();
+        if (!text) return;
+        store.tasks.unshift({ id: "t" + Date.now(), text: text, done: false });
+        taskInput.value = "";
+        saveStore();
+        renderTasks();
+      });
+
+      /* Pure View Toggle */
+      document.getElementById("pureViewBtn").addEventListener("click", function () {
+        document.body.classList.toggle("is-pure-view");
+      });
+      document.getElementById("exitPureViewBtn").addEventListener("click", function () {
+        document.body.classList.remove("is-pure-view");
+      });
+
+      /* ================================================================
+         5. Thermal-Printer Style Minimalist Focus Receipt PNG Generator
+         ================================================================ */
+      var receiptModal = document.getElementById("receiptModal");
+      var receiptPreviewImg = document.getElementById("receiptPreviewImg");
+      var latestReceiptDataUrl = "";
+
+      function wrapCanvasText(c, text, maxW) {
+        var chars = String(text || "").split("");
+        var lines = [];
+        var line = "";
+        for (var i = 0; i < chars.length; i++) {
+          var test = line + chars[i];
+          if (c.measureText(test).width > maxW && line.length > 0) {
+            lines.push(line);
+            line = chars[i];
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines.length ? lines : ["安静完成此刻"];
+      }
+
+      function renderReceiptDataUrl() {
+        var cw = 760;
+        var ch = 1030;
+        var oc = document.createElement("canvas");
+        oc.width = cw;
+        oc.height = ch;
+        var c = oc.getContext("2d");
+
+        // Warm off-white archival backdrop
+        c.fillStyle = "#E8E4DC";
+        c.fillRect(0, 0, cw, ch);
+
+        // Paper drop shadow
+        var px = 54, py = 46, pw = cw - 108, ph = ch - 92;
+        c.save();
+        c.shadowColor = "rgba(22, 20, 17, 0.16)";
+        c.shadowBlur = 32;
+        c.shadowOffsetY = 14;
+        c.fillStyle = "#FAF8F3";
+
+        // Thermal serrated zigzag top and bottom edge
+        var teeth = 26;
+        var step = pw / teeth;
+        c.beginPath();
+        c.moveTo(px, py + 12);
+        for (var i = 0; i < teeth; i++) {
+          c.lineTo(px + i * step + step * 0.5, py);
+          c.lineTo(px + (i + 1) * step, py + 12);
+        }
+        c.lineTo(px + pw, py + ph - 12);
+        for (var j = teeth; j > 0; j--) {
+          c.lineTo(px + j * step - step * 0.5, py + ph);
+          c.lineTo(px + (j - 1) * step, py + ph - 12);
+        }
+        c.closePath();
+        c.fill();
+        c.restore();
+
+        // Subtle paper grain dots
+        c.fillStyle = "rgba(30, 26, 20, 0.025)";
+        for (var g = 0; g < 360; g++) {
+          c.fillRect(px + Math.random() * pw, py + 16 + Math.random() * (ph - 32), 2, 2);
+        }
+
+        var left = px + 44;
+        var right = px + pw - 44;
+        var innerW = right - left;
+        var y = py + 64;
+
+        var now = new Date();
+        var dateStr = now.getFullYear() + "." + String(now.getMonth() + 1).padStart(2, "0") + "." + String(now.getDate()).padStart(2, "0");
+        var timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+        var serial = "RD-" + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0") + "-" + String(100 + (store.sessions * 17 + now.getMinutes()) % 899);
+
+        // Header
+        c.fillStyle = "#1B1A18";
+        c.font = '600 13px "SF Mono", Consolas, monospace';
+        c.fillText("RAINY DESK · AMBIENT FOCUS RECEIPT", left, y);
+        y += 38;
+        c.font = '600 32px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("雨夜书房 · 专注凭证", left, y);
+        y += 28;
+        c.fillStyle = "#6F6A62";
+        c.font = '14px "SF Mono", Consolas, monospace';
+        c.fillText("DATE " + dateStr + "  " + timeStr + "    NO. " + serial, left, y);
+
+        // Dashed divider
+        y += 26;
+        c.strokeStyle = "#CFC9BE";
+        c.lineWidth = 1.5;
+        c.setLineDash([6, 5]);
+        c.beginPath();
+        c.moveTo(left, y);
+        c.lineTo(right, y);
+        c.stroke();
+        c.setLineDash([]);
+
+        // Big Focus Duration Readout
+        var totalSec = store.focusedSeconds + elapsedThisRunSec;
+        var totalMins = Math.floor(totalSec / 60);
+        var remSec = totalSec % 60;
+        var displayDuration = totalMins > 0 ? (totalMins + " MIN") : (Math.max(1, remSec) + " SEC");
+
+        y += 42;
+        c.fillStyle = "#827C73";
+        c.font = '13px "SF Mono", Consolas, monospace';
+        c.fillText("TODAY FOCUSED DURATION", left, y);
+
+        y += 58;
+        c.fillStyle = "#1B1A18";
+        c.font = '700 54px "SF Mono", Consolas, monospace';
+        c.fillText(displayDuration, left, y);
+
+        c.fillStyle = "#C45B32";
+        c.font = '600 16px "PingFang SC", "Microsoft YaHei", sans-serif';
+        var doneTasks = store.tasks.filter(function (t) { return t.done; }).length;
+        c.textAlign = "right";
+        c.fillText("完成番茄 " + store.sessions + " 轮 · 待办 " + doneTasks + "/" + store.tasks.length, right, y - 6);
+        c.textAlign = "left";
+
+        // Intention box
+        y += 34;
+        c.fillStyle = "#F1EDE5";
+        c.fillRect(left, y, innerW, 92);
+        c.fillStyle = "#827C73";
+        c.font = '12px "SF Mono", Consolas, monospace';
+        c.fillText("FOCUS INTENTION / 本轮专注意图", left + 18, y + 26);
+
+        c.fillStyle = "#1B1A18";
+        c.font = '500 19px "PingFang SC", "Microsoft YaHei", sans-serif';
+        var intentLines = wrapCanvasText(c, store.intention || "安静做好手头的事", innerW - 36);
+        c.fillText(intentLines[0], left + 18, y + 58);
+        if (intentLines[1]) c.fillText(intentLines[1], left + 18, y + 82);
+
+        // Soundscape Recipe Bars
+        y += 132;
+        c.fillStyle = "#1B1A18";
+        c.font = '600 14px "SF Mono", Consolas, monospace';
+        c.fillText("SOUNDSCAPE RECIPE · 今晚白噪音配方", left, y);
+        y += 28;
+
+        var tracks = [
+          { label: "窗外细雨  RAIN", val: volumes.rain },
+          { label: "远方雷鸣  THUNDER", val: volumes.thunder },
+          { label: "木炭壁炉  FIREPLACE", val: volumes.fire },
+          { label: "深夜摆钟  CLOCK TICK", val: volumes.clock }
+        ];
+
+        tracks.forEach(function (tr) {
+          c.fillStyle = "#47433D";
+          c.font = '14px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.fillText(tr.label, left, y);
+
+          c.textAlign = "right";
+          c.font = '14px "SF Mono", Consolas, monospace';
+          c.fillText(String(tr.val).padStart(3, " ") + "%", right, y);
+          c.textAlign = "left";
+
+          y += 11;
+          c.fillStyle = "#E4DFD5";
+          c.fillRect(left, y, innerW, 7);
+          c.fillStyle = tr.val > 0 ? "#24221F" : "#D6D1C7";
+          c.fillRect(left, y, Math.round((innerW * tr.val) / 100), 7);
+          y += 30;
+        });
+
+        // Divider before poetic note
+        y += 12;
+        c.strokeStyle = "#CFC9BE";
+        c.setLineDash([6, 5]);
+        c.beginPath();
+        c.moveTo(left, y);
+        c.lineTo(right, y);
+        c.stroke();
+        c.setLineDash([]);
+
+        // Poetic closing quote
+        y += 42;
+        c.fillStyle = "#2E2B27";
+        c.font = '500 19px "Songti SC", "Noto Serif CJK SC", "SimSun", "Microsoft YaHei", serif';
+        c.fillText("「窗外有雨，桌上有灯。这一段安静属于你自己。」", left, y);
+
+        // Simulated crisp barcode
+        y += 46;
+        var bx = left;
+        var seed = now.getDate() * 31 + totalMins * 7 + volumes.rain;
+        while (bx < right - 6) {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          var bw = 2 + (seed % 4);
+          var gap = 2 + ((seed >> 4) % 3);
+          c.fillStyle = "#1B1A18";
+          c.fillRect(bx, y, Math.min(bw, right - bx), 44);
+          bx += bw + gap;
+        }
+
+        // Domain watermark footer
+        var domainLabel = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+        y += 74;
+        c.fillStyle = "#7D776E";
+        c.font = '12px "SF Mono", Consolas, monospace';
+        c.fillText(domainLabel + " · ZERO-AD OFFLINE FOCUS SPACE", left, y);
+        c.textAlign = "right";
+        c.fillText("100% LOCAL", right, y);
+        c.textAlign = "left";
+
+        latestReceiptDataUrl = oc.toDataURL("image/png");
+        return latestReceiptDataUrl;
+      }
+
+      function openReceiptModal() {
+        var url = renderReceiptDataUrl();
+        receiptPreviewImg.src = url;
+        receiptModal.classList.add("is-open");
+      }
+
+      document.getElementById("openReceiptBtn").addEventListener("click", openReceiptModal);
+      document.getElementById("cardReceiptBtn").addEventListener("click", openReceiptModal);
+      document.getElementById("closeReceiptModal").addEventListener("click", function () {
+        receiptModal.classList.remove("is-open");
+      });
+      receiptModal.addEventListener("click", function (e) {
+        if (e.target === receiptModal) receiptModal.classList.remove("is-open");
+      });
+
+      document.getElementById("downloadReceiptPngBtn").addEventListener("click", function () {
+        if (!latestReceiptDataUrl) renderReceiptDataUrl();
+        var a = document.createElement("a");
+        a.href = latestReceiptDataUrl;
+        a.download = "rainy-desk-focus-receipt-" + todayKey + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      // Init state
+      syncSlidersFromState();
+      renderTasks();
+      updateTimerUI();
+      updateAudioUI();
+
+      // Expose clean verification hook
+      window.__rainyDesk = {
+        startTimer: startTimer,
+        pauseTimer: pauseTimer,
+        renderReceiptDataUrl: renderReceiptDataUrl,
+        getState: function () {
+          return {
+            timerRunning: timerRunning,
+            remainingSec: remainingSec,
+            focusedSeconds: store.focusedSeconds + elapsedThisRunSec,
+            volumes: volumes
+          };
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

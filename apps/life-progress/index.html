@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026–2027 跨年时间余量与极简人生进度条 · XiaoShu Lab</title>
+  <meta name="description" content="瑞士建筑美学极简时间展板：实时显示 2026 仅剩天数与小时倒计时、今日/本周/本月进度条、自定义节点倒计时与 90 年 4,680 周人生点阵，一键生成 3:4 跨年时间海报 PNG。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --lp-bg: #F6F4EF;
+      --lp-card: #FCFBF8;
+      --lp-inset: #EFECE5;
+      --lp-ink: #1A1917;
+      --lp-ink-soft: #59554E;
+      --lp-ink-muted: #888278;
+      --lp-accent: #C45B32;
+      --lp-accent-soft: rgba(196, 91, 50, 0.12);
+      --lp-sage: #3D6B55;
+      --lp-border: rgba(26, 25, 23, 0.1);
+      --lp-border-strong: rgba(26, 25, 23, 0.2);
+    }
+
+    body {
+      background: var(--lp-bg);
+      color: var(--lp-ink);
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .lp-topbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lp-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--lp-border-strong);
+      background: var(--lp-card);
+      color: var(--lp-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .lp-pill:hover {
+      border-color: var(--lp-ink);
+    }
+
+    .lp-pill.is-accent {
+      background: var(--lp-ink);
+      border-color: var(--lp-ink);
+      color: #F6F4EF;
+    }
+
+    .lp-pill.is-accent:hover {
+      background: #2F2D29;
+    }
+
+    .lp-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Main Container */
+    .lp-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 24px 64px;
+    }
+
+    .lp-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 0 22px;
+      border-bottom: 1px solid var(--lp-border);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .lp-title {
+      margin: 8px 0 6px;
+      font-size: clamp(26px, 3.6vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+    }
+
+    .lp-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--lp-ink-soft);
+    }
+
+    .lp-clock-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--lp-ink-soft);
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--lp-border);
+      background: var(--lp-card);
+    }
+
+    /* Architectural Card */
+    .arch-card {
+      background: var(--lp-card);
+      border: 1px solid var(--lp-border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 2px 4px rgba(26, 25, 23, 0.03), 0 14px 36px rgba(26, 25, 23, 0.045);
+      margin-bottom: 22px;
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--lp-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      color: var(--lp-ink-muted);
+      text-transform: uppercase;
+      flex-wrap: wrap;
+    }
+
+    /* Hero 2026 -> 2027 Cross-Year Countdown */
+    .hero-countdown-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .ny-headline {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--lp-ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ny-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lp-accent);
+      box-shadow: 0 0 0 4px var(--lp-accent-soft);
+      flex-shrink: 0;
+    }
+
+    .ny-digits-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .ny-cell {
+      background: var(--lp-bg);
+      border: 1px solid var(--lp-border);
+      border-radius: 13px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .ny-cell.is-primary {
+      background: var(--lp-ink);
+      border-color: var(--lp-ink);
+      color: #F6F4EF;
+    }
+
+    .ny-num {
+      font-family: var(--font-mono);
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+
+    .ny-unit {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--lp-ink-muted);
+    }
+
+    .ny-cell.is-primary .ny-unit {
+      color: rgba(246, 244, 239, 0.68);
+    }
+
+    .ny-progress-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .ny-pct {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--lp-accent);
+    }
+
+    .thin-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(26, 25, 23, 0.08);
+      overflow: hidden;
+    }
+
+    .thin-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--lp-ink);
+      transition: width 300ms var(--ease-out);
+    }
+
+    .thin-fill.is-accent {
+      background: var(--lp-accent);
+    }
+
+    .thin-fill.is-sage {
+      background: var(--lp-sage);
+    }
+
+    .ny-summary-line {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--lp-ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* 365-Day Year Dot Matrix Box */
+    .year-matrix-box {
+      background: var(--lp-bg);
+      border: 1px solid var(--lp-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .matrix-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--lp-ink-soft);
+    }
+
+    .matrix-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--lp-ink-muted);
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .leg-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    #yearDotsCanvas {
+      width: 100%;
+      height: 174px;
+      display: block;
+    }
+
+    /* Four Precision Thin-Bar Gauges */
+    .bars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .gauge-card {
+      background: var(--lp-card);
+      border: 1px solid var(--lp-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gauge-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--lp-ink-soft);
+    }
+
+    .gauge-en {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--lp-ink-muted);
+      text-transform: uppercase;
+    }
+
+    .gauge-pct {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .gauge-sub {
+      font-size: 12px;
+      color: var(--lp-ink-muted);
+    }
+
+    /* Middle Split: Custom Countdown + Poster Motto Studio */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .lp-chip {
+      height: 31px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--lp-border-strong);
+      background: var(--lp-bg);
+      color: var(--lp-ink-soft);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 150ms;
+    }
+
+    .lp-chip:hover {
+      border-color: var(--lp-ink);
+      color: var(--lp-ink);
+    }
+
+    .lp-chip.is-active {
+      background: var(--lp-ink);
+      border-color: var(--lp-ink);
+      color: #F6F4EF;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .lp-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--lp-border-strong);
+      background: var(--lp-bg);
+      color: var(--lp-ink);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .lp-input:focus {
+      border-color: var(--lp-ink);
+      background: #FFFFFF;
+    }
+
+    .target-readout {
+      background: var(--lp-bg);
+      border: 1px solid var(--lp-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .target-label {
+      font-size: 13px;
+      color: var(--lp-ink-soft);
+      margin-bottom: 2px;
+    }
+
+    .target-date-str {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--lp-ink-muted);
+    }
+
+    .target-days-box {
+      text-align: right;
+    }
+
+    .target-days-big {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--lp-accent);
+      line-height: 1.1;
+    }
+
+    .target-hours-sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--lp-ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Poster Studio Box */
+    .poster-tone-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .tone-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--lp-inset);
+      border: 1px solid var(--lp-border);
+    }
+
+    .tone-btn {
+      height: 30px;
+      padding: 0 13px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--lp-ink-soft);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .tone-btn.is-active {
+      background: var(--lp-card);
+      color: var(--lp-ink);
+      box-shadow: 0 1px 3px rgba(26, 25, 23, 0.14);
+    }
+
+    .poster-cta {
+      width: 100%;
+      height: 44px;
+      border-radius: 11px;
+      border: none;
+      background: var(--lp-ink);
+      color: #F6F4EF;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 160ms;
+    }
+
+    .poster-cta:hover {
+      background: #2F2D29;
+    }
+
+    /* Life Weeks 90 Years = 4,680 Weeks Matrix */
+    .life-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .birth-picker-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--lp-ink-soft);
+    }
+
+    .lp-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--lp-border-strong);
+      background: var(--lp-bg);
+      color: var(--lp-ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(61, 107, 85, 0.09);
+      color: var(--lp-sage);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .life-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .life-stat-box {
+      background: var(--lp-bg);
+      border: 1px solid var(--lp-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .life-stat-label {
+      font-size: 11.5px;
+      color: var(--lp-ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .life-stat-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--lp-ink);
+    }
+
+    .life-canvas-shell {
+      position: relative;
+      background: var(--lp-bg);
+      border: 1px solid var(--lp-border);
+      border-radius: 14px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+
+    #lifeWeeksCanvas {
+      width: 100%;
+      min-width: 580px;
+      height: 520px;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .life-hover-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--lp-ink-muted);
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      .hero-countdown-grid,
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+      .bars-grid,
+      .life-stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .lp-topbar {
+        padding: 14px 16px 8px;
+      }
+      .lp-wrap {
+        padding: 8px 16px 48px;
+      }
+      .arch-card {
+        padding: 18px;
+      }
+      .ny-digits-row {
+        gap: 7px;
+      }
+      .ny-cell {
+        padding: 11px 6px;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="lp-topbar">
+    <div class="lp-bar-group">
+      <a class="lp-pill" href="../../index.html">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回实验室</span>
+      </a>
+      <span id="liveClockPill" class="lp-clock-badge num">--.--.-- --:--:--</span>
+    </div>
+
+    <div class="lp-bar-group">
+      <button id="topPosterBtn" class="lp-pill is-accent" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>保存 2027 跨年时间海报 (3:4 PNG)</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="lp-wrap">
+    <section class="lp-header">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-bar"></span>
+          <span>TIME HORIZON · 2026 TO 2027 &amp; 4,680 LIFE WEEKS</span>
+        </div>
+        <h1 class="lp-title">2026–2027 跨年时间余量与极简人生进度条</h1>
+        <p class="lp-sub">克制的建筑点阵与实时时间刻尺，看见旧年余量，也把当下过得从容一些。</p>
+      </div>
+    </section>
+
+    <!-- 1. Hero Cross-Year Countdown + 365-Day Dot Matrix -->
+    <section class="arch-card">
+      <div class="card-kicker">
+        <span id="heroKickerLeft">CROSS-YEAR COUNTDOWN · TARGET 2027-01-01 00:00:00</span>
+        <span id="heroDayProgressTag">DAY --- / 365</span>
+      </div>
+
+      <div class="hero-countdown-grid">
+        <div>
+          <div class="ny-headline">
+            <span class="ny-pulse"></span>
+            <span id="nyHeadlineText">2026 仅剩余量（倒计时至 2027-01-01 00:00:00）</span>
+          </div>
+
+          <div class="ny-digits-row" aria-live="polite">
+            <div class="ny-cell is-primary">
+              <div id="nyDays" class="ny-num num">--</div>
+              <div class="ny-unit">天 DAYS</div>
+            </div>
+            <div class="ny-cell">
+              <div id="nyHours" class="ny-num num">--</div>
+              <div class="ny-unit">时 HRS</div>
+            </div>
+            <div class="ny-cell">
+              <div id="nyMins" class="ny-num num">--</div>
+              <div class="ny-unit">分 MIN</div>
+            </div>
+            <div class="ny-cell">
+              <div id="nySecs" class="ny-num num">--</div>
+              <div class="ny-unit">秒 SEC</div>
+            </div>
+          </div>
+
+          <div class="ny-progress-meta">
+            <span id="yearPctLabel">2026 年度已流逝进度</span>
+            <span id="nyPctVal" class="ny-pct num">--.----%</span>
+          </div>
+          <div class="thin-track">
+            <div id="nyBarFill" class="thin-fill is-accent" style="width:0%"></div>
+          </div>
+
+          <div class="ny-summary-line">
+            <span id="nySummaryLeft">已走过 -- 天</span>
+            <span id="nySummaryRight">距离 2027 零点还剩 -- 小时</span>
+          </div>
+        </div>
+
+        <div class="year-matrix-box">
+          <div class="matrix-head">
+            <strong id="yearMatrixTitle">2026 全年日历点阵（365 天）</strong>
+            <div class="matrix-legend">
+              <span class="leg-item"><span class="leg-dot" style="background:#1A1917;"></span>已过</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#C45B32;"></span>今日</span>
+              <span class="leg-item"><span class="leg-dot" style="background:transparent;border:1.5px solid #B5AFA4;"></span>余量</span>
+            </div>
+          </div>
+          <canvas id="yearDotsCanvas" width="460" height="174"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Real-time Thin-Bar Gauges (Today / Week / Month / Year) -->
+    <section class="bars-grid">
+      <article class="gauge-card">
+        <div class="gauge-top">
+          <span>今日已过</span>
+          <span class="gauge-en">TODAY</span>
+        </div>
+        <div id="todayPct" class="gauge-pct num">0.00%</div>
+        <div class="thin-track"><div id="todayBar" class="thin-fill is-accent" style="width:0%"></div></div>
+        <div id="todaySub" class="gauge-sub num">今日剩余 -- 小时 -- 分</div>
+      </article>
+
+      <article class="gauge-card">
+        <div class="gauge-top">
+          <span>本周进度</span>
+          <span class="gauge-en">THIS WEEK</span>
+        </div>
+        <div id="weekPct" class="gauge-pct num">0.00%</div>
+        <div class="thin-track"><div id="weekBar" class="thin-fill" style="width:0%"></div></div>
+        <div id="weekSub" class="gauge-sub num">周一至周日 · 剩余 -- 天</div>
+      </article>
+
+      <article class="gauge-card">
+        <div class="gauge-top">
+          <span>本月进度</span>
+          <span class="gauge-en">THIS MONTH</span>
+        </div>
+        <div id="monthPct" class="gauge-pct num">0.00%</div>
+        <div class="thin-track"><div id="monthBar" class="thin-fill is-sage" style="width:0%"></div></div>
+        <div id="monthSub" class="gauge-sub num">本月剩余 -- 天</div>
+      </article>
+
+      <article class="gauge-card">
+        <div class="gauge-top">
+          <span id="quarterTitle">本季进度</span>
+          <span class="gauge-en">QUARTER</span>
+        </div>
+        <div id="quarterPct" class="gauge-pct num">0.00%</div>
+        <div class="thin-track"><div id="quarterBar" class="thin-fill" style="width:0%"></div></div>
+        <div id="quarterSub" class="gauge-sub num">本季剩余 -- 天</div>
+      </article>
+    </section>
+
+    <!-- 3. Custom Target Countdown + 2027 Museum Poster Studio -->
+    <div class="split-grid">
+      <section class="arch-card" style="margin-bottom:0;">
+        <div class="card-kicker">
+          <span>CUSTOM TARGET COUNTDOWN</span>
+          <span>LOCAL SAVED</span>
+        </div>
+
+        <div class="preset-chips" id="targetPresets">
+          <button class="lp-chip" type="button" data-preset="winter">寒假</button>
+          <button class="lp-chip" type="button" data-preset="spring">春招</button>
+          <button class="lp-chip" type="button" data-preset="exam">考试</button>
+          <button class="lp-chip" type="button" data-preset="payday">发薪日</button>
+        </div>
+
+        <div class="form-row">
+          <input id="targetNameInput" class="lp-input" type="text" maxlength="18" placeholder="节点名称，如：回家过年 / 发薪日">
+          <input id="targetDateInput" class="lp-input mono" type="date">
+        </div>
+
+        <div class="target-readout">
+          <div>
+            <div id="targetReadoutName" class="target-label">距离目标节点</div>
+            <div id="targetReadoutDate" class="target-date-str">----.--.--</div>
+          </div>
+          <div class="target-days-box">
+            <div id="targetDaysBig" class="target-days-big num">-- 天</div>
+            <div id="targetHoursSub" class="target-hours-sub num">约 -- 小时</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="arch-card" style="margin-bottom:0;">
+        <div class="card-kicker">
+          <span>2027 CROSS-YEAR POSTER STUDIO</span>
+          <span>3:4 MUSEUM PRINT</span>
+        </div>
+
+        <div class="preset-chips" id="mottoPresets">
+          <button class="lp-chip is-active" type="button" data-motto="凡是过往，皆为序章；把旧年最后几天过得慢一点。">旧年慢一点</button>
+          <button class="lp-chip" type="button" data-motto="2026 辛苦了，2027 轻装上阵，保持松弛。">2027 轻装上阵</button>
+          <button class="lp-chip" type="button" data-motto="不必追赶时钟，只需要忠于此刻的呼吸与脚步。">忠于此刻</button>
+          <button class="lp-chip" type="button" data-motto="慢一点也没关系，认真度过的每一天都算数。">每天都算数</button>
+        </div>
+
+        <input id="mottoInput" class="lp-input" type="text" maxlength="40" value="凡是过往，皆为序章；把旧年最后几天过得慢一点。" placeholder="输入你想写在跨年海报上的一句话">
+
+        <div class="poster-tone-row">
+          <span style="font-size:12.5px;color:var(--lp-ink-soft);">海报纸张色调</span>
+          <div class="tone-toggle" role="radiogroup" aria-label="海报色调">
+            <button class="tone-btn is-active" type="button" data-tone="paper">美术馆暖白</button>
+            <button class="tone-btn" type="button" data-tone="obsidian">哑光炭黑</button>
+          </div>
+        </div>
+
+        <button id="studioPosterBtn" class="poster-cta" type="button">保存 2027 跨年时间海报 (3:4 小红书竖图 PNG)</button>
+      </section>
+    </div>
+
+    <!-- 4. Optional Birth-Year Life Weeks Matrix (90 Years = 4,680 Weeks) -->
+    <section class="arch-card">
+      <div class="card-kicker">
+        <span>LIFE IN WEEKS · 90 YEARS = 4,680 WEEKS MATRIX</span>
+        <span>52 WEEKS PER ROW</span>
+      </div>
+
+      <div class="life-controls">
+        <div class="birth-picker-group">
+          <span>选择出生年月：</span>
+          <select id="birthYearSelect" class="lp-select" aria-label="出生年份"></select>
+          <select id="birthMonthSelect" class="lp-select" aria-label="出生月份"></select>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-left:4px;">
+            <input id="toggleLifeGrid" type="checkbox" checked>
+            <span>展开 4,680 周点阵</span>
+          </label>
+        </div>
+        <span class="privacy-badge">纯本地浏览器计算 · 零数据上传</span>
+      </div>
+
+      <div class="life-stats-row">
+        <div class="life-stat-box">
+          <div class="life-stat-label">已度过周数</div>
+          <div id="lifeLivedWeeks" class="life-stat-val num">--</div>
+        </div>
+        <div class="life-stat-box">
+          <div class="life-stat-label">90 岁余量周数</div>
+          <div id="lifeRemainWeeks" class="life-stat-val num" style="color:var(--lp-accent);">--</div>
+        </div>
+        <div class="life-stat-box">
+          <div class="life-stat-label">人生刻度（按 90 岁）</div>
+          <div id="lifePctVal" class="life-stat-val num">--%</div>
+        </div>
+        <div class="life-stat-box">
+          <div class="life-stat-label">当前年龄 / 本年周次</div>
+          <div id="lifeAgeLabel" class="life-stat-val num">--</div>
+        </div>
+      </div>
+
+      <div id="lifeCanvasShell" class="life-canvas-shell">
+        <canvas id="lifeWeeksCanvas" width="980" height="520"></canvas>
+        <div class="life-hover-bar">
+          <span id="lifeHoverReadout">移动鼠标至上方点阵，查看人生每一周对应的年龄刻度（每行 52 周 = 1 年，共 90 行）。</span>
+          <div class="matrix-legend">
+            <span class="leg-item"><span class="leg-dot" style="background:#262421;"></span>已走过</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#C45B32;"></span>本周此刻</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#DDD8CE;"></span>未来留白</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 2027 Cross-Year Poster Modal -->
+  <div id="posterModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="export-dialog">
+      <div class="export-dialog-head">
+        <h2 id="posterModalTitle" class="export-dialog-title">2027 跨年时间海报预览 (3:4 PNG)</h2>
+        <button id="closePosterModal" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="posterPreviewImg" class="export-preview-img" alt="2027 跨年时间海报 PNG">
+      </div>
+      <div class="export-dialog-foot">
+        <span class="export-hint">移动端可长按图片保存发小红书</span>
+        <button id="downloadPosterBtn" class="btn btn-primary btn-sm" type="button">下载 3:4 海报 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================================================================
+         1. Persistent User Preferences (Custom Target, Birth YM, Motto)
+         ================================================================ */
+      var STORAGE_KEY = "xiaoshu_life_progress_v1";
+      var WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+      function formatDateInput(d) {
+        return (
+          d.getFullYear() + "-" +
+          String(d.getMonth() + 1).padStart(2, "0") + "-" +
+          String(d.getDate()).padStart(2, "0")
+        );
+      }
+
+      function computeNextPayday() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = now.getMonth();
+        var target = new Date(y, m, 10);
+        if (target <= now) {
+          target = new Date(y, m + 1, 10);
+        }
+        return formatDateInput(target);
+      }
+
+      var state = {
+        targetName: "2027 寒假开启",
+        targetDate: "2027-01-18",
+        birthYear: 1998,
+        birthMonth: 6,
+        showLifeGrid: true,
+        motto: "凡是过往，皆为序章；把旧年最后几天过得慢一点。",
+        posterTone: "paper"
+      };
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var p = JSON.parse(raw);
+          if (typeof p.targetName === "string" && p.targetName.trim()) state.targetName = p.targetName.trim().slice(0, 18);
+          if (typeof p.targetDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.targetDate)) state.targetDate = p.targetDate;
+          if (typeof p.birthYear === "number" && p.birthYear >= 1945 && p.birthYear <= 2022) state.birthYear = p.birthYear;
+          if (typeof p.birthMonth === "number" && p.birthMonth >= 1 && p.birthMonth <= 12) state.birthMonth = p.birthMonth;
+          if (typeof p.showLifeGrid === "boolean") state.showLifeGrid = p.showLifeGrid;
+          if (typeof p.motto === "string" && p.motto.trim()) state.motto = p.motto.trim().slice(0, 40);
+          if (p.posterTone === "paper" || p.posterTone === "obsidian") state.posterTone = p.posterTone;
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      loadState();
+
+      /* ================================================================
+         2. Time Metrics Engine (2026 -> 2027 + Today/Week/Month/Quarter)
+         ================================================================ */
+      function isLeapYear(y) {
+        return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      }
+
+      function computeTimeMetrics(now) {
+        var currentYear = now.getFullYear();
+        // Primary spotlight: 2026 -> 2027 cross-year countdown; if already >= 2027, roll cleanly to currentYear -> nextYear
+        var activeYear = currentYear <= 2026 ? 2026 : currentYear;
+        var nextYear = activeYear + 1;
+        var yearStart = new Date(activeYear, 0, 1, 0, 0, 0, 0);
+        var yearEnd = new Date(nextYear, 0, 1, 0, 0, 0, 0);
+        var totalYearMs = yearEnd.getTime() - yearStart.getTime();
+        var elapsedYearMs = Math.max(0, Math.min(totalYearMs, now.getTime() - yearStart.getTime()));
+        var remainYearMs = Math.max(0, yearEnd.getTime() - now.getTime());
+
+        var totalDaysInYear = isLeapYear(activeYear) ? 366 : 365;
+        var dayOfYear = Math.min(totalDaysInYear, Math.floor(elapsedYearMs / 86400000) + 1);
+        var yearPct = (elapsedYearMs / totalYearMs) * 100;
+
+        var remDays = Math.floor(remainYearMs / 86400000);
+        var remHours = Math.floor((remainYearMs % 86400000) / 3600000);
+        var remMins = Math.floor((remainYearMs % 3600000) / 60000);
+        var remSecs = Math.floor((remainYearMs % 60000) / 1000);
+        var remTotalHours = Math.floor(remainYearMs / 3600000);
+
+        // Today
+        var dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+        var dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+        var todayElapsed = now.getTime() - dayStart.getTime();
+        var todayPct = (todayElapsed / 86400000) * 100;
+        var todayRemMs = Math.max(0, dayEnd.getTime() - now.getTime());
+        var todayRemH = Math.floor(todayRemMs / 3600000);
+        var todayRemM = Math.floor((todayRemMs % 3600000) / 60000);
+
+        // ISO Week (Monday = 0 .. Sunday = 6)
+        var mondayOffset = (now.getDay() + 6) % 7;
+        var weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset, 0, 0, 0, 0);
+        var weekTotal = 7 * 86400000;
+        var weekElapsed = now.getTime() - weekStart.getTime();
+        var weekPct = Math.min(100, Math.max(0, (weekElapsed / weekTotal) * 100));
+        var weekRemDays = ((weekTotal - weekElapsed) / 86400000).toFixed(1);
+
+        // Month
+        var monthStart = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+        var monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0);
+        var monthTotal = monthEnd.getTime() - monthStart.getTime();
+        var monthElapsed = now.getTime() - monthStart.getTime();
+        var monthPct = Math.min(100, Math.max(0, (monthElapsed / monthTotal) * 100));
+        var monthRemDays = Math.ceil((monthTotal - monthElapsed) / 86400000);
+
+        // Quarter
+        var qIdx = Math.floor(now.getMonth() / 3);
+        var qStart = new Date(now.getFullYear(), qIdx * 3, 1, 0, 0, 0, 0);
+        var qEnd = new Date(now.getFullYear(), qIdx * 3 + 3, 1, 0, 0, 0, 0);
+        var qTotal = qEnd.getTime() - qStart.getTime();
+        var qElapsed = now.getTime() - qStart.getTime();
+        var qPct = Math.min(100, Math.max(0, (qElapsed / qTotal) * 100));
+        var qRemDays = Math.ceil((qTotal - qElapsed) / 86400000);
+
+        return {
+          activeYear: activeYear,
+          nextYear: nextYear,
+          totalDaysInYear: totalDaysInYear,
+          dayOfYear: dayOfYear,
+          yearPct: yearPct,
+          remDays: remDays,
+          remHours: remHours,
+          remMins: remMins,
+          remSecs: remSecs,
+          remTotalHours: remTotalHours,
+          todayPct: todayPct,
+          todayRemH: todayRemH,
+          todayRemM: todayRemM,
+          weekPct: weekPct,
+          weekRemDays: weekRemDays,
+          monthPct: monthPct,
+          monthRemDays: monthRemDays,
+          qIdx: qIdx + 1,
+          qPct: qPct,
+          qRemDays: qRemDays
+        };
+      }
+
+      /* ================================================================
+         3. 365-Day Architectural Dot Matrix Canvas
+         ================================================================ */
+      var yearCanvas = document.getElementById("yearDotsCanvas");
+      var yCtx = yearCanvas.getContext("2d");
+
+      function drawYearDots(metrics) {
+        var rect = yearCanvas.getBoundingClientRect();
+        var w = Math.max(240, Math.round(rect.width || 460));
+        var h = Math.max(150, Math.round(rect.height || 174));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        yearCanvas.width = Math.round(w * dpr);
+        yearCanvas.height = Math.round(h * dpr);
+        yCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        yCtx.clearRect(0, 0, w, h);
+
+        var total = metrics.totalDaysInYear;
+        var cols = 31;
+        var rows = Math.ceil(total / cols);
+        var padX = 8;
+        var padY = 10;
+        var cellW = (w - padX * 2) / cols;
+        var cellH = (h - padY * 2) / rows;
+        var radius = Math.max(2.3, Math.min(cellW, cellH) * 0.31);
+
+        for (var i = 0; i < total; i++) {
+          var col = i % cols;
+          var row = Math.floor(i / cols);
+          var cx = padX + col * cellW + cellW * 0.5;
+          var cy = padY + row * cellH + cellH * 0.5;
+          var dayNum = i + 1;
+
+          yCtx.beginPath();
+          yCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+          if (dayNum < metrics.dayOfYear) {
+            yCtx.fillStyle = "#1A1917";
+            yCtx.fill();
+          } else if (dayNum === metrics.dayOfYear) {
+            yCtx.fillStyle = "#C45B32";
+            yCtx.fill();
+            yCtx.strokeStyle = "rgba(196, 91, 50, 0.32)";
+            yCtx.lineWidth = 2.4;
+            yCtx.beginPath();
+            yCtx.arc(cx, cy, radius + 2.2, 0, Math.PI * 2);
+            yCtx.stroke();
+          } else {
+            yCtx.strokeStyle = "#BDB7AC";
+            yCtx.lineWidth = 1.15;
+            yCtx.stroke();
+          }
+        }
+      }
+
+      /* ================================================================
+         4. 90 Years = 4,680 Life Weeks Architectural Dot Grid
+         ================================================================ */
+      var birthYearSelect = document.getElementById("birthYearSelect");
+      var birthMonthSelect = document.getElementById("birthMonthSelect");
+      var toggleLifeGrid = document.getElementById("toggleLifeGrid");
+      var lifeCanvasShell = document.getElementById("lifeCanvasShell");
+      var lifeCanvas = document.getElementById("lifeWeeksCanvas");
+      var lCtx = lifeCanvas.getContext("2d");
+      var lifeHoverReadout = document.getElementById("lifeHoverReadout");
+
+      for (var yr = 2020; yr >= 1945; yr--) {
+        var optY = document.createElement("option");
+        optY.value = String(yr);
+        optY.textContent = yr + " 年";
+        if (yr === state.birthYear) optY.selected = true;
+        birthYearSelect.appendChild(optY);
+      }
+      for (var mo = 1; mo <= 12; mo++) {
+        var optM = document.createElement("option");
+        optM.value = String(mo);
+        optM.textContent = String(mo).padStart(2, "0") + " 月";
+        if (mo === state.birthMonth) optM.selected = true;
+        birthMonthSelect.appendChild(optM);
+      }
+      toggleLifeGrid.checked = state.showLifeGrid;
+      lifeCanvasShell.style.display = state.showLifeGrid ? "block" : "none";
+
+      var lifeGeom = { padLeft: 42, padTop: 18, cellW: 10, cellH: 5, cols: 52, rows: 90, lived: 0 };
+
+      function computeLifeStats() {
+        var now = new Date();
+        var birth = new Date(state.birthYear, state.birthMonth - 1, 1);
+        var diffMs = Math.max(0, now.getTime() - birth.getTime());
+        var totalWeeks = 90 * 52; // 4,680
+        var livedWeeks = Math.min(totalWeeks, Math.floor(diffMs / (7 * 86400000)));
+        var remainWeeks = Math.max(0, totalWeeks - livedWeeks);
+        var pct = (livedWeeks / totalWeeks) * 100;
+        var ageYears = Math.floor(livedWeeks / 52);
+        var weekInAge = (livedWeeks % 52) + 1;
+        return {
+          totalWeeks: totalWeeks,
+          livedWeeks: livedWeeks,
+          remainWeeks: remainWeeks,
+          pct: pct,
+          ageYears: ageYears,
+          weekInAge: weekInAge
+        };
+      }
+
+      function renderLifeMatrix() {
+        var st = computeLifeStats();
+        lifeGeom.lived = st.livedWeeks;
+
+        document.getElementById("lifeLivedWeeks").textContent = st.livedWeeks.toLocaleString("en-US") + " 周";
+        document.getElementById("lifeRemainWeeks").textContent = st.remainWeeks.toLocaleString("en-US") + " 周";
+        document.getElementById("lifePctVal").textContent = st.pct.toFixed(1) + "%";
+        document.getElementById("lifeAgeLabel").textContent = st.ageYears + " 岁 · 第 " + st.weekInAge + " 周";
+
+        if (!state.showLifeGrid) return;
+
+        var rect = lifeCanvas.getBoundingClientRect();
+        var w = Math.max(580, Math.round(rect.width || 960));
+        var h = 520;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        lifeCanvas.width = Math.round(w * dpr);
+        lifeCanvas.height = Math.round(h * dpr);
+        lCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        lCtx.clearRect(0, 0, w, h);
+
+        var padLeft = 40;
+        var padRight = 14;
+        var padTop = 22;
+        var padBottom = 10;
+        var cols = 52;
+        var rows = 90;
+        var cellW = (w - padLeft - padRight) / cols;
+        var cellH = (h - padTop - padBottom) / rows;
+        lifeGeom.padLeft = padLeft;
+        lifeGeom.padTop = padTop;
+        lifeGeom.cellW = cellW;
+        lifeGeom.cellH = cellH;
+
+        // Top week index ticks (1, 13, 26, 39, 52)
+        lCtx.fillStyle = "#8D877D";
+        lCtx.font = '10px "SF Mono", Consolas, monospace';
+        lCtx.textAlign = "center";
+        [1, 13, 26, 39, 52].forEach(function (wk) {
+          lCtx.fillText("W" + wk, padLeft + (wk - 0.5) * cellW, 13);
+        });
+
+        // Decade labels on left axis
+        lCtx.textAlign = "right";
+        for (var dec = 0; dec <= 80; dec += 10) {
+          var dy = padTop + dec * cellH + cellH * 0.85;
+          lCtx.fillText(dec + "岁", padLeft - 8, dy);
+        }
+        lCtx.fillText("90岁", padLeft - 8, padTop + 89 * cellH + cellH * 0.85);
+
+        var sqW = Math.max(2, cellW * 0.62);
+        var sqH = Math.max(2, cellH * 0.62);
+        var offX = (cellW - sqW) * 0.5;
+        var offY = (cellH - sqH) * 0.5;
+
+        for (var r = 0; r < rows; r++) {
+          var y = padTop + r * cellH + offY;
+          for (var cIdx = 0; cIdx < cols; cIdx++) {
+            var idx = r * cols + cIdx;
+            var x = padLeft + cIdx * cellW + offX;
+            if (idx < st.livedWeeks) {
+              lCtx.fillStyle = "#262421";
+            } else if (idx === st.livedWeeks) {
+              lCtx.fillStyle = "#C45B32";
+            } else {
+              lCtx.fillStyle = "#DFDAD0";
+            }
+            lCtx.fillRect(x, y, sqW, sqH);
+          }
+        }
+      }
+
+      lifeCanvas.addEventListener("mousemove", function (e) {
+        var rect = lifeCanvas.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+        var col = Math.floor((x - lifeGeom.padLeft) / lifeGeom.cellW);
+        var row = Math.floor((y - lifeGeom.padTop) / lifeGeom.cellH);
+        if (col >= 0 && col < 52 && row >= 0 && row < 90) {
+          var idx = row * 52 + col;
+          var tag = idx < lifeGeom.lived ? "已度过" : (idx === lifeGeom.lived ? "就是这一周" : "未来留白");
+          var calYear = state.birthYear + row;
+          lifeHoverReadout.textContent =
+            row + " 岁 · 第 " + (col + 1) + " 周（约 " + calYear + " 年，人生第 " + (idx + 1) + " / 4,680 周）— " + tag;
+        }
+      });
+
+      lifeCanvas.addEventListener("mouseleave", function () {
+        lifeHoverReadout.textContent = "移动鼠标至上方点阵，查看人生每一周对应的年龄刻度（每行 52 周 = 1 年，共 90 行）。";
+      });
+
+      birthYearSelect.addEventListener("change", function () {
+        state.birthYear = parseInt(this.value, 10) || 1998;
+        saveState();
+        renderLifeMatrix();
+      });
+
+      birthMonthSelect.addEventListener("change", function () {
+        state.birthMonth = parseInt(this.value, 10) || 6;
+        saveState();
+        renderLifeMatrix();
+      });
+
+      toggleLifeGrid.addEventListener("change", function () {
+        state.showLifeGrid = this.checked;
+        lifeCanvasShell.style.display = state.showLifeGrid ? "block" : "none";
+        saveState();
+        if (state.showLifeGrid) renderLifeMatrix();
+      });
+
+      /* ================================================================
+         5. Custom Target Countdown & Motto Controls
+         ================================================================ */
+      var targetNameInput = document.getElementById("targetNameInput");
+      var targetDateInput = document.getElementById("targetDateInput");
+      var mottoInput = document.getElementById("mottoInput");
+
+      targetNameInput.value = state.targetName;
+      targetDateInput.value = state.targetDate;
+      mottoInput.value = state.motto;
+
+      document.querySelectorAll(".tone-btn").forEach(function (btn) {
+        btn.classList.toggle("is-active", btn.getAttribute("data-tone") === state.posterTone);
+        btn.addEventListener("click", function () {
+          state.posterTone = this.getAttribute("data-tone") === "obsidian" ? "obsidian" : "paper";
+          document.querySelectorAll(".tone-btn").forEach(function (b) {
+            b.classList.toggle("is-active", b.getAttribute("data-tone") === state.posterTone);
+          });
+          saveState();
+        });
+      });
+
+      document.querySelectorAll("#targetPresets .lp-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          var key = this.getAttribute("data-preset");
+          if (key === "winter") {
+            state.targetName = "2027 寒假开启";
+            state.targetDate = "2027-01-18";
+          } else if (key === "spring") {
+            state.targetName = "2027 春招节点";
+            state.targetDate = "2027-03-01";
+          } else if (key === "exam") {
+            state.targetName = "重要考试日";
+            state.targetDate = "2027-06-07";
+          } else if (key === "payday") {
+            state.targetName = "下一次发薪日";
+            state.targetDate = computeNextPayday();
+          }
+          targetNameInput.value = state.targetName;
+          targetDateInput.value = state.targetDate;
+          saveState();
+          tickAll();
+        });
+      });
+
+      targetNameInput.addEventListener("input", function () {
+        state.targetName = (this.value || "目标节点").trim().slice(0, 18);
+        saveState();
+        tickAll();
+      });
+
+      targetDateInput.addEventListener("change", function () {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) {
+          state.targetDate = this.value;
+          saveState();
+          tickAll();
+        }
+      });
+
+      document.querySelectorAll("#mottoPresets .lp-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          var m = this.getAttribute("data-motto") || "";
+          state.motto = m;
+          mottoInput.value = m;
+          document.querySelectorAll("#mottoPresets .lp-chip").forEach(function (b) {
+            b.classList.toggle("is-active", b === chip);
+          });
+          saveState();
+        });
+      });
+
+      mottoInput.addEventListener("input", function () {
+        state.motto = (this.value || "").trim().slice(0, 40);
+        saveState();
+      });
+
+      function updateCustomTarget(now) {
+        var parts = state.targetDate.split("-");
+        var target = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 0, 0, 0, 0);
+        var diffMs = target.getTime() - now.getTime();
+        var name = state.targetName || "自定义目标";
+        document.getElementById("targetReadoutName").textContent = "距离「" + name + "」";
+        document.getElementById("targetReadoutDate").textContent = state.targetDate.replace(/-/g, ".");
+
+        if (diffMs <= 0) {
+          var pastDays = Math.floor(Math.abs(diffMs) / 86400000);
+          document.getElementById("targetDaysBig").textContent = pastDays === 0 ? "就在今天" : "已过 " + pastDays + " 天";
+          document.getElementById("targetHoursSub").textContent = "可随时设定下一个期待节点";
+        } else {
+          var d = Math.floor(diffMs / 86400000);
+          var h = Math.floor((diffMs % 86400000) / 3600000);
+          var totH = Math.floor(diffMs / 3600000);
+          document.getElementById("targetDaysBig").textContent = d + " 天 " + h + " 时";
+          document.getElementById("targetHoursSub").textContent = "合计约 " + totH.toLocaleString("en-US") + " 小时";
+        }
+      }
+
+      /* ================================================================
+         6. Real-Time Tick Loop
+         ================================================================ */
+      var lastDrawnDay = -1;
+      var latestMetrics = null;
+
+      function tickAll() {
+        var now = new Date();
+        var m = computeTimeMetrics(now);
+        latestMetrics = m;
+
+        var clockStr =
+          now.getFullYear() + "." +
+          String(now.getMonth() + 1).padStart(2, "0") + "." +
+          String(now.getDate()).padStart(2, "0") + " " +
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0") + " " +
+          WEEKDAYS[now.getDay()];
+        document.getElementById("liveClockPill").textContent = clockStr;
+
+        document.getElementById("heroKickerLeft").textContent =
+          "CROSS-YEAR COUNTDOWN · TARGET " + m.nextYear + "-01-01 00:00:00";
+        document.getElementById("heroDayProgressTag").textContent =
+          "DAY " + String(m.dayOfYear).padStart(3, "0") + " / " + m.totalDaysInYear;
+        document.getElementById("nyHeadlineText").textContent =
+          m.activeYear + " 仅剩 " + m.remDays + " 天 " + m.remHours + " 小时（倒计时至 " + m.nextYear + "-01-01 00:00:00）";
+        document.getElementById("yearPctLabel").textContent = m.activeYear + " 年度已流逝进度";
+        document.getElementById("yearMatrixTitle").textContent = m.activeYear + " 全年日历点阵（" + m.totalDaysInYear + " 天）";
+
+        document.getElementById("nyDays").textContent = String(m.remDays).padStart(2, "0");
+        document.getElementById("nyHours").textContent = String(m.remHours).padStart(2, "0");
+        document.getElementById("nyMins").textContent = String(m.remMins).padStart(2, "0");
+        document.getElementById("nySecs").textContent = String(m.remSecs).padStart(2, "0");
+
+        document.getElementById("nyPctVal").textContent = m.yearPct.toFixed(4) + "%";
+        document.getElementById("nyBarFill").style.width = m.yearPct.toFixed(2) + "%";
+        document.getElementById("nySummaryLeft").textContent = "已走过 " + m.dayOfYear + " / " + m.totalDaysInYear + " 天";
+        document.getElementById("nySummaryRight").textContent =
+          "距离 " + m.nextYear + " 零点还剩 " + m.remTotalHours.toLocaleString("en-US") + " 小时";
+
+        // 4 Thin-Bar Gauges
+        document.getElementById("todayPct").textContent = m.todayPct.toFixed(2) + "%";
+        document.getElementById("todayBar").style.width = m.todayPct.toFixed(2) + "%";
+        document.getElementById("todaySub").textContent = "今日剩余 " + m.todayRemH + " 小时 " + m.todayRemM + " 分";
+
+        document.getElementById("weekPct").textContent = m.weekPct.toFixed(2) + "%";
+        document.getElementById("weekBar").style.width = m.weekPct.toFixed(2) + "%";
+        document.getElementById("weekSub").textContent = "周一至周日 · 剩余约 " + m.weekRemDays + " 天";
+
+        document.getElementById("monthPct").textContent = m.monthPct.toFixed(2) + "%";
+        document.getElementById("monthBar").style.width = m.monthPct.toFixed(2) + "%";
+        document.getElementById("monthSub").textContent = (now.getMonth() + 1) + " 月剩余 " + m.monthRemDays + " 天";
+
+        document.getElementById("quarterTitle").textContent = "Q" + m.qIdx + " 季度进度";
+        document.getElementById("quarterPct").textContent = m.qPct.toFixed(2) + "%";
+        document.getElementById("quarterBar").style.width = m.qPct.toFixed(2) + "%";
+        document.getElementById("quarterSub").textContent = "本季剩余 " + m.qRemDays + " 天";
+
+        updateCustomTarget(now);
+
+        if (lastDrawnDay !== m.dayOfYear) {
+          lastDrawnDay = m.dayOfYear;
+          drawYearDots(m);
+        }
+      }
+
+      tickAll();
+      renderLifeMatrix();
+      setInterval(tickAll, 1000);
+      window.addEventListener("resize", function () {
+        if (latestMetrics) drawYearDots(latestMetrics);
+        renderLifeMatrix();
+      });
+
+      /* ================================================================
+         7. 2027 Cross-Year Museum Poster PNG Exporter (900 x 1200, 3:4)
+         ================================================================ */
+      var posterModal = document.getElementById("posterModal");
+      var posterPreviewImg = document.getElementById("posterPreviewImg");
+      var latestPosterUrl = "";
+
+      function wrapLines(c, text, maxW) {
+        var chars = String(text || "").split("");
+        var lines = [];
+        var line = "";
+        for (var i = 0; i < chars.length; i++) {
+          var test = line + chars[i];
+          if (c.measureText(test).width > maxW && line.length > 0) {
+            lines.push(line);
+            line = chars[i];
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function renderCrossYearPosterPng() {
+        var now = new Date();
+        var m = computeTimeMetrics(now);
+        var dark = state.posterTone === "obsidian";
+
+        var bg = dark ? "#141312" : "#F6F3EC";
+        var frame = dark ? "#2E2B27" : "#D6CFC3";
+        var ink = dark ? "#F3EFE7" : "#1A1917";
+        var soft = dark ? "#ABA49A" : "#5D5850";
+        var muted = dark ? "#767067" : "#8D877D";
+        var trackBg = dark ? "rgba(243, 239, 231, 0.12)" : "rgba(26, 25, 23, 0.09)";
+        var dotEmpty = dark ? "#3A3631" : "#CFC8BC";
+        var accent = "#C45B32";
+
+        var w = 900;
+        var h = 1200;
+        var oc = document.createElement("canvas");
+        oc.width = w;
+        oc.height = h;
+        var c = oc.getContext("2d");
+
+        c.fillStyle = bg;
+        c.fillRect(0, 0, w, h);
+
+        // Subtle museum print grain
+        c.fillStyle = dark ? "rgba(255,255,255,0.025)" : "rgba(80,68,52,0.035)";
+        for (var i = 0; i < 550; i++) {
+          c.fillRect((i * 83) % w, (i * 191) % h, 2, 2);
+        }
+
+        // Architectural hairline border
+        c.strokeStyle = frame;
+        c.lineWidth = 2;
+        c.strokeRect(44, 44, w - 88, h - 88);
+
+        var left = 92;
+        var right = w - 92;
+        var innerW = right - left;
+
+        // Top Exhibition Header
+        c.fillStyle = accent;
+        c.fillRect(left, 94, 30, 4);
+        c.fillStyle = muted;
+        c.font = '600 17px "SF Mono", Consolas, monospace';
+        c.fillText("TIME ARCHIVE · " + m.activeYear + " → " + m.nextYear, left + 42, 102);
+
+        var stampDate =
+          now.getFullYear() + "." +
+          String(now.getMonth() + 1).padStart(2, "0") + "." +
+          String(now.getDate()).padStart(2, "0") + "  " +
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0");
+        c.textAlign = "right";
+        c.fillText(stampDate, right, 102);
+        c.textAlign = "left";
+
+        c.strokeStyle = frame;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(left, 130);
+        c.lineTo(right, 130);
+        c.stroke();
+
+        // Hero Poster Statement
+        c.fillStyle = soft;
+        c.font = '500 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("距离 " + m.nextYear + " 年 1 月 1 日 00:00", left, 198);
+
+        c.fillStyle = ink;
+        c.font = '700 88px "SF Mono", Consolas, monospace';
+        var heroNumStr = String(m.remDays).padStart(2, "0") + "D " + String(m.remHours).padStart(2, "0") + "H";
+        c.fillText(heroNumStr, left, 298);
+
+        c.fillStyle = accent;
+        c.font = '600 26px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText(
+          m.activeYear + " 仅剩 " + m.remDays + " 天 " + m.remHours + " 小时  ·  年度已过 " + m.yearPct.toFixed(2) + "%",
+          left,
+          352
+        );
+
+        // Full 365-Day Dot Matrix on Poster
+        var mTop = 406;
+        var cols = 31;
+        var rows = Math.ceil(m.totalDaysInYear / cols);
+        var cellW = innerW / cols;
+        var cellH = 22;
+        var dotR = 5.4;
+
+        for (var d = 0; d < m.totalDaysInYear; d++) {
+          var col = d % cols;
+          var row = Math.floor(d / cols);
+          var dx = left + col * cellW + cellW * 0.5;
+          var dy = mTop + row * cellH + cellH * 0.5;
+          var dayNo = d + 1;
+
+          c.beginPath();
+          c.arc(dx, dy, dotR, 0, Math.PI * 2);
+          if (dayNo < m.dayOfYear) {
+            c.fillStyle = ink;
+            c.fill();
+          } else if (dayNo === m.dayOfYear) {
+            c.fillStyle = accent;
+            c.fill();
+            c.strokeStyle = "rgba(196, 91, 50, 0.35)";
+            c.lineWidth = 3;
+            c.beginPath();
+            c.arc(dx, dy, dotR + 3, 0, Math.PI * 2);
+            c.stroke();
+          } else {
+            c.strokeStyle = dotEmpty;
+            c.lineWidth = 1.6;
+            c.stroke();
+          }
+        }
+
+        // 3 Precision Thin Bars (Today / Week / Month)
+        var barStartY = mTop + rows * cellH + 46;
+        var barItems = [
+          { label: "今日进度 · TODAY", pct: m.todayPct, color: accent },
+          { label: "本周进度 · THIS WEEK", pct: m.weekPct, color: ink },
+          { label: "本月进度 · THIS MONTH", pct: m.monthPct, color: "#3D6B55" }
+        ];
+
+        barItems.forEach(function (bi, idx) {
+          var by = barStartY + idx * 62;
+          c.fillStyle = soft;
+          c.font = '500 18px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.fillText(bi.label, left, by);
+
+          c.textAlign = "right";
+          c.fillStyle = ink;
+          c.font = '600 18px "SF Mono", Consolas, monospace';
+          c.fillText(bi.pct.toFixed(1) + "%", right, by);
+          c.textAlign = "left";
+
+          c.fillStyle = trackBg;
+          c.fillRect(left, by + 14, innerW, 8);
+          c.fillStyle = bi.color;
+          c.fillRect(left, by + 14, Math.max(6, (innerW * bi.pct) / 100), 8);
+        });
+
+        // Quiet Customizable Motto Block
+        var mottoY = barStartY + 224;
+        c.fillStyle = accent;
+        c.fillRect(left, mottoY, 6, 76);
+
+        var mottoText = (state.motto || "凡是过往，皆为序章；把旧年最后几天过得慢一点。").trim();
+        c.fillStyle = ink;
+        c.font = '600 28px "Songti SC", "STSong", "Microsoft YaHei", serif';
+        var mLines = wrapLines(c, mottoText, innerW - 34);
+        var my = mottoY + 34;
+        mLines.slice(0, 2).forEach(function (ln) {
+          c.fillText(ln, left + 26, my);
+          my += 42;
+        });
+
+        // Footer Colophon
+        c.strokeStyle = frame;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(left, 1068);
+        c.lineTo(right, 1068);
+        c.stroke();
+
+        var domainLabel = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+        c.fillStyle = soft;
+        c.font = '600 19px "Songti SC", "STSong", "Microsoft YaHei", serif';
+        c.fillText(m.activeYear + "–" + m.nextYear + " 跨年时间余量展板", left, 1114);
+
+        c.textAlign = "right";
+        c.fillStyle = muted;
+        c.font = '16px "SF Mono", Consolas, monospace';
+        c.fillText(domainLabel + " · 3:4 POSTER", right, 1114);
+        c.textAlign = "left";
+
+        latestPosterUrl = oc.toDataURL("image/png");
+        return latestPosterUrl;
+      }
+
+      function openPosterModal() {
+        posterPreviewImg.src = renderCrossYearPosterPng();
+        posterModal.classList.add("is-open");
+      }
+
+      document.getElementById("topPosterBtn").addEventListener("click", openPosterModal);
+      document.getElementById("studioPosterBtn").addEventListener("click", openPosterModal);
+      document.getElementById("closePosterModal").addEventListener("click", function () {
+        posterModal.classList.remove("is-open");
+      });
+      posterModal.addEventListener("click", function (e) {
+        if (e.target === posterModal) posterModal.classList.remove("is-open");
+      });
+      document.getElementById("downloadPosterBtn").addEventListener("click", function () {
+        if (!latestPosterUrl) renderCrossYearPosterPng();
+        var a = document.createElement("a");
+        a.href = latestPosterUrl;
+        a.download = "2027-time-horizon-poster.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    })();
+  </script>
+</body>
+</html>

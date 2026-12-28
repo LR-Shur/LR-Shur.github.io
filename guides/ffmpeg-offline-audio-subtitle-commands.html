@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FFmpeg 本地离线抽音频、烧录硬字幕与无损剪辑常用命令速查 · 小沭实用速查库</title>
+  <meta name="description" content="剪辑师与开发者案头必备的 FFmpeg 离线命令大全：无损极速切片、提取纯音频 MP3/WAV(16kHz 给 Whisper 用)、烧录 SRT/ASS 硬字幕（含 Windows 路径转义防错）、压缩体积与 GIF 制作。">
+  <meta name="keywords" content="FFmpeg提取音频命令,FFmpeg烧录硬字幕Windows路径,FFmpeg无损截取视频,FFmpeg转16kHz WAV,FFmpeg常用命令速查">
+  <link rel="canonical" href="https://lr-shur.github.io/guides/ffmpeg-offline-audio-subtitle-commands.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="小沭工具工坊 · XiaoShu Studio">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="FFmpeg 本地离线抽音频、烧录硬字幕与无损剪辑常用命令速查">
+  <meta property="og:description" content="剪辑师与开发者案头必备的 FFmpeg 离线命令大全：无损极速切片、提取纯音频 MP3/WAV(16kHz 给 Whisper 用)、烧录 SRT/ASS 硬字幕（含 Windows 路径转义防错）、压缩体积与 GIF 制作。">
+  <meta property="og:url" content="https://lr-shur.github.io/guides/ffmpeg-offline-audio-subtitle-commands.html">
+  <link rel="stylesheet" href="./guides.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "FFmpeg 本地离线抽音频、烧录硬字幕与无损剪辑常用命令速查",
+  "description": "剪辑师与开发者案头必备的 FFmpeg 离线命令大全：无损极速切片、提取纯音频 MP3/WAV(16kHz 给 Whisper 用)、烧录 SRT/ASS 硬字幕（含 Windows 路径转义防错）、压缩体积与 GIF 制作。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "author": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lr-shur.github.io/guides/ffmpeg-offline-audio-subtitle-commands.html"
+  },
+  "articleSection": "音视频与自媒体规格",
+  "keywords": "FFmpeg提取音频命令,FFmpeg烧录硬字幕Windows路径,FFmpeg无损截取视频,FFmpeg转16kHz WAV,FFmpeg常用命令速查"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "FFmpeg 的 CRF 数值是越大越清晰还是越小越清晰？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "数值越小画质越高、体积越大（范围 0–51）。对 x264 而言，18 接近视觉无损，20–22 适合常规网课与 B 站上传，24–26 适合微信传输小体积视频。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "压制硬字幕为什么出现方框豆腐块（中文乱码）？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "两个常见原因：第一，SRT 文件不是 UTF-8 编码（而是 GBK）；第二，force_style 里指定的 FontName 在本机未安装。将 SRT 转为 UTF-8 并选用系统已装免费商用字体（如思源黑体、微软雅黑演示）即可解决。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "不想每次手敲 FFmpeg 命令调字幕样式，有图形化离线工具吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "有。可以使用内置 FFmpeg 与 Faster-Whisper 的本地桌面字幕软件，拖入视频即可可视化调声波时间轴，选好商业字幕样式一键压制成片。"
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://lr-shur.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "实用速查百科",
+      "item": "https://lr-shur.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "FFmpeg 离线音视频命令速查",
+      "item": "https://lr-shur.github.io/guides/ffmpeg-offline-audio-subtitle-commands.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2.2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">GUIDES · 实用速查库</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/">治愈实验室</a>
+        <a class="nav-link is-active" href="./index.html">速查百科 (25)</a>
+        <a class="nav-link" href="/studio/#web-tools">零上传工具 (7)</a>
+        <a class="nav-link" href="/studio/#software">离线桌面软件</a>
+        <a class="nav-link" href="/studio/#b2b-services">定制交付</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html">实用速查百科</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html#media-creator">音视频与自媒体规格</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>FFmpeg 离线音视频命令速查</span>
+      </nav>
+
+      <header class="guide-hero">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>GUIDE 19 · 音视频与自媒体规格</span>
+        </div>
+        <h1>FFmpeg 本地离线抽音频、烧录硬字幕与无损剪辑常用命令速查</h1>
+        <p class="guide-lead">遇到“从 4GB 录屏里抽一段音频转字幕”“把 SRT 压进视频”“无损切掉首尾 10 秒”这类需求，不必打开笨重剪辑软件等半小时渲染。熟练复制以下 7 条纯本地 FFmpeg 命令，绝大多数任务几秒完成。</p>
+        <div class="meta-row">
+          <span class="badge badge--emerald">已核验 2026 标准</span>
+          <span class="badge">5 分钟速查</span>
+          <span>更新日期：2026-12-22</span>
+          <span>整理：小沭工具工坊编辑部</span>
+        </div>
+        <div class="facts-strip">
+          <div class="fact-cell">
+            <div class="fact-label">零重编码极速流拷贝</div>
+            <div class="fact-value">-c copy（秒级完成，画质 100% 无损）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">Whisper 语音识别黄金格式</div>
+            <div class="fact-value">16kHz / 单声道 / PCM 16-bit WAV</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">Windows 烧录字幕最大坑</div>
+            <div class="fact-value">滤镜中冒号需转义或直接放当前目录</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">画质核心参数 (x264)</div>
+            <div class="fact-value">-crf 18（高画质）~ 23（均衡）</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="article-layout">
+        <article class="article-body">
+          <section id="command-table" class="content-section">
+            <h2>一、高频音视频处理命令一站式速查</h2>
+            <p>所有命令在 Windows PowerShell、CMD、macOS 与 Linux 终端通用。涉及中文文件名时务必用双引号包裹路径。</p>
+            <div class="code-box">
+              <div class="code-head">
+                <span>FFmpeg 高频实战命令</span>
+                <button class="copy-btn" type="button">复制内容</button>
+              </div>
+              <pre><code># 1. 从视频无损秒抽原始音频（零转码）
+ffmpeg -i input.mp4 -vn -c:a copy audio_origin.m4a
+
+# 2. 提取 16kHz 单声道 WAV（喂给 Faster-Whisper / 语音识别引擎最稳）
+ffmpeg -i input.mp4 -vn -acodec pcm_s16le -ar 16000 -ac 1 speech_16k.wav
+
+# 3. 提取高音质 MP3（播客 / 听书）
+ffmpeg -i input.mp4 -vn -c:a libmp3lame -q:a 2 output.mp3
+
+# 4. 无损截取片段（从第 1 分 20 秒起截取 45 秒，-ss 放 -i 前极速定位）
+ffmpeg -ss 00:01:20 -i input.mp4 -t 00:00:45 -c copy clip_lossless.mp4
+
+# 5. 烧录 SRT 硬字幕（强烈建议把字幕放在当前目录避开 Windows 盘符冒号转义坑）
+ffmpeg -i input.mp4 -vf &quot;subtitles=subs.srt:force_style=&#x27;FontName=Microsoft YaHei,FontSize=22,PrimaryColour=&amp;H00FFFFFF,OutlineColour=&amp;H00000000,Outline=1.5&#x27;&quot; \
+  -c:v libx264 -crf 19 -c:a copy output_hardsub.mp4
+
+# 6. 烧录 ASS 精调商业样式字幕（完美保留字效/双语定位）
+ffmpeg -i input.mp4 -vf &quot;ass=styled.ass&quot; -c:v libx264 -crf 18 -c:a copy output_ass.mp4
+
+# 7. 封装软字幕（不重编码视频，支持播放器自由开关字幕）
+ffmpeg -i input.mp4 -i subs.srt -c copy -c:s mov_text output_softsub.mp4</code></pre>
+            </div>
+          </section>
+          <section id="pitfalls" class="content-section">
+            <h2>二、Windows 上执行 FFmpeg 的 4 个高频报错对照</h2>
+            <p>超过一半的新手报错都卡在转义字符和颜色代码顺序上：</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>报错现象</th><th>根本原因</th><th>一招解决</th></tr></thead>
+                <tbody>
+                  <tr><td>Unable to parse option value &quot;C:/...&quot;（烧字幕失败）</td><td>subtitles 滤镜把盘符后的冒号 : 当成了参数分隔符</td><td>先 cd 到素材所在目录，直接写相对路径 subtitles=subs.srt，彻底绕开盘符转义</td></tr>
+                  <tr><td>硬字幕颜色红蓝反了（想设蓝色变成红色）</td><td>ASS/force_style 颜色顺序是 &amp;HAABBGGRR（BGR 而非 RGB！）</td><td>把 #RRGGBB 的前两位与后两位对调，例如纯红写 &amp;H000000FF</td></tr>
+                  <tr><td>无损截取开头前 2 秒黑屏或卡顿</td><td>-c copy 只能从最近的关键帧 (I-Frame) 切入</td><td>需要帧级精准切割时，去掉 -c copy，改用 -c:v libx264 -crf 18 重编码</td></tr>
+                  <tr><td>无损封装到 MP4 提示不支持编码</td><td>MKV 内封装的 FLAC/Opus/Vorbis 音频或 PGS 字幕不兼容老 MP4</td><td>视频保持 -c:v copy，仅音频改用 -c:a aac -b:a 192k</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="faq" class="content-section">
+            <h2>高频问答与实操排坑 (FAQ)</h2>
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>FFmpeg 的 CRF 数值是越大越清晰还是越小越清晰？</summary>
+                <div class="faq-answer">数值越小画质越高、体积越大（范围 0–51）。对 x264 而言，18 接近视觉无损，20–22 适合常规网课与 B 站上传，24–26 适合微信传输小体积视频。</div>
+              </details>
+              <details class="faq-item">
+                <summary>压制硬字幕为什么出现方框豆腐块（中文乱码）？</summary>
+                <div class="faq-answer">两个常见原因：第一，SRT 文件不是 UTF-8 编码（而是 GBK）；第二，force_style 里指定的 FontName 在本机未安装。将 SRT 转为 UTF-8 并选用系统已装免费商用字体（如思源黑体、微软雅黑演示）即可解决。</div>
+              </details>
+              <details class="faq-item">
+                <summary>不想每次手敲 FFmpeg 命令调字幕样式，有图形化离线工具吗？</summary>
+                <div class="faq-answer">有。可以使用内置 FFmpeg 与 Faster-Whisper 的本地桌面字幕软件，拖入视频即可可视化调声波时间轴，选好商业字幕样式一键压制成片。</div>
+              </details>
+            </div>
+          </section>
+          <section id="recommended-tools" class="cta-panel">
+            <h2>配套零上传在线工具与离线桌面软件</h2>
+            <p class="cta-sub">上述规格与排坑步骤可直接搭配小沭工具工坊同源工具使用：数据均在本地处理，零云端上传，免费工具即开即用。</p>
+            <div class="cta-grid">
+              <a class="cta-card" href="/studio/#subcraft">
+                <div>
+                  <span class="badge badge--accent">¥19.9 一次买断</span>
+                  <div class="cta-card-title">SubCraft 离线字幕工坊（内置 FFmpeg 可视化压制）</div>
+                  <p class="cta-card-desc">告别手敲命令行：离线语音转写、声波精校与 6 套商业字幕样式一键压制。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/tools/subtitle-toolkit.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">SRT / VTT 字幕转换与时间轴工具</div>
+                  <p class="cta-card-desc">压制硬字幕前一键检查 SRT 格式、时间轴平移与双语拆分。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/studio/#b2b-services">
+                <div>
+                  <span class="badge badge--blue">按结果交付</span>
+                  <div class="cta-card-title">音视频双语字幕精校与成片压制服务</div>
+                  <p class="cta-card-desc">课程与出海视频整片交付，免去本地配置环境与调参。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+            </div>
+          </section>
+          <section class="related-section" aria-label="同专题延伸速查">
+            <h2>延伸速查指南</h2>
+            <div class="related-grid">
+              <a class="related-card" href="./bilibili-1080p-4k-encoding-spec.html">
+                <div class="related-code">GUIDE 17 · 音视频与自媒体规格</div>
+                <div class="related-title">B 站 1080P / 4K 投稿码率、防二压触发条件与压制参数速查</div>
+              </a>
+              <a class="related-card" href="./srt-webvtt-subtitle-cps-guide.html">
+                <div class="related-code">GUIDE 18 · 音视频与自媒体规格</div>
+                <div class="related-title">SRT 与 WebVTT 字幕时间轴格式差异解析及广播级 CPS 语速标准</div>
+              </a>
+              <a class="related-card" href="./free-commercial-chinese-fonts-2026.html">
+                <div class="related-code">GUIDE 20 · 音视频与自媒体规格</div>
+                <div class="related-title">2026 无版权免费可商用中文字体白名单与授权避坑对照表</div>
+              </a>
+              <a class="related-card" href="./xiaohongshu-3x4-9x16-safezone.html">
+                <div class="related-code">GUIDE 16 · 音视频与自媒体规格</div>
+                <div class="related-title">小红书 3:4 图文封面与 9:16 竖屏视频最佳分辨率及 UI 安全区规范</div>
+              </a>
+            </div>
+          </section>
+        </article>
+
+        <aside class="sidebar" aria-label="页内导航与快捷工具">
+          <div class="side-box">
+            <h2 class="side-title">本页目录</h2>
+            <ul class="toc-list">
+            <li><a href="#command-table">一、高频音视频处理命令一站式速查</a></li>
+            <li><a href="#pitfalls">二、Windows 上执行 FFmpeg 的 4 个高频报错对照</a></li>
+            <li><a href="#faq">高频问答 (FAQ)</a></li>
+            <li><a href="#recommended-tools">配套零上传工具</a></li>
+            </ul>
+          </div>
+          <div class="side-box side-cta">
+            <h2 class="side-title">直接动手处理</h2>
+            <p>告别手敲命令行：离线语音转写、声波精校与 6 套商业字幕样式一键压制。</p>
+            <a class="side-btn" href="/studio/#subcraft">打开：SubCraft 离线字幕工坊（内置 FFmpeg 可视化压制）</a>
+          </div>
+          <div class="side-box">
+            <h2 class="side-title">全站速查分类</h2>
+            <ul class="toc-list">
+              <li><a href="./index.html#tax-invoice">01 · 财税与票据速查 (5)</a></li>
+              <li><a href="./index.html#photo-privacy">02 · 证件照与图片隐私 (5)</a></li>
+              <li><a href="./index.html#office-data">03 · 办公表格与编码排坑 (5)</a></li>
+              <li><a href="./index.html#media-creator">04 · 音视频与自媒体规格 (5)</a></li>
+              <li><a href="./index.html#dev-2027">05 · 程序员与 2027 效率 (5)</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>小沭工具工坊 · XiaoShu Studio</strong> — 纯本地离线软件、零上传浏览器工具与常青效率速查库 · 零外部 CDN · 零追踪广告
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">全部 25 篇速查指南</a>
+        <a href="/studio/#web-tools">7 款免费工具</a>
+        <a href="/studio/#software">桌面软件买断</a>
+        <a href="./sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.copy-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          var btn = this;
+          var pre = btn.closest('.code-box').querySelector('pre');
+          if (!pre) return;
+          var text = pre.innerText || pre.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

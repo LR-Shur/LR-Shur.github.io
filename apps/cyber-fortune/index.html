@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>赛博竹签 · 现代青年每日一签与决策签筒 · XiaoShu Lab</title>
+  <meta name="description" content="温润宣纸与桧木质感交互竹签筒，收录 64 支不鸡汤、说人话的现代生活签文，附带二选一抛硬币纠结终结器，一键保存 3:4 小红书竖版签文卡片 PNG。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --cf-paper: #F6F1E7;
+      --cf-card: #FCF9F2;
+      --cf-inset: #EFE8D9;
+      --cf-ink: #221F1D;
+      --cf-ink-soft: #5C544B;
+      --cf-ink-muted: #8A8074;
+      --cf-vermilion: #B9382C;
+      --cf-vermilion-soft: rgba(185, 56, 44, 0.09);
+      --cf-hinoki: #9E7B4F;
+      --cf-hinoki-light: #DFCBB0;
+      --cf-border: rgba(58, 45, 30, 0.13);
+      --cf-border-strong: rgba(58, 45, 30, 0.24);
+    }
+
+    body {
+      background-color: var(--cf-paper);
+      background-image:
+        radial-gradient(rgba(120, 96, 68, 0.05) 1px, transparent 0),
+        radial-gradient(rgba(120, 96, 68, 0.035) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: var(--cf-ink);
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .cf-topbar {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cf-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cf-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--cf-border-strong);
+      background: var(--cf-card);
+      color: var(--cf-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .cf-pill:hover {
+      border-color: var(--cf-ink);
+    }
+
+    .cf-pill.is-vermilion {
+      background: var(--cf-vermilion);
+      border-color: var(--cf-vermilion);
+      color: #FBF7F0;
+    }
+
+    .cf-pill.is-vermilion:hover {
+      background: #A53025;
+    }
+
+    .cf-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Main Container */
+    .cf-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 8px 24px 52px;
+    }
+
+    /* Editorial Header & Mode Tabs */
+    .cf-hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 0 22px;
+      border-bottom: 1px solid var(--cf-border);
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+
+    .cf-title {
+      margin: 8px 0 6px;
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 3.8vw, 38px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .cf-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--cf-ink-soft);
+    }
+
+    .cf-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--cf-inset);
+      border: 1px solid var(--cf-border);
+    }
+
+    .cf-tab {
+      height: 34px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--cf-ink-soft);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .cf-tab.is-active {
+      background: var(--cf-card);
+      color: var(--cf-ink);
+      box-shadow: 0 1px 4px rgba(58, 45, 30, 0.12);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.is-active {
+      display: block;
+    }
+
+    /* Tab 1: Fortune Cylinder + Slip Editorial Grid */
+    .fortune-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .paper-panel {
+      background: var(--cf-card);
+      border: 1px solid var(--cf-border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 2px 4px rgba(58, 45, 30, 0.04), 0 16px 38px rgba(58, 45, 30, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cylinder-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+    }
+
+    .stage-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--cf-ink-muted);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--cf-border);
+    }
+
+    .canvas-box {
+      width: 100%;
+      max-width: 340px;
+      margin: 14px auto;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #bambooCanvas {
+      width: 100%;
+      height: 310px;
+      display: block;
+    }
+
+    .shake-hint {
+      font-size: 12.5px;
+      color: var(--cf-ink-muted);
+      margin-bottom: 16px;
+    }
+
+    .shake-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .cf-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--cf-border-strong);
+      background: var(--cf-paper);
+      color: var(--cf-ink);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .cf-btn:hover {
+      border-color: var(--cf-ink);
+      background: #EFE7D7;
+    }
+
+    .cf-btn-seal {
+      background: var(--cf-vermilion);
+      border-color: var(--cf-vermilion);
+      color: #FCF8F0;
+      font-weight: 600;
+    }
+
+    .cf-btn-seal:hover {
+      background: #A22E23;
+      border-color: #A22E23;
+    }
+
+    .cf-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Editorial Slip Result Card */
+    .slip-card {
+      position: relative;
+      justify-content: space-between;
+    }
+
+    .slip-inner-frame {
+      border: 1px solid var(--cf-hinoki-light);
+      border-radius: 12px;
+      padding: 24px 24px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #FDFBF6 0%, #F9F4E9 100%);
+    }
+
+    .slip-top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--cf-border);
+    }
+
+    .slip-serial {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: var(--cf-hinoki);
+      margin-bottom: 6px;
+    }
+
+    .slip-grade-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 4px;
+      background: var(--cf-vermilion-soft);
+      border: 1px solid rgba(185, 56, 44, 0.28);
+      color: var(--cf-vermilion);
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .seal-stamp {
+      width: 44px;
+      height: 44px;
+      border-radius: 5px;
+      background: var(--cf-vermilion);
+      color: #FBF7F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px rgba(251, 247, 240, 0.25);
+      flex-shrink: 0;
+    }
+
+    .slip-main-title {
+      margin: 20px 0 12px;
+      font-family: var(--font-serif);
+      font-size: clamp(30px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--cf-ink);
+      line-height: 1.2;
+    }
+
+    .slip-verse {
+      margin: 0 0 16px;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.75;
+      color: #352F2A;
+      padding-left: 14px;
+      border-left: 2.5px solid var(--cf-vermilion);
+    }
+
+    .slip-advice {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      line-height: 1.78;
+      color: var(--cf-ink-soft);
+    }
+
+    .yiji-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--cf-border-strong);
+    }
+
+    .yiji-box {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: rgba(239, 232, 217, 0.6);
+      border: 1px solid var(--cf-border);
+    }
+
+    .yiji-tag {
+      display: inline-block;
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+    }
+
+    .yiji-tag--yi {
+      background: rgba(61, 107, 85, 0.14);
+      color: #2E5B46;
+    }
+
+    .yiji-tag--ji {
+      background: var(--cf-vermilion-soft);
+      color: var(--cf-vermilion);
+    }
+
+    .yiji-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--cf-ink);
+    }
+
+    .slip-card-foot {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .daily-note {
+      font-size: 12px;
+      color: var(--cf-ink-muted);
+    }
+
+    /* Tab 2: Decision Coin Flipper */
+    .coin-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .cf-chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--cf-border-strong);
+      background: var(--cf-paper);
+      color: var(--cf-ink-soft);
+      font-size: 12px;
+    }
+
+    .cf-chip:hover {
+      border-color: var(--cf-ink);
+      color: var(--cf-ink);
+    }
+
+    .cf-field {
+      margin-bottom: 14px;
+    }
+
+    .cf-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--cf-ink-soft);
+      margin-bottom: 6px;
+    }
+
+    .cf-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid var(--cf-border-strong);
+      background: var(--cf-paper);
+      color: var(--cf-ink);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .cf-input:focus {
+      border-color: var(--cf-vermilion);
+    }
+
+    .coin-options-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .coin-stage {
+      text-align: center;
+      align-items: center;
+    }
+
+    .brass-coin-wrap {
+      perspective: 900px;
+      margin: 18px auto 22px;
+      width: 156px;
+      height: 156px;
+    }
+
+    .brass-coin {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #EFE0BE 0%, #CFAF74 52%, #9B7841 100%);
+      border: 4px solid #8A6833;
+      box-shadow: inset 0 0 0 8px rgba(252, 246, 232, 0.25), 0 14px 28px rgba(58, 45, 30, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+      color: #362814;
+    }
+
+    .brass-coin.is-flipping {
+      animation: coinFlipSpin 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes coinFlipSpin {
+      0% { transform: rotateY(0deg) translateY(0); }
+      45% { transform: rotateY(540deg) translateY(-28px) scale(1.06); }
+      100% { transform: rotateY(1080deg) translateY(0) scale(1); }
+    }
+
+    .coin-face-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      opacity: 0.75;
+    }
+
+    .coin-face-main {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .coin-verdict {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cf-vermilion);
+    }
+
+    .coin-nudge {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--cf-ink-soft);
+      line-height: 1.65;
+      max-width: 340px;
+    }
+
+    .history-list {
+      width: 100%;
+      margin: 14px 0 0;
+      padding: 14px 0 0;
+      border-top: 1px solid var(--cf-border);
+      list-style: none;
+      text-align: left;
+      display: grid;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--cf-ink-soft);
+    }
+
+    .history-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .cf-topbar {
+        padding: 14px 16px 8px;
+      }
+
+      .cf-wrap {
+        padding: 8px 16px 40px;
+      }
+
+      .fortune-grid,
+      .coin-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .paper-panel {
+        padding: 18px;
+      }
+
+      .yiji-grid,
+      .coin-options-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="cf-topbar">
+    <div class="cf-bar-group">
+      <a class="cf-pill" href="../../index.html">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回实验室</span>
+      </a>
+      <button id="soundToggleBtn" class="cf-pill" type="button">
+        <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="soundToggleLabel">木签音效：开</span>
+      </button>
+    </div>
+
+    <div class="cf-bar-group">
+      <button id="topExportCardBtn" class="cf-pill is-vermilion" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>保存竖版签文卡片 (3:4 PNG)</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="cf-wrap">
+    <section class="cf-hero">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-bar"></span>
+          <span>CYBER FORTUNE · 64 MODERN BAMBOO SLIPS</span>
+        </div>
+        <h1 class="cf-title">赛博竹签 · 现代青年每日一签</h1>
+        <p class="cf-sub">不讲虚浮大道理，只给打工人与学生一点真诚、克制、落地的小提醒。</p>
+      </div>
+
+      <div class="cf-tabs" role="tablist" aria-label="功能模式切换">
+        <button id="tabFortuneBtn" class="cf-tab is-active" type="button" role="tab" aria-selected="true">每日竹签筒</button>
+        <button id="tabCoinBtn" class="cf-tab" type="button" role="tab" aria-selected="false">二选一抛硬币</button>
+      </div>
+    </section>
+
+    <!-- Tab 1: Bamboo Cylinder -->
+    <section id="paneFortune" class="tab-pane is-active">
+      <div class="fortune-grid">
+        <div class="paper-panel cylinder-stage">
+          <div class="stage-meta">
+            <span>HINOKI CYLINDER · 64 SLIPS</span>
+            <span id="todayDateMeta">--.--.--</span>
+          </div>
+
+          <div id="cylinderTapZone" class="canvas-box" title="点击摇动签筒">
+            <canvas id="bambooCanvas" width="340" height="310"></canvas>
+          </div>
+
+          <div>
+            <div id="shakeHintText" class="shake-hint">点击上方木质签筒或按下按钮，轻摇求取一签</div>
+            <div class="shake-actions">
+              <button id="drawSlipBtn" class="cf-btn cf-btn-seal" type="button">轻摇签筒 · 抽今日一签</button>
+              <button id="randomRedrawBtn" class="cf-btn" type="button">换一支看看</button>
+            </div>
+          </div>
+        </div>
+
+        <article class="paper-panel slip-card" aria-live="polite">
+          <div class="slip-inner-frame">
+            <div>
+              <div class="slip-top-bar">
+                <div>
+                  <div id="slipSerial" class="slip-serial">第 01 签 · NO. 01 / 64</div>
+                  <span id="slipGrade" class="slip-grade-badge">上上签</span>
+                </div>
+                <div id="slipSeal" class="seal-stamp" aria-hidden="true">吉</div>
+              </div>
+
+              <h2 id="slipTitle" class="slip-main-title">准点收工</h2>
+              <p id="slipVerse" class="slip-verse">事到六点自然收，明朝清风自会来。</p>
+              <p id="slipAdvice" class="slip-advice">今天最值得骄傲的事，不是把日程塞满，而是把真正关键的两件事干净利落地做完，然后心安理得地合上电脑。</p>
+            </div>
+
+            <div class="yiji-grid">
+              <div class="yiji-box">
+                <span class="yiji-tag yiji-tag--yi">今日宜</span>
+                <p id="slipYi" class="yiji-text">喝一杯热美式、把大任务拆成十五分钟</p>
+              </div>
+              <div class="yiji-box">
+                <span class="yiji-tag yiji-tag--ji">今日忌</span>
+                <p id="slipJi" class="yiji-text">睡前反复咀嚼三年前的小尴尬</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="slip-card-foot">
+            <span id="dailyLockNote" class="daily-note">今日首签已自动为你定格，随时也可再摇参考</span>
+            <button id="cardExportBtn" class="cf-btn" type="button" style="height:36px;padding:0 15px;font-size:12.5px;">保存 3:4 竖版签卡 PNG</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tab 2: Coin Decision Maker -->
+    <section id="paneCoin" class="tab-pane">
+      <div class="coin-grid">
+        <div class="paper-panel">
+          <div class="stage-meta" style="margin-bottom:16px;">
+            <span>DECISION BREAKER · 纠结终结器</span>
+            <span>50 / 50</span>
+          </div>
+
+          <div class="preset-pills">
+            <button class="cf-chip" type="button" data-q="今晚怎么解决晚饭？" data-a="点顿热乎外卖" data-b="自己简单煮面">晚餐纠结</button>
+            <button class="cf-chip" type="button" data-q="剩下的活怎么安排？" data-a="今晚收尾搞定" data-b="睡醒明早高效做">熬夜还是早睡</button>
+            <button class="cf-chip" type="button" data-q="购物车这件东西要不要买？" data-a="买了犒劳自己" data-b="冷静三天再看">消费决策</button>
+            <button class="cf-chip" type="button" data-q="这条消息要不要现在发？" data-a="直截了当发出去" data-b="先放半小时再说">发消息纠结</button>
+          </div>
+
+          <div class="cf-field">
+            <label for="coinQuestionInput">此刻纠结的问题</label>
+            <input id="coinQuestionInput" class="cf-input" type="text" maxlength="40" value="今晚怎么解决晚饭？">
+          </div>
+
+          <div class="coin-options-row">
+            <div class="cf-field">
+              <label for="coinOptAInput">正面（选项 A）</label>
+              <input id="coinOptAInput" class="cf-input" type="text" maxlength="16" value="点顿热乎外卖">
+            </div>
+            <div class="cf-field">
+              <label for="coinOptBInput">反面（选项 B）</label>
+              <input id="coinOptBInput" class="cf-input" type="text" maxlength="16" value="自己简单煮面">
+            </div>
+          </div>
+
+          <button id="flipCoinBtn" class="cf-btn cf-btn-seal" type="button" style="width:100%;">抛起黄铜硬币 · 立刻定夺</button>
+        </div>
+
+        <div class="paper-panel coin-stage">
+          <div class="stage-meta">
+            <span>BRASS COIN RESULT</span>
+            <span id="coinFlipCount">已抛 0 次</span>
+          </div>
+
+          <div class="brass-coin-wrap">
+            <div id="brassCoin" class="brass-coin">
+              <span id="coinFaceTag" class="coin-face-label">DECIDE</span>
+              <span id="coinFaceText" class="coin-face-main">待定</span>
+            </div>
+          </div>
+
+          <h3 id="coinVerdictText" class="coin-verdict">按下按钮，把纠结交给重力</h3>
+          <p id="coinNudgeText" class="coin-nudge">心理学家说：如果硬币落定那一秒，你心里冒出一句“要不再抛一次”，其实你早就知道自己真正想要哪一个了。</p>
+
+          <ul id="coinHistoryList" class="history-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3:4 Vertical Fortune Poster Modal -->
+  <div id="cardModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+    <div class="export-dialog">
+      <div class="export-dialog-head">
+        <h2 id="cardModalTitle" class="export-dialog-title">3:4 小红书竖版签文卡片预览</h2>
+        <button id="closeCardModal" class="btn btn-sm btn-ghost" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="cardPreviewImg" class="export-preview-img" alt="3:4 竖版签文卡片 PNG 预览">
+      </div>
+      <div class="export-dialog-foot">
+        <span class="export-hint">900×1200 原生 3:4 宣纸排版 · 直接发图</span>
+        <button id="downloadCardPngBtn" class="btn btn-primary btn-sm" type="button">下载高清 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================================================================
+         1. 64 Hand-Crafted Modern Youth / Student / Worker Fortune Slips
+         (Zero AI clichés, honest, witty, soothing, deeply relatable)
+         ================================================================ */
+      var SLIPS = [
+        // 10 上上签
+        { grade: "上上签", seal: "吉", title: "准点收工", verse: "事到六点自然收，晚风吹散案头愁。", advice: "今天最难得的能力不是硬扛，而是把关键两件事做扎实后，心安理得合上电脑去吹吹晚风。", yi: "喝杯热美式、先做最难那一项", ji: "在收尾前突然给自己加新需求" },
+        { grade: "上上签", seal: "顺", title: "一稿过审", verse: "字句落处皆妥帖，少走弯路省精神。", advice: "你之前打磨的细节正在悄悄起作用，把结论放在第一屏，对方大概率会直接点头。", yi: "先给结论再给细节、备份源文件", ji: "因为过度谦虚把好方案说小了" },
+        { grade: "上上签", seal: "旺", title: "灵感落地", verse: "久候思路忽明朗，落笔成章不用催。", advice: "脑海里闪过的那个朴素念头其实很值钱，先花二十分钟写个粗糙版本，别让它在完美主义里凉掉。", yi: "随手记下草稿、趁热推进一小步", ji: "还没开始就预设会失败" },
+        { grade: "上上签", seal: "喜", title: "好消息近", verse: "檐前早有微风报，久等回音正启程。", advice: "你悬着心的那封邮件、面试结果或报销进度正在路上，先把自己照顾好，稳稳接住它。", yi: "整理收件箱、穿件舒适的衣服", ji: "每五分钟刷一次进度页面" },
+        { grade: "上上签", seal: "丰", title: "偏财微亮", verse: "小额进账悄无声，买杯好茶犒劳己。", advice: "也许是一笔忘记的退税、闲置回血，或省下一笔冲动消费。细水长流的好运最让人踏实。", yi: "核对账单、留一点自由支配预算", ji: "凑单买原本根本不需要的东西" },
+        { grade: "上上签", seal: "朗", title: "思路豁然", verse: "卡壳三日一朝通，原来钥匙在手边。", advice: "那道绕不开的 bug 或论文结构，离开屏幕散步十分钟再回来看，破局点会自己跳出来。", yi: "换张白纸重画框架、起身走两圈", ji: "盯着同一行字死磕两小时" },
+        { grade: "上上签", seal: "遇", title: "同频相逢", verse: "偶遇懂行一句话，胜过独自苦琢磨。", advice: "今天适合大方请教或礼貌表达需求，真正靠谱的人往往很乐意给认真做事的人搭把手。", yi: "礼貌发出一句清晰提问", ji: "把小问题闷在心里变成大包袱" },
+        { grade: "上上签", seal: "稳", title: "节奏在握", verse: "不疾不徐走我路，旁人喧嚣不相干。", advice: "别人的进度条只是参考书，不是你的考卷。按自己的呼吸往前走，今天每一步都很算数。", yi: "按清单逐项划勾、保持饮水", ji: "刷完社交平台就开始焦虑对比" },
+        { grade: "上上签", seal: "明", title: "考运清朗", verse: "平日积累皆有声，提笔从容不慌张。", advice: "复习过的重点会在关键时刻浮现，今天重在稳固基础题与睡眠质量，别被偏题带偏心态。", yi: "回顾错题本、早点收书歇息", ji: "考前临时背一套全新模板" },
+        { grade: "上上签", seal: "安", title: "诸事妥帖", verse: "冷暖合宜灯火静，寻常一日即清欢。", advice: "没有突发状况就是极好的消息。好好吃两顿热饭，把平凡的一天过出从容质感。", yi: "吃顿热乎正餐、给桌面留白", ji: "没事找事给自己制造紧张感" },
+
+        // 14 上吉
+        { grade: "上吉", seal: "成", title: "小步快跑", verse: "莫等十全方启程，做成六分已赢人。", advice: "完成永远比完美更有力量。先把第一版交出去或跑起来，很多焦虑在动手三分钟后就会消失。", yi: "设定十五分钟启动计时", ji: "反复纠结标题字体和配色" },
+        { grade: "上吉", seal: "清", title: "杂音退散", verse: "关掉无用红点后，耳根清净事倍功。", advice: "把不紧急的群聊折叠起来，给自己腾出一小时免打扰时段，效率会比平时高出一截。", yi: "开启专注模式、合并回复消息", ji: "每响一声提示音就立刻切屏" },
+        { grade: "上吉", seal: "和", title: "沟通顺意", verse: "把话拆成一二三，误会自然减一半。", advice: "今天发工作消息尽量简短明确：背景一句、诉求一句、截止时间一句，大家都会感谢你的体贴。", yi: "分段写重点、多用客观描述", ji: "带着情绪连发六十秒语音" },
+        { grade: "上吉", seal: "暖", title: "善意回流", verse: "曾递一把顺手伞，今日微光暖回来。", advice: "不必刻意讨好，但可以对快递员、咖啡师或合作同事多说一句具体感谢，好心情会互相传染。", yi: "真诚夸奖一个具体细节", ji: "把陌生人的坏脾气揽到自己身上" },
+        { grade: "上吉", seal: "升", title: "手感渐热", verse: "前十分钟虽略涩，渐入佳境意自舒。", advice: "启动慢一点完全正常，像旧发动机需要预热。熬过最初的阻滞期，后面会越做越顺手。", yi: "从最简单的热身小任务开局", ji: "因为开头不顺就直接放弃整天" },
+        { grade: "上吉", seal: "盈", title: "存粮见长", verse: "今日少买一杯甜，来日多些底气钱。", advice: "小小的储蓄习惯正在默默为你筑起安全垫，花在健康与好睡眠上的钱最值得，其余不妨缓一缓。", yi: "记一笔明白账、带杯白开水", ji: "在深夜心情低落时打开购物软件" },
+        { grade: "上吉", seal: "达", title: "旧债清零", verse: "拖延许久那件小事，今日十分钟可了。", advice: "那件在清单里躺了一周、其实只需要打个电话或填张表的事，今天解决掉会瞬间神清气爽。", yi: "清理一件积灰小杂务", ji: "继续把小事留到明天再说" },
+        { grade: "上吉", seal: "舒", title: "肩颈松弛", verse: "久坐莫忘抬望眼，伸个懒腰气自平。", advice: "身体比大脑更早发出疲惫信号。每隔一小时起身接水、看看窗外远景，思绪会立刻轻盈许多。", yi: "抬头看远方三分钟、拉伸肩背", ji: "缩在椅子里一动不动刷两小时" },
+        { grade: "上吉", seal: "新", title: "轻尝新味", verse: "午后换条小路走，寻常街角亦有光。", advice: "给重复的日常开一扇小窗：换一家午饭店、听一张没听过的纯音乐专辑，新鲜感很便宜却很治愈。", yi: "尝试一道没点过的家常菜", ji: "对所有新变化下意识摇头" },
+        { grade: "上吉", seal: "笃", title: "主线清晰", verse: "繁枝剪去三两叶，主干挺拔见真章。", advice: "今天列出最多三件必须完成的事，其余全部视为加分项。少做一点，反而能把重要的事做得漂亮。", yi: "写下今日三件主线任务", ji: "同时开八个标签页假装很忙" },
+        { grade: "上吉", seal: "润", title: "饮水生津", verse: "忙里偷闲喝温水，心火降下事不急。", advice: "很多时候的烦躁并不是能力不够，只是缺水又缺氧。先喝半杯温水，再决定怎么回复那条消息。", yi: "桌边放满一杯温热茶水", ji: "空腹连灌三杯冰美式" },
+        { grade: "上吉", seal: "进", title: "复盘有得", verse: "昨夜走过一处坑，今朝多长一分智。", advice: "犯错不是耻辱，只是学费。把踩过的坑写成两行备忘录，下次遇到同类情况你就是全场最稳的。", yi: "记下两条实用经验笔记", ji: "把一次失误放大成全盘否定" },
+        { grade: "上吉", seal: "乐", title: "微光可喜", verse: "不必等个大日子，今夜晚霞已够看。", advice: "把期待从宏大的节点拆散到每一天的小确幸里：刚出炉的面包、合拍的歌、准时到达的地铁。", yi: "下班路上抬头看一眼天空", ji: "总觉得必须成功了才配开心" },
+        { grade: "上吉", seal: "宁", title: "心气平和", verse: "急事缓办少出错，慢半拍里见定力。", advice: "越是别人催得紧的时候，越要留出十秒钟深呼吸和核对附件。沉得住气，就是高级专业感。", yi: "发送邮件前再看一遍附件与收件人", ji: "被对方的焦虑牵着鼻子乱跑" },
+
+        // 14 中吉
+        { grade: "中吉", seal: "常", title: "平淡是福", verse: "无波无澜寻常日，稳扎稳打即是功。", advice: "不需要每天都热血沸腾，像老老实实打卡的植物一样吸收水分，静悄悄长高就足够好了。", yi: "按部就班完成日常功课", ji: "嫌弃平淡而强行制造戏剧冲突" },
+        { grade: "中吉", seal: "守", title: "量力而行", verse: "包揽过多反误事，恰如其分最体面。", advice: "超出能力或时间边界的额外请求，可以礼貌给出排期而不是硬着头皮全盘答应。", yi: "温和说明自己当前的排期", ji: "为了面子咬牙揽下不可能的活" },
+        { grade: "中吉", seal: "留", title: "凡事留余", verse: "时间多留十五分，遇堵遇改不慌神。", advice: "无论是出门赶车还是交付文件，多预留一点缓冲空间，心态的从容度会直接翻倍。", yi: "比约定时间早十分钟准备妥当", ji: "卡着最后一分钟踩点提交" },
+        { grade: "中吉", seal: "缓", title: "先冷后热", verse: "一时难断莫强求，放过今夜看明朝。", advice: "拿不准的决定不必立刻拍板。睡一觉之后，很多昨晚觉得天大的事，天亮一看不过如此。", yi: "把纠结事项放进明日待定栏", ji: "在疲惫透顶时做重大决定" },
+        { grade: "中吉", seal: "惜", title: "省电模式", verse: "电量不足三十格，先保核心再谈其他。", advice: "精力有限是客观事实，不是懒惰。今天允许自己只维持低功耗运行，把电留给真正重要的人和事。", yi: "午休闭目养神十五分钟", ji: "一边精疲力竭一边责怪自己不够卷" },
+        { grade: "中吉", seal: "微", title: "细节加分", verse: "文件命名清清楚楚，省却来日翻找苦。", advice: "顺手把桌面零散文件归个类、给文档加上日期版本号，未来的你会非常感谢此刻的自己。", yi: "整理桌面五个最乱的文件夹", ji: "把文件命名为最终版最终版2" },
+        { grade: "中吉", seal: "衡", title: "劳逸相宜", verse: "弦绷太紧容易断，张弛有度走得远。", advice: "每专心工作四十五分钟，就坦荡休息五到十分钟。机器尚且要散热，何况是血肉之躯。", yi: "设一个番茄钟严格到点歇息", ji: "连轴转三小时后彻底报复性摆烂" },
+        { grade: "中吉", seal: "淡", title: "不必解释", verse: "懂你之人无需多言，不懂之人多说无益。", advice: "把省下来的口舌和内耗时间，用来把自己的生活过舒服。外界的评价轻如鸿毛，不必件件回应。", yi: "礼貌微笑结束无效争论", ji: "在评论区跟陌生人辩论半小时" },
+        { grade: "中吉", seal: "实", title: "眼见为实", verse: "少猜旁人眉眼意，直问一句最省心。", advice: "别在脑海里替别人演完一整部连续剧。很多时候对方没回消息，纯粹是在开会或者忘了带手机。", yi: "停止脑补、把注意力拉回手头", ji: "对着一个句号过度解读十分钟" },
+        { grade: "中吉", seal: "韧", title: "慢慢来稳", verse: "看似原地踏小步，实则根系往下扎。", advice: "成长曲线从来不是笔直向上的，平台期是在积蓄下一次跃迁的能量，别急着否定过去的积累。", yi: "坚持完成今天的一小块练习", ji: "三天没见奇效就彻底弃坑" },
+        { grade: "中吉", seal: "备", title: "随手存盘", verse: "勤按保存心不慌，雨天带伞意从容。", advice: "今天适合做一点防御性小习惯：文档自动保存、手机提前充电、出门瞄一眼天气预报。", yi: "备份重要资料、包里塞把折叠伞", ji: "写完三千字还没保存过一次" },
+        { grade: "中吉", seal: "简", title: "一物一用", verse: "选项太多反生累，简单反而最自在。", advice: "今天穿最顺手的那套衣服、吃最不容易踩雷的馆子，把决策精力省给真正值得花心思的事情。", yi: "减少琐事纠结、快速拍板", ji: "选外卖划了四十分钟还没下单" },
+        { grade: "中吉", seal: "听", title: "静听己心", verse: "外界攻略千千万，合不合脚自己知。", advice: "别人的成功路径自带当时的运气与条件，听取建议的同时，别忘了问一句：我真的喜欢这样吗？", yi: "独处二十分钟听听喜欢的音乐", ji: "盲目照搬别人的作息和人生清单" },
+        { grade: "中吉", seal: "蓄", title: "养精蓄锐", verse: "低潮只是潮汐律，静候满月再扬帆。", advice: "状态平平的日子不是浪费，而是必然的休整。吃好喝好，等待精力自然回升就好。", yi: "喝碗热汤、减少高强度社交", ji: "强迫自己在低能量日做到满分" },
+
+        // 9 宜摸鱼
+        { grade: "宜摸鱼", seal: "休", title: "带薪呼吸", verse: "工位坐久脑生锈，接水十分钟换清风。", advice: "适度发呆是大脑整理后台内存的方式。去茶水间慢慢泡杯茶，顺便看看窗外云怎么走，回来思路更活。", yi: "去窗边看云五分钟、泡杯热茶", ji: "在老板经过时屏幕正好停在购物页" },
+        { grade: "宜摸鱼", seal: "逸", title: "午后放空", verse: "两点半眼皮微沉，不如伏案闭目十分。", advice: "硬撑着看报表只会把小数点看错。正大光明眯十分钟，醒来洗把冷水脸，下午效率立刻回血。", yi: "午饭后小憩十五分钟", ji: "在困意最重时审批重要数据" },
+        { grade: "宜摸鱼", seal: "闲", title: "别改第十稿", verse: "初稿已是清秀样，再雕只怕失灵气。", advice: "有时候客户或导师要的不是惊世骇俗，只是清晰稳妥。改到满意就停手，把多余的精力留给晚饭。", yi: "拿第一版和最新版对比一下", ji: "把原本挺好的方案改得面目全非" },
+        { grade: "宜摸鱼", seal: "游", title: "神游片刻", verse: "身在方寸格子间，心可先去海边吹风。", advice: "花五分钟查查下个长假想去的小城或一家想吃的苍蝇馆子，心里有个盼头，打工就没那么枯燥。", yi: "收藏一家周末想去的宝藏小店", ji: "把所有假期计划全留给加班" },
+        { grade: "宜摸鱼", seal: "缓", title: "假装思考", verse: "眉头轻锁望屏幕，实则筹划今晚菜单。", advice: "工作是做不完的，但今天的晚霞和热乎晚餐只有一次。把节奏稍微放慢一拍，天不会塌下来。", yi: "提前想好今晚吃点什么犒劳自己", ji: "为了赶一份不急的周报错过了饭点" },
+        { grade: "宜摸鱼", seal: "散", title: "走廊散步", verse: "步数停在三百整，不如绕楼走一圈。", advice: "顺路去打印室、下楼拿个快递或去远处洗手间，把久坐僵硬的腰背松一松，顺带重启好心情。", yi: "起身走动五百步、活动手腕", ji: "连续四小时不离开人体工学椅" },
+        { grade: "宜摸鱼", seal: "茶", title: "三点饮茶", verse: "几口清茶润枯肠，半块点心慰平生。", advice: "下午三点是人类意志力的天然低谷，给自己一小块黑巧、坚果或一杯无糖乌龙，温柔度过倦怠期。", yi: "来点轻负担小零食配热茶", ji: "靠焦虑硬扛整个下午" },
+        { grade: "宜摸鱼", seal: "乐", title: "暗自偷闲", verse: "进度既已超预期，何必自曝讨新活。", advice: "提前做完任务后，先仔细复查一遍细节，留出体面的缓冲时间，别把自己训练成永不停歇的陀螺。", yi: "安静复查细节、学一点自己的小技能", ji: "刚交完活就主动揽下三个杂活" },
+        { grade: "宜摸鱼", seal: "轻", title: "轻装上阵", verse: "天塌自有高个顶，我且守好一亩田。", advice: "不必替公司操心十年战略，也不必替明天预支烦恼。做好分内事，到点打卡，就是顶级职场素养。", yi: "准时收拾桌面、轻快下班", ji: "把别人的紧急全当成自己的火烧眉毛" },
+
+        // 9 宜早睡
+        { grade: "宜早睡", seal: "眠", title: "十一点关灯", verse: "手机放去一臂外，好梦自会寻上门。", advice: "熬夜刷到的第十条短视频并不会让今天更完整，只会悄悄透支明早的好心情。今晚早半小时闭眼吧。", yi: "把手机充电线放到够不着的位置", ji: "嘴上说着最后刷五分钟结果到两点" },
+        { grade: "宜早睡", seal: "静", title: "放过今日", verse: "未完之事留明朝，今夜只管盖暖被。", advice: "哪怕今天效率不算高，也没关系。睡眠是最廉价也最顶级的系统重启键，睡饱了明天又是好汉。", yi: "洗个热水澡、换上柔软睡衣", ji: "躺在床上盘点今天没做完的清单" },
+        { grade: "宜早睡", seal: "梦", title: "放下内耗", verse: "往事不可倒带改，不如梦里吃顿好。", advice: "深夜的大脑最容易把白天的芝麻放大成西瓜。任何晚上十一点以后冒出来的悲观想法，统统不作数。", yi: "听十分钟雨声白噪音助眠", ji: "深夜复盘多年前说错的一句话" },
+        { grade: "宜早睡", seal: "暖", title: "热水泡脚", verse: "一盆温水暖双足，胜似良药解千乏。", advice: "用温水泡泡脚或者热敷一下眼周，把一整天盯屏幕攒下的干涩和紧绷，顺着热气慢慢散掉。", yi: "热敷双眼五分钟、早点关大灯", ji: "关灯后把手机亮度开到最亮" },
+        { grade: "宜早睡", seal: "息", title: "远离咖啡因", verse: "过午不饮浓咖啡，换杯温奶护安眠。", advice: "下午三点之后把咖啡换成花草茶或白水，给褪黑素一点表现机会，今晚你会睡得格外沉稳。", yi: "晚间喝半杯温水或洋甘菊茶", ji: "晚上八点来一杯特浓冰美式" },
+        { grade: "宜早睡", seal: "枕", title: "清零焦虑", verse: "头落软枕万事轻，明朝太阳照常升。", advice: "没有哪份报告或哪场考试值得你拿整晚的睡眠去换。把心事暂时寄存到明天早上九点。", yi: "深吸四秒慢呼六秒做五次呼吸", ji: "半夜两点查体检报告或看职场焦虑贴" },
+        { grade: "宜早睡", seal: "灯", title: "调暗夜灯", verse: "昏黄一盏小台灯，提醒身心入归途。", advice: "睡前一小时把刺眼的吸顶白灯关掉，只留一盏暖黄小灯，翻几页纸质书，困意很快就会温柔袭来。", yi: "睡前读五页轻松散文或小说", ji: "睡前看高能悬疑剧或激烈争吵帖" },
+        { grade: "宜早睡", seal: "养", title: "还睡眠债", verse: "本周欠下三小时，今夜先还一半回。", advice: "身体会默默记下每一次透支。今晚推掉一场可有可无的夜聊，认真睡满八小时，明早镜子里的你会发光。", yi: "设定温和起床闹钟、早早躺平", ji: "报复性熬夜试图夺回属于自己的时间" },
+        { grade: "宜早睡", seal: "安", title: "一夜无梦", verse: "窗外虫鸣伴微风，醒来已是天光好。", advice: "把窗帘拉严实，被角掖妥帖，跟忙碌了一整天的自己道一声辛苦。晚安，明天见。", yi: "整理枕头与被褥、手机开勿扰", ji: "把工作群消息提示音留到半夜" },
+
+        // 8 宜断舍离
+        { grade: "宜断舍离", seal: "舍", title: "清理相册", verse: "删去百张模糊照，留住真正动人帧。", advice: "手机里堆积的截图、重复连拍和过期二维码，趁等车或排队删掉几十张，空间和心情一起变轻。", yi: "顺手删掉二十张无用截图", ji: "舍不得删又从来不再点开看" },
+        { grade: "宜断舍离", seal: "净", title: "清空桌面", verse: "方寸案头无杂物，落座即生清净心。", advice: "把桌面上用空的水杯、过期快递盒和缠成一团的数据线收拾一下，工作台的清爽会直接感染大脑。", yi: "花五分钟擦拭键盘与桌面", ji: "把杂物从桌子左边移到右边假装收完" },
+        { grade: "宜断舍离", seal: "轻", title: "退无用群", verse: "早已沉寂百人群，悄悄退出莫留恋。", advice: "清理一批只发广告或早已结束的项目群、取消几个只会制造焦虑的关注，信息食谱也该定期排毒。", yi: "退掉三个毫无意义的僵尸群", ji: "留着九十九个未读红点制造焦躁" },
+        { grade: "宜断舍离", seal: "断", title: "告别内耗源", verse: "消耗你者宜远之，滋养你者宜近之。", advice: "那些每次聊完都让你觉得自己不够好、浑身发沉的关系，可以礼貌降频，把温柔留给真心善待你的人。", yi: "对消耗型社交减少回复频率", ji: "委屈自己维持表面客气" },
+        { grade: "宜断舍离", seal: "简", title: "整理收藏夹", verse: "吃灰百篇干货贴，不如今日读一篇。", advice: "收藏不等于学会。删掉那些早就过时的教程链接，只挑一篇现在马上能用上的读完并实操。", yi: "清理过期收藏、实操一个小技巧", ji: "继续疯狂收藏一千篇从不点开" },
+        { grade: "宜断舍离", seal: "松", title: "卸下旧执念", verse: "去年风雪去年寒，莫背旧壳走新程。", advice: "某个没去成的机会、一段没结果的付出，都已经完成它的使命。允许遗憾存在，然后轻快往前走。", yi: "给自己写一句和解的话", ji: "反复假设“如果当初我选了另一个”" },
+        { grade: "宜断舍离", seal: "空", title: "清理衣柜", verse: "三年不穿旧衣裳，腾出空位迎新光。", advice: "挑出两件买来再也没穿过、或者穿着不舒服的衣物捐掉或挂二手，穿得自在比堆得满满更高级。", yi: "整理出两件闲置物品", ji: "因为“万一瘦了能穿”继续积灰" },
+        { grade: "宜断舍离", seal: "豁", title: "关闭冗余页", verse: "浏览器开四十窗，一键收合心自宽。", advice: "那些开了三天却一直没看的网页标签，放心关掉吧。真正重要的东西，需要时自然还会找到你。", yi: "关闭超过十个闲置浏览器标签", ji: "保留五十个标签页耗尽电脑和脑力" }
+      ];
+
+      /* ================================================================
+         2. Procedural Wooden Bamboo Clack & Brass Coin WebAudio
+         ================================================================ */
+      var soundEnabled = true;
+      var audioCtx = null;
+
+      function getAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          var Ctor = window.AudioContext || window.webkitAudioContext;
+          if (!Ctor) return null;
+          audioCtx = new Ctor();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playWoodClack(delaySec, pitchScale) {
+        var ctxA = getAudio();
+        if (!ctxA) return;
+        var t = ctxA.currentTime + (delaySec || 0);
+        var len = Math.floor(ctxA.sampleRate * 0.032);
+        var buf = ctxA.createBuffer(1, len, ctxA.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.16));
+        }
+
+        var src = ctxA.createBufferSource();
+        src.buffer = buf;
+
+        var bp = ctxA.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = (680 + Math.random() * 440) * (pitchScale || 1);
+        bp.Q.value = 5.5;
+
+        var g = ctxA.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.26, t + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.034);
+
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ctxA.destination);
+        src.start(t);
+      }
+
+      function playShakeRattleSequence() {
+        var delays = [0.02, 0.11, 0.19, 0.29, 0.38, 0.48, 0.59, 0.72, 0.86];
+        delays.forEach(function (d, idx) {
+          playWoodClack(d, 0.92 + (idx % 3) * 0.1);
+        });
+      }
+
+      function playBrassCoinChime() {
+        var ctxA = getAudio();
+        if (!ctxA) return;
+        var now = ctxA.currentTime;
+        [1046, 1568, 2217].forEach(function (freq, idx) {
+          var osc = ctxA.createOscillator();
+          var g = ctxA.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.012);
+          g.gain.setValueAtTime(0.0001, now + idx * 0.012);
+          g.gain.linearRampToValueAtTime(0.075 / (idx + 1), now + idx * 0.012 + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
+          osc.connect(g);
+          g.connect(ctxA.destination);
+          osc.start(now + idx * 0.012);
+          osc.stop(now + 0.56);
+        });
+      }
+
+      var soundToggleBtn = document.getElementById("soundToggleBtn");
+      var soundToggleLabel = document.getElementById("soundToggleLabel");
+      soundToggleBtn.addEventListener("click", function () {
+        soundEnabled = !soundEnabled;
+        soundToggleLabel.textContent = soundEnabled ? "木签音效：开" : "木签音效：关";
+      });
+
+      /* ================================================================
+         3. Interactive Canvas2D Hinoki Bamboo Cylinder Animation
+         ================================================================ */
+      var bCanvas = document.getElementById("bambooCanvas");
+      var bCtx = bCanvas.getContext("2d");
+      if (!CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+          var rad = Math.min(r || 0, w / 2, h / 2);
+          this.moveTo(x + rad, y);
+          this.arcTo(x + w, y, x + w, y + h, rad);
+          this.arcTo(x + w, y + h, x, y + h, rad);
+          this.arcTo(x, y + h, x, y, rad);
+          this.arcTo(x, y, x + w, y, rad);
+          this.closePath();
+          return this;
+        };
+      }
+      var BW = 340, BH = 310;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bCanvas.width = BW * dpr;
+      bCanvas.height = BH * dpr;
+      bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var sticks = [];
+      for (var s = 0; s < 15; s++) {
+        sticks.push({
+          offsetX: (s - 7) * 5.6 + (Math.random() - 0.5) * 2,
+          angle: ((s - 7) * 0.025) + (Math.random() - 0.5) * 0.03,
+          baseLen: 58 + (s % 4) * 7,
+          phase: Math.random() * Math.PI * 2,
+          tone: s % 3 === 0 ? "#E7D2AE" : (s % 3 === 1 ? "#DEC499" : "#D3B484")
+        });
+      }
+
+      var animState = {
+        shaking: false,
+        shakeStart: 0,
+        shakeDur: 980,
+        riseProgress: 1, // 1 = chosen slip peeking out smoothly
+        rising: false,
+        riseStart: 0,
+        pendingSlipIndex: 0
+      };
+
+      function drawBambooCylinder(ts) {
+        bCtx.clearRect(0, 0, BW, BH);
+
+        var rot = 0;
+        var tx = 0;
+        var ty = 0;
+        var rattleAmp = 0;
+
+        if (animState.shaking) {
+          var elapsed = ts - animState.shakeStart;
+          var p = Math.min(1, elapsed / animState.shakeDur);
+          var decay = Math.sin(p * Math.PI);
+          rot = Math.sin(p * Math.PI * 7.5) * 0.14 * decay;
+          tx = Math.sin(p * Math.PI * 7.5) * 14 * decay;
+          ty = Math.abs(Math.cos(p * Math.PI * 7.5)) * -10 * decay;
+          rattleAmp = decay;
+
+          if (p >= 1) {
+            animState.shaking = false;
+            animState.rising = true;
+            animState.riseStart = ts;
+            animState.riseProgress = 0;
+            revealSlip(animState.pendingSlipIndex, false);
+          }
+        } else if (animState.rising) {
+          var rElapsed = ts - animState.riseStart;
+          var rp = Math.min(1, rElapsed / 420);
+          animState.riseProgress = 1 - Math.pow(1 - rp, 3);
+          if (rp >= 1) animState.rising = false;
+        }
+
+        // Ground shadow
+        bCtx.save();
+        bCtx.fillStyle = "rgba(64, 48, 28, 0.12)";
+        bCtx.beginPath();
+        bCtx.ellipse(BW * 0.5 + tx * 0.35, 276, 62, 12, 0, 0, Math.PI * 2);
+        bCtx.fill();
+        bCtx.restore();
+
+        bCtx.save();
+        bCtx.translate(BW * 0.5 + tx, 210 + ty);
+        bCtx.rotate(rot);
+
+        // Cylinder back rim inside dark hollow
+        bCtx.fillStyle = "#6F5333";
+        bCtx.beginPath();
+        bCtx.ellipse(0, -84, 54, 13, 0, 0, Math.PI * 2);
+        bCtx.fill();
+
+        // Peeking bamboo sticks
+        for (var i = 0; i < sticks.length; i++) {
+          var st = sticks[i];
+          var bounce = rattleAmp * Math.sin(ts * 0.045 + st.phase) * 11;
+          bCtx.save();
+          bCtx.translate(st.offsetX, -82 - bounce);
+          bCtx.rotate(st.angle + rattleAmp * Math.sin(ts * 0.03 + st.phase) * 0.07);
+          bCtx.fillStyle = st.tone;
+          bCtx.strokeStyle = "#9C7B4F";
+          bCtx.lineWidth = 1;
+          bCtx.beginPath();
+          bCtx.roundRect(-4, -st.baseLen, 8, st.baseLen + 14, 2);
+          bCtx.fill();
+          bCtx.stroke();
+          bCtx.restore();
+        }
+
+        // Rising chosen vermilion-tipped bamboo slip
+        if (!animState.shaking) {
+          var riseY = animState.riseProgress * 54;
+          bCtx.save();
+          bCtx.translate(4, -84 - riseY);
+          bCtx.rotate(0.04);
+          bCtx.fillStyle = "#F4E5C8";
+          bCtx.strokeStyle = "#B9382C";
+          bCtx.lineWidth = 1.4;
+          bCtx.beginPath();
+          bCtx.roundRect(-5.5, -72, 11, 86, 2.5);
+          bCtx.fill();
+          bCtx.stroke();
+          // Vermilion painted top tip
+          bCtx.fillStyle = "#B9382C";
+          bCtx.fillRect(-4.5, -71, 9, 13);
+          bCtx.restore();
+        }
+
+        // Main Hinoki Wood Cylinder Body
+        var bodyGrad = bCtx.createLinearGradient(-54, 0, 54, 0);
+        bodyGrad.addColorStop(0, "#A98556");
+        bodyGrad.addColorStop(0.28, "#D4B68A");
+        bodyGrad.addColorStop(0.68, "#C2A071");
+        bodyGrad.addColorStop(1, "#957246");
+
+        bCtx.fillStyle = bodyGrad;
+        bCtx.strokeStyle = "#85633B";
+        bCtx.lineWidth = 1.5;
+        bCtx.beginPath();
+        bCtx.moveTo(-54, -84);
+        bCtx.lineTo(-50, 54);
+        bCtx.ellipse(0, 54, 50, 12, 0, Math.PI, 0, true);
+        bCtx.lineTo(54, -84);
+        bCtx.ellipse(0, -84, 54, 13, 0, 0, Math.PI, false);
+        bCtx.closePath();
+        bCtx.fill();
+        bCtx.stroke();
+
+        // Subtle vertical wood grain hairlines
+        bCtx.strokeStyle = "rgba(92, 66, 36, 0.14)";
+        bCtx.lineWidth = 1;
+        [-32, -16, 12, 29, 40].forEach(function (gx) {
+          bCtx.beginPath();
+          bCtx.moveTo(gx, -71);
+          bCtx.lineTo(gx * 0.94, 58);
+          bCtx.stroke();
+        });
+
+        // Two dark bamboo binding rings
+        bCtx.strokeStyle = "#775732";
+        bCtx.lineWidth = 4;
+        bCtx.beginPath();
+        bCtx.ellipse(0, -46, 53, 10, 0, 0.08, Math.PI - 0.08);
+        bCtx.stroke();
+        bCtx.beginPath();
+        bCtx.ellipse(0, 26, 51, 10, 0, 0.08, Math.PI - 0.08);
+        bCtx.stroke();
+
+        // Traditional paper calligraphy tag on cylinder front
+        bCtx.fillStyle = "#FAF6EC";
+        bCtx.strokeStyle = "rgba(133, 99, 59, 0.45)";
+        bCtx.lineWidth = 1;
+        bCtx.fillRect(-16, -34, 32, 46);
+        bCtx.strokeRect(-16, -34, 32, 46);
+
+        bCtx.fillStyle = "#B9382C";
+        bCtx.font = '700 20px "Songti SC", "STSong", Georgia, serif';
+        bCtx.textAlign = "center";
+        bCtx.textBaseline = "middle";
+        bCtx.fillText("签", 0, -10);
+
+        bCtx.restore();
+        requestAnimationFrame(drawBambooCylinder);
+      }
+
+      requestAnimationFrame(drawBambooCylinder);
+
+      /* ================================================================
+         4. Daily Slip State, Draw Action & UI Rendering
+         ================================================================ */
+      var STORAGE_KEY = "xiaoshu_cyber_fortune_v1";
+      var now = new Date();
+      var todayStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+      var WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+      document.getElementById("todayDateMeta").textContent = todayStr.replace(/-/g, ".") + " " + WEEKDAYS[now.getDay()];
+
+      var currentSlipIdx = 0;
+
+      function loadInitialSlip() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (saved && saved.date === todayStr && typeof saved.slipIdx === "number" && SLIPS[saved.slipIdx]) {
+            currentSlipIdx = saved.slipIdx;
+            revealSlip(currentSlipIdx, true);
+            return;
+          }
+        } catch (e) {}
+        // Deterministic pleasant initial daily slip based on date
+        var seed = (now.getFullYear() * 37 + (now.getMonth() + 1) * 19 + now.getDate() * 11) % SLIPS.length;
+        currentSlipIdx = seed;
+        saveDailySlip(seed);
+        revealSlip(currentSlipIdx, true);
+      }
+
+      function saveDailySlip(idx) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: todayStr, slipIdx: idx }));
+        } catch (e) {}
+      }
+
+      var slipSerial = document.getElementById("slipSerial");
+      var slipGrade = document.getElementById("slipGrade");
+      var slipSeal = document.getElementById("slipSeal");
+      var slipTitle = document.getElementById("slipTitle");
+      var slipVerse = document.getElementById("slipVerse");
+      var slipAdvice = document.getElementById("slipAdvice");
+      var slipYi = document.getElementById("slipYi");
+      var slipJi = document.getElementById("slipJi");
+      var shakeHintText = document.getElementById("shakeHintText");
+      var dailyLockNote = document.getElementById("dailyLockNote");
+
+      function revealSlip(idx, isInitial) {
+        currentSlipIdx = idx;
+        var s = SLIPS[idx] || SLIPS[0];
+        var numStr = String(idx + 1).padStart(2, "0");
+        slipSerial.textContent = "第 " + numStr + " 签 · NO. " + numStr + " / " + SLIPS.length;
+        slipGrade.textContent = s.grade;
+        slipSeal.textContent = s.seal;
+        slipTitle.textContent = s.title;
+        slipVerse.textContent = s.verse;
+        slipAdvice.textContent = s.advice;
+        slipYi.textContent = s.yi;
+        slipJi.textContent = s.ji;
+        if (!isInitial) {
+          shakeHintText.textContent = "已落签：第 " + numStr + " 签「" + s.title + "」";
+          dailyLockNote.textContent = "签文已更新 · 可直接保存 3:4 竖版签卡留念";
+        }
+      }
+
+      function triggerShakeDraw(immediate) {
+        if (animState.shaking) return;
+        var nextIdx = Math.floor(Math.random() * SLIPS.length);
+        if (nextIdx === currentSlipIdx) nextIdx = (nextIdx + 7) % SLIPS.length;
+        saveDailySlip(nextIdx);
+        if (immediate) {
+          revealSlip(nextIdx, false);
+          return nextIdx;
+        }
+        animState.pendingSlipIndex = nextIdx;
+        animState.shaking = true;
+        animState.shakeStart = performance.now();
+        shakeHintText.textContent = "木签轻响，正在为你摇出一支合拍的签...";
+        playShakeRattleSequence();
+        return nextIdx;
+      }
+
+      document.getElementById("cylinderTapZone").addEventListener("click", function () { triggerShakeDraw(false); });
+      document.getElementById("drawSlipBtn").addEventListener("click", function () { triggerShakeDraw(false); });
+      document.getElementById("randomRedrawBtn").addEventListener("click", function () { triggerShakeDraw(false); });
+
+      /* ================================================================
+         5. 3:4 Vertical Xiaohongshu Editorial Fortune Card PNG (900x1200)
+         ================================================================ */
+      var cardModal = document.getElementById("cardModal");
+      var cardPreviewImg = document.getElementById("cardPreviewImg");
+      var latestCardDataUrl = "";
+
+      function wrapLines(c, text, maxWidth) {
+        var chars = String(text || "").split("");
+        var noLineStart = "。，、！？：；」』）》”’,.!?;:";
+        var lines = [];
+        var line = "";
+        for (var i = 0; i < chars.length; i++) {
+          var ch = chars[i];
+          var test = line + ch;
+          if (c.measureText(test).width > maxWidth && line.length > 0) {
+            if (noLineStart.indexOf(ch) !== -1) {
+              line = test;
+              lines.push(line);
+              line = "";
+            } else {
+              lines.push(line);
+              line = ch;
+            }
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function renderFortuneCardDataUrl() {
+        var s = SLIPS[currentSlipIdx] || SLIPS[0];
+        var numStr = String(currentSlipIdx + 1).padStart(2, "0");
+        var cw = 900, ch = 1200;
+        var oc = document.createElement("canvas");
+        oc.width = cw;
+        oc.height = ch;
+        var c = oc.getContext("2d");
+
+        // Warm rice paper base
+        c.fillStyle = "#F6F1E7";
+        c.fillRect(0, 0, cw, ch);
+
+        // Delicate rice-paper speckles
+        c.fillStyle = "rgba(128, 102, 68, 0.05)";
+        for (var i = 0; i < 650; i++) {
+          c.fillRect((i * 73) % cw, (i * 197) % ch, 2, 2);
+        }
+
+        // Double traditional inner hairline frame
+        c.strokeStyle = "#CBBBA0";
+        c.lineWidth = 2;
+        c.strokeRect(42, 42, cw - 84, ch - 84);
+        c.strokeStyle = "#DFD4C0";
+        c.lineWidth = 1;
+        c.strokeRect(54, 54, cw - 108, ch - 108);
+
+        var left = 96;
+        var right = cw - 96;
+        var innerW = right - left;
+
+        // Top editorial date & serial header
+        c.fillStyle = "#8C7A63";
+        c.font = '600 18px "SF Mono", Consolas, monospace';
+        c.fillText(todayStr.replace(/-/g, ".") + "  " + WEEKDAYS[now.getDay()], left, 114);
+        c.textAlign = "right";
+        c.fillText("NO. " + numStr + " / 64", right, 114);
+        c.textAlign = "left";
+
+        c.strokeStyle = "#DED3BF";
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(left, 136);
+        c.lineTo(right, 136);
+        c.stroke();
+
+        // Grade Pill + Carved Vermilion Seal Stamp
+        c.fillStyle = "rgba(185, 56, 44, 0.1)";
+        c.fillRect(left, 174, 152, 44);
+        c.strokeStyle = "rgba(185, 56, 44, 0.35)";
+        c.strokeRect(left, 174, 152, 44);
+
+        c.fillStyle = "#B9382C";
+        c.font = '700 22px "Songti SC", "STSong", Georgia, serif';
+        c.textAlign = "center";
+        c.fillText(s.grade, left + 76, 204);
+        c.textAlign = "left";
+
+        // Square Vermilion Seal on right
+        var sx = right - 82, sy = 166;
+        c.fillStyle = "#B9382C";
+        c.fillRect(sx, sy, 82, 82);
+        c.strokeStyle = "rgba(250, 245, 236, 0.45)";
+        c.lineWidth = 2;
+        c.strokeRect(sx + 6, sy + 6, 70, 70);
+        c.fillStyle = "#FAF5EC";
+        c.font = '700 42px "Songti SC", "STSong", Georgia, serif';
+        c.textAlign = "center";
+        c.fillText(s.seal, sx + 41, sy + 56);
+        c.textAlign = "left";
+
+        // Large Serif Main Title
+        c.fillStyle = "#221F1D";
+        c.font = '700 76px "Songti SC", "Noto Serif CJK SC", "SimSun", "Microsoft YaHei", serif';
+        c.fillText(s.title, left, 344);
+
+        // Vermilion vertical accent + Poetic Modern Verse (dynamic height to match line count)
+        c.font = '600 29px "Songti SC", "Noto Serif CJK SC", "SimSun", "Microsoft YaHei", serif';
+        var verseLines = wrapLines(c, s.verse, innerW - 32);
+        var accentH = Math.max(42, verseLines.length * 42 + 2);
+        c.fillStyle = "#B9382C";
+        c.fillRect(left, 396, 6, accentH);
+
+        c.fillStyle = "#312B26";
+        var vy = 428;
+        verseLines.forEach(function (ln) {
+          c.fillText(ln, left + 26, vy);
+          vy += 42;
+        });
+
+        // Grounded Modern Advice Paragraph
+        var ay = Math.max(500, vy + 36);
+        c.fillStyle = "#5B5248";
+        c.font = '400 25px "PingFang SC", "Microsoft YaHei", sans-serif';
+        var advLines = wrapLines(c, s.advice, innerW);
+        advLines.forEach(function (ln) {
+          c.fillText(ln, left, ay);
+          ay += 44;
+        });
+
+        // Structured 宜 / 忌 Two-Column Hinoki Panel
+        var boxY = 744;
+        var boxH = 220;
+        var colGap = 24;
+        var colW = (innerW - colGap) / 2;
+
+        // 宜 Box
+        c.fillStyle = "#EFE8D9";
+        c.fillRect(left, boxY, colW, boxH);
+        c.strokeStyle = "#D8CCB6";
+        c.lineWidth = 1.5;
+        c.strokeRect(left, boxY, colW, boxH);
+
+        c.fillStyle = "rgba(46, 91, 70, 0.14)";
+        c.fillRect(left + 26, boxY + 26, 86, 34);
+        c.fillStyle = "#2E5B46";
+        c.font = '700 20px "Songti SC", "STSong", Georgia, serif';
+        c.fillText("今日宜", left + 39, boxY + 50);
+
+        c.fillStyle = "#221F1D";
+        c.font = '500 23px "PingFang SC", "Microsoft YaHei", sans-serif';
+        var yiLines = wrapLines(c, s.yi, colW - 52);
+        var yiy = boxY + 104;
+        yiLines.forEach(function (ln) {
+          c.fillText(ln, left + 26, yiy);
+          yiy += 36;
+        });
+
+        // 忌 Box
+        var rx = left + colW + colGap;
+        c.fillStyle = "#EFE8D9";
+        c.fillRect(rx, boxY, colW, boxH);
+        c.strokeStyle = "#D8CCB6";
+        c.strokeRect(rx, boxY, colW, boxH);
+
+        c.fillStyle = "rgba(185, 56, 44, 0.12)";
+        c.fillRect(rx + 26, boxY + 26, 86, 34);
+        c.fillStyle = "#B9382C";
+        c.font = '700 20px "Songti SC", "STSong", Georgia, serif';
+        c.fillText("今日忌", rx + 39, boxY + 50);
+
+        c.fillStyle = "#221F1D";
+        c.font = '500 23px "PingFang SC", "Microsoft YaHei", sans-serif';
+        var jiLines = wrapLines(c, s.ji, colW - 52);
+        var jiy = boxY + 104;
+        jiLines.forEach(function (ln) {
+          c.fillText(ln, rx + 26, jiy);
+          jiy += 36;
+        });
+
+        // Bottom Colophon
+        c.strokeStyle = "#DED3BF";
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(left, 1046);
+        c.lineTo(right, 1046);
+        c.stroke();
+
+        var domainLabel = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+        c.fillStyle = "#6C6256";
+        c.font = '600 20px "Songti SC", "STSong", Georgia, serif';
+        c.fillText("赛博竹签 · 现代青年每日一签", left, 1096);
+
+        c.fillStyle = "#918577";
+        c.font = '16px "SF Mono", Consolas, monospace';
+        c.textAlign = "right";
+        c.fillText(domainLabel + " · 3:4 EDITION", right, 1096);
+        c.textAlign = "left";
+
+        latestCardDataUrl = oc.toDataURL("image/png");
+        return latestCardDataUrl;
+      }
+
+      function openCardModal() {
+        cardPreviewImg.src = renderFortuneCardDataUrl();
+        cardModal.classList.add("is-open");
+      }
+
+      document.getElementById("topExportCardBtn").addEventListener("click", openCardModal);
+      document.getElementById("cardExportBtn").addEventListener("click", openCardModal);
+      document.getElementById("closeCardModal").addEventListener("click", function () {
+        cardModal.classList.remove("is-open");
+      });
+      cardModal.addEventListener("click", function (e) {
+        if (e.target === cardModal) cardModal.classList.remove("is-open");
+      });
+      document.getElementById("downloadCardPngBtn").addEventListener("click", function () {
+        if (!latestCardDataUrl) renderFortuneCardDataUrl();
+        var a = document.createElement("a");
+        a.href = latestCardDataUrl;
+        a.download = "cyber-fortune-card-" + todayStr + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      /* ================================================================
+         6. Tabs & Brass Decision Coin Flipper
+         ================================================================ */
+      var tabFortuneBtn = document.getElementById("tabFortuneBtn");
+      var tabCoinBtn = document.getElementById("tabCoinBtn");
+      var paneFortune = document.getElementById("paneFortune");
+      var paneCoin = document.getElementById("paneCoin");
+
+      function switchTab(tab) {
+        var isF = tab === "fortune";
+        tabFortuneBtn.classList.toggle("is-active", isF);
+        tabFortuneBtn.setAttribute("aria-selected", String(isF));
+        tabCoinBtn.classList.toggle("is-active", !isF);
+        tabCoinBtn.setAttribute("aria-selected", String(!isF));
+        paneFortune.classList.toggle("is-active", isF);
+        paneCoin.classList.toggle("is-active", !isF);
+      }
+
+      tabFortuneBtn.addEventListener("click", function () { switchTab("fortune"); });
+      tabCoinBtn.addEventListener("click", function () { switchTab("coin"); });
+
+      var coinQuestionInput = document.getElementById("coinQuestionInput");
+      var coinOptAInput = document.getElementById("coinOptAInput");
+      var coinOptBInput = document.getElementById("coinOptBInput");
+      var brassCoin = document.getElementById("brassCoin");
+      var coinFaceTag = document.getElementById("coinFaceTag");
+      var coinFaceText = document.getElementById("coinFaceText");
+      var coinVerdictText = document.getElementById("coinVerdictText");
+      var coinNudgeText = document.getElementById("coinNudgeText");
+      var coinFlipCount = document.getElementById("coinFlipCount");
+      var coinHistoryList = document.getElementById("coinHistoryList");
+      var flips = 0;
+
+      document.querySelectorAll(".cf-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          coinQuestionInput.value = this.getAttribute("data-q") || "";
+          coinOptAInput.value = this.getAttribute("data-a") || "选项 A";
+          coinOptBInput.value = this.getAttribute("data-b") || "选项 B";
+        });
+      });
+
+      document.getElementById("flipCoinBtn").addEventListener("click", function () {
+        var optA = (coinOptAInput.value || "选项 A").trim();
+        var optB = (coinOptBInput.value || "选项 B").trim();
+        var q = (coinQuestionInput.value || "此刻的选择").trim();
+
+        brassCoin.classList.remove("is-flipping");
+        void brassCoin.offsetWidth;
+        brassCoin.classList.add("is-flipping");
+        playBrassCoinChime();
+
+        var pickA = Math.random() < 0.5;
+        var chosen = pickA ? optA : optB;
+        flips += 1;
+
+        setTimeout(function () {
+          coinFaceTag.textContent = pickA ? "OPTION A" : "OPTION B";
+          coinFaceText.textContent = chosen;
+          coinVerdictText.textContent = "硬币指向：「" + chosen + "」";
+          coinNudgeText.textContent = "如果看到这个结果你暗暗松了口气，就听它的；如果有点不甘心，说明你心里早就偏向另一边。";
+          coinFlipCount.textContent = "已抛 " + flips + " 次";
+
+          var li = document.createElement("li");
+          var s1 = document.createElement("span");
+          s1.textContent = q;
+          var s2 = document.createElement("strong");
+          s2.textContent = chosen;
+          li.appendChild(s1);
+          li.appendChild(s2);
+          coinHistoryList.insertBefore(li, coinHistoryList.firstChild);
+          while (coinHistoryList.children.length > 5) {
+            coinHistoryList.removeChild(coinHistoryList.lastChild);
+          }
+        }, 560);
+      });
+
+      loadInitialSlip();
+
+      window.__cyberFortune = {
+        totalSlips: SLIPS.length,
+        drawNow: function () { return triggerShakeDraw(true); },
+        renderFortuneCardDataUrl: renderFortuneCardDataUrl,
+        getCurrentSlip: function () { return SLIPS[currentSlipIdx]; }
+      };
+    })();
+  </script>
+</body>
+</html>

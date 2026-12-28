@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小沭工具工坊 · 纯本地离线桌面效率软件与免费在线工具</title>
+  <meta name="description" content="小沭工具工坊 (XiaoShu Studio) 专注打造纯本地离线运行的 Windows 桌面效率软件与零上传浏览器工具：BillCraft 票据工坊、SubCraft 离线字幕工坊、DocForge 纸墨工坊，一次买断，数据零上传云端。">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/studio.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">XiaoShu Studio</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link is-active" href="#software">桌面软件</a>
+        <a class="nav-link" href="#web-tools">在线免费工具</a>
+        <a class="nav-link" href="#b2b-services">定制交付</a>
+        <a class="nav-link" href="openclaw-guide.html">云端部署指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-sm btn-secondary btn-desktop-only" href="tools/invoice-xml-check.html">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          数电票在线查重
+        </a>
+        <button id="navToggle" class="nav-toggle" type="button" aria-label="切换导航菜单" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileNav" class="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-list">
+        <a class="nav-link" href="#software">桌面软件</a>
+        <a class="nav-link" href="#web-tools">在线免费工具</a>
+        <a class="nav-link" href="#b2b-services">定制交付</a>
+        <a class="nav-link" href="openclaw-guide.html">云端部署指南</a>
+        <a class="nav-link" href="#trust">隐私承诺与 SHA-256</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-layout">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              WINDOWS 10 / 11 · 纯本地离线计算 · 一次买断
+            </div>
+            <h1>纯本地离线运行的<br>桌面效率软件</h1>
+            <p class="lead">
+              一次买断，数据零上传云端，告别高价年费订阅。专为财务报销、音视频创作与日常办公打造的轻量独立工具，全部内置免费试跑额度，实测满意后再决定是否升级。
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-lg btn-primary" href="#software">
+                浏览 3 款桌面软件
+                <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a class="btn btn-lg btn-secondary" href="tools/invoice-xml-check.html">
+                免费体验 · 数电票 XML 解析
+              </a>
+              <a class="btn btn-lg btn-ghost" href="tools/image-privacy.html">
+                图片去 EXIF 压缩
+                <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <aside class="hero-note" aria-label="工坊工程准则">
+            <div class="hero-note-title">工坊软件交付准则</div>
+            <ul class="hero-note-list">
+              <li>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span><strong>数据不出本机：</strong>发票、合同、照片与视频素材仅在本地磁盘处理，断网可用。</span>
+              </li>
+              <li>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span><strong>离线永久授权：</strong>本地 HMAC-SHA256 签名校验，免注册账号、无云端续费绑定。</span>
+              </li>
+              <li>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>克制零打扰：</strong>免费体验版即开放核心功能，零弹窗广告、零强制软件水印。</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+
+        <!-- Architectural Spec Strip -->
+        <div class="spec-strip">
+          <div class="spec-cell">
+            <div class="spec-value num">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              0 字节上传
+            </div>
+            <p class="spec-label">敏感财务票据、合同扫描件与原始视频全程留存在本机硬盘</p>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-value num">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              ¥14.9 – ¥19.9
+            </div>
+            <p class="spec-label">一次买断永久使用，拒绝把基础办公功能拆分年费订阅</p>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-value">
+              <svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              全线先试后买
+            </div>
+            <p class="spec-label">每款软件内置真实免费试跑额度，先在本机实测效果再买断</p>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-value">
+              <svg class="icon" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              SHA-256 透明公示
+            </div>
+            <p class="spec-label">所有发布压缩包均提供可验证哈希指纹与完整源码可选档位</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flagship Desktop Software -->
+    <section id="software" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            FLAGSHIP DESKTOP UTILITIES · 桌面效率矩阵
+          </div>
+          <h2>三款高频刚需离线软件，全部实机截图展示</h2>
+          <p class="section-desc">
+            拒绝概念图与过度渲染，下方全部界面均为 Windows 10/11 实机运行截图。你可以先试用同源的浏览器免费微工具，或直接下载绿色体验包在本机验证。
+          </p>
+        </div>
+
+        <div class="product-stack">
+          <!-- Product 1: BillCraft -->
+          <article id="billcraft" class="product-card">
+            <div class="product-media">
+              <div class="shot-frame">
+                <img
+                  src="assets/img/billcraft-main.webp"
+                  alt="BillCraft 票据工坊 — 电子发票识别与查重台实机截图"
+                  width="1360"
+                  height="848"
+                  data-shot-target="billcraft"
+                >
+              </div>
+              <div class="shot-bar">
+                <span class="shot-caption" data-shot-caption="billcraft">实机界面 · PDF / OFD / 数电票 XML 混合识别与查重审计</span>
+                <div class="shot-tabs" data-shot-group="billcraft" role="tablist" aria-label="BillCraft 界面切换">
+                  <button class="shot-tab is-active" type="button" data-src="assets/img/billcraft-main.webp" data-caption="实机界面 · PDF / OFD / 数电票 XML 混合识别与查重审计">识别与查重</button>
+                  <button class="shot-tab" type="button" data-src="assets/img/billcraft-print.webp" data-caption="实机界面 · A4 二合一 / 四合一省纸拼版打印与归档重命名">A4 省纸拼版</button>
+                  <button class="shot-tab" type="button" data-src="assets/img/BillCraft_Preview.gif" data-caption="实机动态演示 · 混合导入、重复拦截、Excel 导出与 A4 拼版完整流程">动态演示</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="product-body">
+              <div>
+                <div class="product-meta">
+                  <span class="product-code mono">01 · BILLCRAFT STUDIO</span>
+                  <span class="badge badge--emerald">纯离线 · 64.9 MB 绿色包</span>
+                  <span class="badge">开源内核 cn-einvoice-kit (MIT)</span>
+                </div>
+                <h3 class="product-title">BillCraft 票据工坊</h3>
+                <p class="product-summary">
+                  电子发票 PDF / OFD / 数电票 XML 批量提取转 Excel、自动去重核对抬头，以及 A4 二合一省纸拼版打印，专为报销整理、出纳与代账设计。
+                </p>
+                <ul class="feature-list">
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>三格式全自动解析：</strong>原生支持 2024–2026 数电票 XML、GB/T 33190 OFD 与 PDF 混合拖入。</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>智能查重与稽核：</strong>自动标红重复发票号码、检测公司抬头不符与价税金额勾稽异常。</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>4 表公式 Excel 导出：</strong>自动归类差旅/餐饮/办公费用，输出带合计公式的财务报销台账。</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>A4 省纸拼版与重命名：</strong>2-Up / 4-Up 矢量拼版附剪裁虚线，规则批量重命名支持一键撤销。</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <div class="price-grid">
+                  <div class="price-box">
+                    <div class="price-tier">
+                      <span>免费体验版</span>
+                      <span class="badge">零广告</span>
+                    </div>
+                    <div class="price-amount num">¥0 <span>免费试跑</span></div>
+                    <div class="price-detail">单批 5 张电子发票全功能体验，无水印无弹窗</div>
+                  </div>
+                  <div class="price-box price-box--pro">
+                    <div class="price-tier">
+                      <span>Pro 终身买断</span>
+                      <span class="badge badge--accent">无年费</span>
+                    </div>
+                    <div class="price-amount num">¥19.9 <span>一次买断</span></div>
+                    <div class="price-detail">离线 BC26 永久授权码，解除 5 张限制，断网可用</div>
+                  </div>
+                </div>
+
+                <div class="product-actions" style="margin-top: 16px;">
+                  <button class="btn btn-primary" type="button" data-modal-open="modal-billcraft">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    下载体验 / 买断获取
+                  </button>
+                  <a class="text-link" href="tools/invoice-xml-check.html">
+                    先在浏览器试跑 XML 解析
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 2: SubCraft -->
+          <article id="subcraft" class="product-card product-card--reverse">
+            <div class="product-media product-media--dark">
+              <div class="shot-frame">
+                <img
+                  src="assets/img/subcraft-main.webp"
+                  alt="SubCraft 离线字幕工坊 — 声波时间轴与实时字幕预览实机截图"
+                  width="1360"
+                  height="848"
+                  data-shot-target="subcraft"
+                >
+              </div>
+              <div class="shot-bar">
+                <span class="shot-caption" data-shot-caption="subcraft">实机界面 · Faster-Whisper INT8 本地识别、声波时间轴与双语字幕精校</span>
+                <div class="shot-tabs" data-shot-group="subcraft" role="tablist" aria-label="SubCraft 界面切换">
+                  <button class="shot-tab is-active" type="button" data-src="assets/img/subcraft-main.webp" data-caption="实机界面 · Faster-Whisper INT8 本地识别、声波时间轴与双语字幕精校">实机界面</button>
+                  <button class="shot-tab" type="button" data-src="assets/img/SubCraft_Preview.gif" data-caption="实机动态演示 · 纯离线语音转字幕、波形微调与 6 套样式硬压制">动态演示</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="product-body">
+              <div>
+                <div class="product-meta">
+                  <span class="product-code mono">02 · SUBCRAFT STUDIO</span>
+                  <span class="badge badge--blue">音视频创作 · 网课纪要</span>
+                </div>
+                <h3 class="product-title">SubCraft 离线字幕工坊</h3>
+                <p class="product-summary">
+                  内置 Faster-Whisper 纯离线语音识别引擎、声波时间轴可视化精校、6 套商业字幕样式压制与 Word 网课/会议纪要生成，免去云端按小时计费与素材上传。
+                </p>
+                <ul class="feature-list">
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>无显卡也能本地跑：</strong>CTranslate2 INT8 CPU 量化推理 + Silero VAD 静音过滤，支持 NVIDIA 加速。</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>声波时间轴精校：</strong>支持音频波形缩放、字幕拆分合并、全局偏移微调、查找替换与智能断行。</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>6 套商业字幕压制：</strong>导出标准 SRT / ASS / VTT 或通过内置 FFmpeg 一键硬压制成品视频。</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>离线网课与会议纪要：</strong>将长视频或录音自动分章节提炼摘要与行动待办，一键导出 Word 文档。</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <div class="price-grid">
+                  <div class="price-box">
+                    <div class="price-tier">
+                      <span>免费体验版</span>
+                      <span class="badge">实机测速</span>
+                    </div>
+                    <div class="price-amount num">¥0 <span>免费试跑</span></div>
+                    <div class="price-detail">单条 5 分钟音视频离线识别与时间轴精校体验</div>
+                  </div>
+                  <div class="price-box price-box--pro">
+                    <div class="price-tier">
+                      <span>Pro 首发买断</span>
+                      <span class="badge badge--accent">限时首发</span>
+                    </div>
+                    <div class="price-amount num">¥19.9 <span>一次买断</span></div>
+                    <div class="price-detail">离线 SC26 永久授权码，解锁不限时长与批量队列</div>
+                  </div>
+                </div>
+
+                <div class="product-actions" style="margin-top: 16px;">
+                  <button class="btn btn-primary" type="button" data-modal-open="modal-subcraft">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    下载体验 / 买断获取
+                  </button>
+                  <a class="btn btn-secondary" href="https://mbd.pub/o/bread/YZaZl5luZA==" target="_blank" rel="noopener noreferrer">
+                    面包多自动发货
+                    <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 3: DocForge -->
+          <article id="docforge" class="product-card">
+            <div class="product-media">
+              <div class="shot-frame">
+                <img
+                  src="assets/img/docforge-main.webp"
+                  alt="DocForge 纸墨工坊 — PDF 合并与可视化页面编排实机截图"
+                  width="1340"
+                  height="840"
+                  data-shot-target="docforge"
+                >
+              </div>
+              <div class="shot-bar">
+                <span class="shot-caption" data-shot-caption="docforge">实机界面 · PDF 缩略图编排、旋转、拆分与无损合并</span>
+                <div class="shot-tabs" data-shot-group="docforge" role="tablist" aria-label="DocForge 界面切换">
+                  <button class="shot-tab is-active" type="button" data-src="assets/img/docforge-main.webp" data-caption="实机界面 · PDF 缩略图编排、旋转、拆分与无损合并">PDF 编排</button>
+                  <button class="shot-tab" type="button" data-src="assets/img/docforge-image.webp" data-caption="实机界面 · 办公图片批量瘦身、格式转换与清除 EXIF 隐私">图片去 EXIF</button>
+                  <button class="shot-tab" type="button" data-src="assets/img/DocForge_Preview.gif" data-caption="实机动态演示 · PDF 压缩瘦身 -81.2%、图片去 EXIF 与可撤销批量重命名">动态演示</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="product-body">
+              <div>
+                <div class="product-meta">
+                  <span class="product-code mono">03 · DOCFORGE STUDIO</span>
+                  <span class="badge badge--emerald">53.8 MB 绿色免安装</span>
+                  <span class="badge">PDF · 图片 · 重命名</span>
+                </div>
+                <h3 class="product-title">DocForge 纸墨工坊</h3>
+                <p class="product-summary">
+                  集纯离线 PDF 合并拆分压缩水印、办公图片批处理去 EXIF 隐私，以及可一键撤销的规则批量重命名于一身的轻量桌面办公工具箱。
+                </p>
+                <ul class="feature-list">
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>PDF 编排与拆分：</strong>缩略图直观拖拽排序、单页旋转 90° 与删页，支持按页码范围或等分拆分。</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>离线压缩与中文水印：</strong>三档体积瘦身实时对照；原生中文字库防盗水印零乱码，支持导出高清长图。</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>图片批处理去 EXIF：</strong>批量等比缩放与 JPG/PNG/WebP 互转，默认清除拍摄设备与 GPS 定位元数据。</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>规则批量重命名：</strong>前缀后缀、正则替换、日期递增实时对照预览，自动写入 JSON 清单支持一键回滚。</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <div class="price-grid">
+                  <div class="price-box">
+                    <div class="price-tier">
+                      <span>免费体验版</span>
+                      <span class="badge">全模块开放</span>
+                    </div>
+                    <div class="price-amount num">¥0 <span>免费试跑</span></div>
+                    <div class="price-detail">单批 3 个文件全功能试用，零广告零强制水印</div>
+                  </div>
+                  <div class="price-box price-box--pro">
+                    <div class="price-tier">
+                      <span>Pro 终身买断</span>
+                      <span class="badge badge--accent">冷启动价</span>
+                    </div>
+                    <div class="price-amount num">¥14.9 <span>一次买断</span></div>
+                    <div class="price-detail">离线 DF26 永久授权码，解锁不限量高频批处理</div>
+                  </div>
+                </div>
+
+                <div class="product-actions" style="margin-top: 16px;">
+                  <button class="btn btn-primary" type="button" data-modal-open="modal-docforge">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    下载体验 / 买断获取
+                  </button>
+                  <a class="text-link" href="tools/image-privacy.html">
+                    先在浏览器试跑图片去 EXIF
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free Zero-Upload Client-Side Browser Tools -->
+    <section id="web-tools" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow eyebrow--blue">
+            <span class="eyebrow-dot"></span>
+            BROWSER MICRO-TOOLS · 零上传在线免费工具
+          </div>
+          <h2>打开网页即可直接用，断网也能运行</h2>
+          <p class="section-desc">
+            以下工具均基于浏览器原生 Web API（<code>DOMParser</code>、<code>FileReader</code>、<code>Canvas</code>）实现，无需登录、不向任何后端服务器发送文件字节，欢迎收藏作为日常应急工具。
+          </p>
+        </div>
+
+        <div class="card-grid-3">
+          <a class="card card--interactive" href="tools/invoice-xml-check.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+              </div>
+              <h3 class="card-title">数电票 XML 本地解析与查重器</h3>
+              <p class="card-desc">
+                拖拽多个中国数电票 <code>.xml</code> 文件，即时解析发票号、日期、购销方与税额，自动标红重复号码、核验价税平衡，并一键导出 Excel 兼容的 UTF-8-SIG CSV。
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">100% 本地解析</span>
+                <span class="badge">内置 4 张示例票</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>立即打开工具</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="tools/image-privacy.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <h3 class="card-title">图片去 EXIF 隐私与批量转 WebP / JPG</h3>
+              <p class="card-desc">
+                利用浏览器本地 Canvas 重绘像素流，彻底清除照片中的拍摄机型与 GPS 位置信息，自由调节压缩画质与宽度上限，实时对比前后体积节省。
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">清除 GPS / EXIF</span>
+                <span class="badge">WebP / JPG / PNG</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>立即打开工具</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="tools/watermark-studio.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <h3 class="card-title">身份证 / 营业执照防盗平铺水印器</h3>
+              <p class="card-desc">
+                纯浏览器离线 Canvas 渲染，支持自定义斜向平铺防盗字样、透明度与角度，一键去除 EXIF 并无损下载，敏感证件绝不上传任何服务器。
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">证件零上传</span>
+                <span class="badge">5 套防盗预设</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>立即打开工具</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="tools/id-photo-maker.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 19a5 5 0 0 1 10 0"/></svg>
+              </div>
+              <h3 class="card-title">纯本地证件照换底色与 A4 排版器</h3>
+              <p class="card-desc">
+                内置一寸 / 二寸 / 考公 / 护照 6 种 300 DPI 标准尺寸，边缘感知一键换红蓝白底色，支持导出高清单张或 5 寸 / A4 八拼冲印排版图。
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">免会员换底</span>
+                <span class="badge">8 拼冲印带裁线</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>立即打开工具</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="tools/excel-csv-cleaner.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+              </div>
+              <h3 class="card-title">CSV 乱码修复 (GBK↔UTF-8) 与脏表清洗器</h3>
+              <p class="card-desc">
+                专治中文 Excel 打开 CSV 乱码：自动探测 GB18030 / UTF-8 编码，一键统一日期与金额格式、删除空行与重复行，导出 UTF-8-BOM 标准表格。
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">自动修乱码</span>
+                <span class="badge">去重 + 实时 Diff</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>立即打开工具</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="tools/subtitle-toolkit.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h4M13 15h4M7 11h10"/></svg>
+              </div>
+              <h3 class="card-title">SRT / VTT 字幕互转、平移与双语拆分器</h3>
+              <p class="card-desc">
+                支持 SRT / WebVTT / TXT / Markdown 互转、全局毫秒级时间轴平移校准、中英双语轨一键拆分合并，以及广播级语速（CPS）超标标红预警。
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">时间轴校准</span>
+                <span class="badge">双语拆分 / CPS</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>立即打开工具</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="tools/qrcode-studio.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>
+              </div>
+              <h3 class="card-title">零追踪永久二维码生成器 (SVG / PNG)</h3>
+              <p class="card-desc">
+                纯原生 JS 编码直出，绝无 7 天过期活码套路与第三方跳转追踪；支持网址、Wi-Fi 扫码直连、vCard 名片与完整 UTF-8 中文，导出矢量 SVG 与 1024px 高清图。
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">永不过期</span>
+                <span class="badge">矢量 SVG / Wi-Fi</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>立即打开工具</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="openclaw-guide.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </div>
+              <h3 class="card-title">2026 OpenClaw 合规云端部署与省钱指南</h3>
+              <p class="card-desc">
+                汇总 <code>127.0.0.1</code> 端口回环隔离、后台心跳防烧钱测算、DeepSeek / 通义千问 / 本地 Ollama 双引擎路由模板及国内云轻量服务器配置参考。
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--blue">技术核查清单</span>
+                <span class="badge">含 RMB 费用测算</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>查看配置指南</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- B2B Outcome-Driven Custom Delivery -->
+    <section id="b2b-services" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            DONE-FOR-YOU DELIVERY · 结果型定制交付
+          </div>
+          <h2>不想自己折腾软件？直接发素材，按成品结果交付</h2>
+          <p class="section-desc">
+            面向中小企业、自媒体博主与一线业务团队。如果您有成批历史文件需要尽快清理汇总，或希望把重复人工流程固化成内部一键工具，我们提供透明报价的按结果交付服务。
+          </p>
+        </div>
+
+        <div class="card-grid-3">
+          <div class="card">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h4M13 15h4M7 11h10"/></svg>
+              </div>
+              <h3 class="card-title">出海视频与课程双语字幕精校交付</h3>
+              <p class="card-desc">
+                接收原始视频或音频，完成语音转写、专有名词核对、双语时间轴精细对齐与商业风格压制，直接交付可发布成片与 SRT/ASS 源文件。
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">免费试做 1 分钟样片</span>
+                <span class="badge">¥25/分起 · 整片 ¥399 起</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+              </div>
+              <h3 class="card-title">历史杂乱发票与 Excel 数据清洗汇总</h3>
+              <p class="card-desc">
+                面向成百上千张跨季度 PDF/OFD/XML 发票与杂乱表格：完成批量提取、重复剔除、税率分项统计、命名规范归档与可直接入账的汇总 Excel。
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">30 分钟免费洗 5 张票/10 行表</span>
+                <span class="badge">¥99 起 · 附 PDF 验收报告</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </div>
+              <h3 class="card-title">企业内部效率工作流与办公助手定制</h3>
+              <p class="card-desc">
+                基于 Python / PySide6 定制内部批处理桌面工具，或协助对接飞书/钉钉办公机器人与国产合规大模型（DeepSeek / 通义千问 / 本地 Ollama）省额度调优。
+              </p>
+              <div class="card-meta-row">
+                <span class="badge">交付源码与文档</span>
+                <span class="badge">平台担保验收</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="compliance-bar">
+          <div class="compliance-info">
+            <h4>规范接单流程与合规声明</h4>
+            <p>
+              标准流程：<strong>发送脱敏小样本说明需求 → 免费试跑确认成品格式 → 淘宝官方担保按报价拍付 → 验收交付并销毁本地临时样本</strong>。本工坊仅承接商业办公效率工具开发、合规数据处理与开源办公助手对接，谢绝任何学术论文代写、考试代考或违反平台合规红线的需求。
+            </p>
+          </div>
+          <div class="compliance-actions">
+            <a class="btn btn-primary" href="https://item.taobao.com/item.htm?id=1108722430034" target="_blank" rel="noopener noreferrer">
+              淘宝咨询 · 脚本与数据定制
+              <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </a>
+            <a class="btn btn-secondary" href="https://item.taobao.com/item.htm?id=1109876133663" target="_blank" rel="noopener noreferrer">
+              飞书 / 钉钉办公助手对接
+              <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust, Privacy Commitment, SmartScreen FAQ & SHA-256 -->
+    <section id="trust" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow eyebrow--slate">
+            <span class="eyebrow-dot"></span>
+            PRIVACY &amp; TRANSPARENCY · 隐私承诺与透明度公示
+          </div>
+          <h2>先讲清楚隐私边界、系统提示与文件校验</h2>
+          <p class="section-desc">
+            安装独立开发者的 Windows 桌面软件需要信任。我们把离线机制、Windows SmartScreen 弹窗原因以及发布包 SHA-256 指纹全部公开在首页，供您核验。
+          </p>
+        </div>
+
+        <div class="trust-grid">
+          <!-- FAQ -->
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>为什么你们坚持纯本地离线架构，不做一个「注册即用」的云端 SaaS？</summary>
+              <div class="faq-answer">
+                两方面原因：第一，电子发票含企业税号与采购明细、合同含商业条款、私人照片含 GPS 坐标，把这些文件上传到陌生云端服务器本身就是不必要的风险；第二，纯本地软件不依赖持续缴费的云端算力，哪怕未来某天断网、企业内网隔离，或工作室停止维护，您已买断的本地程序依然可以无限期正常打开运行。
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>为什么坚持一次性买断，而不是按月/按年订阅收费？</summary>
+              <div class="faq-answer">
+                处理发票、合并 PDF、给视频压字幕是周期性重复工作，但工具本身消耗的是您自己电脑的 CPU 和硬盘，而非我们的服务器带宽。既然没有持续云端成本，就不应该向用户收取持续年费。所有软件均提供零广告免费试跑额度，确认解决痛点再 ¥14.9–¥19.9 买断。
+              </div>
+            </details>
+
+            <details class="faq-item" open>
+              <summary>首次运行遇到「Windows 已保护你的电脑 (SmartScreen)」提示是否正常？</summary>
+              <div class="faq-answer">
+                正常且值得提前说明。Windows Defender SmartScreen 对没有购买高昂年度 EV 代码签名证书（约数千元/年）的新发布独立程序，都会在早期默认弹出「未知发布者」拦截提示。运行前请务必使用右侧 PowerShell 命令比对官方公示的 <strong>SHA-256 校验值</strong>；确认指纹一致后，点击「更多信息」→「仍要运行」即可。如需 100% 自行审计构建，全线软件也均提供完整 Python 源码工程档位。
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>离线授权码如何激活？重装系统或换电脑怎么办？</summary>
+              <div class="faq-answer">
+                买断后会获得一枚独立离线授权码（格式如 <code>BC26-...</code> / <code>SC26-...</code> / <code>DF26-...</code>），打开软件在左侧授权页面粘贴即可通过本地 HMAC-SHA256 校验完成激活，授权信息仅保存在您本机 <code>%LOCALAPPDATA%</code> 目录，全程无需登录账号或联网验证。请妥善保存授权码备份，重装系统后可重新输入恢复。
+              </div>
+            </details>
+          </div>
+
+          <!-- SHA-256 Verification Panel -->
+          <div class="sha-panel">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+              <h3>发布包 SHA-256 校验公示</h3>
+              <span class="badge badge--emerald">可公开复核</span>
+            </div>
+            <p class="section-desc" style="margin-top: 8px; font-size: 13px;">
+              下载任意安装包后，在本地终端校验 SHA-256 哈希与下方记录完全一致，即可确认文件未被第三方篡改或二次打包。
+            </p>
+
+            <div class="sha-list">
+              <div class="sha-row">
+                <div class="sha-row-top">
+                  <span class="sha-file mono">BillCraftStudio_Win64_v1.0.zip (64.9 MB)</span>
+                  <button class="copy-btn copy-btn--light" type="button" data-copy="A10ABF4DCCA45335089F88D5A5BF588DDA2713EA565D8068B7454D624F67543E">复制</button>
+                </div>
+                <div class="sha-hash mono">A10ABF4DCCA45335089F88D5A5BF588DDA2713EA565D8068B7454D624F67543E</div>
+              </div>
+
+              <div class="sha-row">
+                <div class="sha-row-top">
+                  <span class="sha-file mono">DocForgeStudio_Win64_v1.0.zip (53.8 MB)</span>
+                  <button class="copy-btn copy-btn--light" type="button" data-copy="362057E8F07534154224CE119914CB92C4AF5E6D0CE5D807644B08212E48035C">复制</button>
+                </div>
+                <div class="sha-hash mono">362057E8F07534154224CE119914CB92C4AF5E6D0CE5D807644B08212E48035C</div>
+              </div>
+
+              <div class="sha-row">
+                <div class="sha-row-top">
+                  <span class="sha-file mono">SubCraftStudio_Win64_v1.0.zip (314.6 MB)</span>
+                  <button class="copy-btn copy-btn--light" type="button" data-copy="BE3A68D3C4E3C65549BC8C55545540811A30F64BBD75EF3F535C452BD44BC03E">复制</button>
+                </div>
+                <div class="sha-hash mono">BE3A68D3C4E3C65549BC8C55545540811A30F64BBD75EF3F535C452BD44BC03E</div>
+              </div>
+
+              <div class="sha-row">
+                <div class="sha-row-top">
+                  <span class="sha-file mono">OpenClaw_ClawGuard_Skills_v1.0.zip</span>
+                  <button class="copy-btn copy-btn--light" type="button" data-copy="8FE4C74CA571A176B8D20293CCE51A7E234683F79A0E8F900814F9CA640F5B1E">复制</button>
+                </div>
+                <div class="sha-hash mono">8FE4C74CA571A176B8D20293CCE51A7E234683F79A0E8F900814F9CA640F5B1E</div>
+              </div>
+            </div>
+
+            <div class="code-box code-box--wrap">
+              <div class="code-box-head">
+                <span class="mono">Windows PowerShell 本地核验命令</span>
+                <button class="copy-btn" type="button" data-copy="Get-FileHash .\BillCraftStudio_Win64_v1.0.zip -Algorithm SHA256">复制命令</button>
+              </div>
+              <pre><code>Get-FileHash .\BillCraftStudio_Win64_v1.0.zip -Algorithm SHA256</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Acquisition Modals -->
+  <!-- BillCraft Modal -->
+  <div id="modal-billcraft" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-billcraft-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom: 4px;">BILLCRAFT 票据工坊 · WIN64</div>
+          <h3 id="modal-billcraft-title">获取免费体验版或 Pro 终身买断</h3>
+        </div>
+        <button class="modal-close" type="button" data-modal-close aria-label="关闭窗口">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; color: var(--ink-secondary); line-height: 1.65;">
+          支持先在本机使用免费版（单批 5 张电子发票全功能体验），确认识别精度与 A4 拼版效果后再升级 ¥19.9 终身买断授权码。
+        </p>
+        <div class="channel-list">
+          <a class="channel-item" href="https://github.com/LR-Shur/xiaoshu-studio-releases/releases/download/v1.0.0/BillCraftStudio_Win64_v1.0.zip" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="channel-title">方式一：直接下载 Win64 免费体验便携包（64.88 MB）</div>
+              <div class="channel-desc">GitHub Releases 官方直链，解压即用（单批 5 张发票全功能体验，含 SHA-256 校验）</div>
+            </div>
+            <span class="badge badge--emerald">免费下载</span>
+          </a>
+
+          <a class="channel-item" href="tools/invoice-xml-check.html">
+            <div>
+              <div class="channel-title">方式二：浏览器零安装在线体验数电票 XML 解析</div>
+              <div class="channel-desc">纯浏览器离线运行，支持拖拽 XML 与 1 键导出 CSV（免费）</div>
+            </div>
+            <span class="badge">在线试用</span>
+          </a>
+
+          <a class="channel-item" href="https://github.com/LR-Shur/cn-einvoice-kit" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="channel-title">MIT 开源解析核：GitHub cn-einvoice-kit</div>
+              <div class="channel-desc">开发者可免费审计底层 XML / OFD / PDF 解析引擎源码</div>
+            </div>
+            <svg class="icon" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+
+          <!-- REPLACE_WITH_BILLCRAFT_MBD_URL -->
+          <a class="channel-item" href="https://mbd.pub" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="channel-title">方式二：面包多自助发包（SHUR 主页）</div>
+              <div class="channel-desc">24 小时自动发货 Win64 绿色压缩包与离线激活码（¥19.9 买断）</div>
+            </div>
+            <svg class="icon" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+
+          <!-- REPLACE_WITH_BILLCRAFT_TAOBAO_URL -->
+          <a class="channel-item" href="https://item.taobao.com/item.htm?id=1108722430034" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="channel-title">方式三：淘宝店铺「小沭工具工坊」</div>
+              <div class="channel-desc">支持 ¥1 拍下体验版测试（升级买断直接抵扣 ¥1），全程平台担保</div>
+            </div>
+            <svg class="icon" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SubCraft Modal -->
+  <div id="modal-subcraft" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-subcraft-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom: 4px;">SUBCRAFT 离线字幕工坊 · WIN64</div>
+          <h3 id="modal-subcraft-title">获取免费体验版或 Pro 首发买断</h3>
+        </div>
+        <button class="modal-close" type="button" data-modal-close aria-label="关闭窗口">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; color: var(--ink-secondary); line-height: 1.65;">
+          支持先试跑 5 分钟音视频实测识别速度与准确率；首发买断价 ¥19.9（离线 SC26 激活码，永久使用无年费）。
+        </p>
+        <div class="channel-list">
+          <a class="channel-item" href="https://mbd.pub/o/bread/YZaZl5luZA==" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="channel-title">面包多 · 24 小时自动发货</div>
+              <div class="channel-desc">立即获取 Win64 完整离线包、离线激活码或 Python 完整源码</div>
+            </div>
+            <span class="badge badge--accent">官方直达</span>
+          </a>
+
+          <a class="channel-item" href="https://item.taobao.com/item.htm?id=1111247240436" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="channel-title">淘宝店铺「小沭工具工坊」</div>
+              <div class="channel-desc">支持 ¥1 体验测速版（升级买断直接抵扣），提供 1 对 1 客服答疑</div>
+            </div>
+            <svg class="icon" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+
+          <!-- REPLACE_WITH_SUBCRAFT_GITHUB_RELEASE_URL -->
+          <div class="channel-item" style="cursor: default;">
+            <div>
+              <div class="channel-title">发布包 SHA-256 指纹核验（314.6 MB）</div>
+              <div class="channel-desc mono" style="font-size: 11.5px; word-break: break-all;">BE3A68D3C4E3C65549BC8C55545540811A30F64BBD75EF3F535C452BD44BC03E</div>
+            </div>
+            <button class="copy-btn copy-btn--light" type="button" data-copy="BE3A68D3C4E3C65549BC8C55545540811A30F64BBD75EF3F535C452BD44BC03E">复制</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DocForge Modal -->
+  <div id="modal-docforge" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-docforge-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom: 4px;">DOCFORGE 纸墨工坊 · WIN64</div>
+          <h3 id="modal-docforge-title">获取免费体验版或 Pro 终身买断</h3>
+        </div>
+        <button class="modal-close" type="button" data-modal-close aria-label="关闭窗口">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; color: var(--ink-secondary); line-height: 1.65;">
+          包含 PDF 合并拆分压缩水印、图片批处理去 EXIF、安全规则批量重命名四大工作区；单批 3 文件免费体验，Pro 终身买断 ¥14.9。
+        </p>
+        <div class="channel-list">
+          <a class="channel-item" href="https://github.com/LR-Shur/xiaoshu-studio-releases/releases/download/v1.0.0/DocForgeStudio_Win64_v1.0.zip" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="channel-title">方式一：直接下载 Win64 免费体验便携包（53.82 MB）</div>
+              <div class="channel-desc">GitHub Releases 官方直链，解压即用（单批 3 文件免费体验，含 SHA-256 校验）</div>
+            </div>
+            <span class="badge badge--emerald">免费下载</span>
+          </a>
+
+          <a class="channel-item" href="tools/image-privacy.html">
+            <div>
+              <div class="channel-title">方式二：在线零安装体验图片去 EXIF 与压缩</div>
+              <div class="channel-desc">浏览器本地 Canvas 处理，支持批量转 WebP / JPG / PNG（免费）</div>
+            </div>
+            <span class="badge">在线试用</span>
+          </a>
+
+          <!-- REPLACE_WITH_DOCFORGE_MBD_URL -->
+          <a class="channel-item" href="https://mbd.pub" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="channel-title">方式二：面包多自助发包（SHUR 主页）</div>
+              <div class="channel-desc">24 小时自动发货 Win64 绿色包与 DF26 离线永久激活码（¥14.9）</div>
+            </div>
+            <svg class="icon" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+
+          <!-- REPLACE_WITH_DOCFORGE_TAOBAO_URL -->
+          <a class="channel-item" href="https://item.taobao.com/item.htm?id=1108722430034" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="channel-title">方式三：淘宝店铺「小沭工具工坊」</div>
+              <div class="channel-desc">支持拍体验版实测（升级可直接抵扣）或获取完整 Python+PySide6 源码</div>
+            </div>
+            <svg class="icon" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16"/>
+              <path d="M4 12h10"/>
+              <path d="M4 17h16"/>
+              <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+            </svg>
+          </span>
+          <span>小沭工具工坊</span>
+        </a>
+
+        <div class="footer-links">
+          <a href="#software">桌面软件</a>
+          <a href="tools/invoice-xml-check.html">数电票 XML</a>
+          <a href="tools/watermark-studio.html">证件防盗水印</a>
+          <a href="tools/id-photo-maker.html">证件照换底</a>
+          <a href="tools/excel-csv-cleaner.html">CSV 乱码清洗</a>
+          <a href="tools/subtitle-toolkit.html">字幕校准</a>
+          <a href="tools/qrcode-studio.html">永久二维码</a>
+          <a href="tools/image-privacy.html">去 EXIF 压缩</a>
+          <a href="openclaw-guide.html">OpenClaw 指南</a>
+        </div>
+      </div>
+
+      <div class="footer-meta">
+        <span>小沭工具工坊 (XiaoShu Studio) · 专注纯本地离线效率软件</span>
+        <span>本站点为 100% 纯静态 HTML 页面，无追踪脚本、无云端文件上传</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/site.js"></script>
+</body>
+</html>

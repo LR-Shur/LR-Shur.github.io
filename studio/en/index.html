@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XiaoShu Studio — Offline-First Windows Desktop Utilities &amp; Zero-Upload Browser Tools</title>
+  <meta name="description" content="XiaoShu Studio builds fast, 100% offline Windows desktop software and zero-upload browser tools: SubCraft Studio ($14.99 lifetime AI subtitle &amp; meeting notes), DocForge Studio ($9.99 lifetime PDF &amp; EXIF privacy suite), and MIT open-source cn-einvoice-kit.">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/studio.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>XiaoShu Studio</span>
+        <span class="brand-sub">Offline Utilities</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a class="nav-link is-active" href="#software">Desktop Apps</a>
+        <a class="nav-link" href="#open-source">Open Source</a>
+        <a class="nav-link" href="#web-tools">Free Web Tools</a>
+        <a class="nav-link" href="#trust">SHA-256 &amp; FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-sm btn-secondary" href="../index.html" lang="zh-CN" title="Switch to Chinese Version">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          中文版
+        </a>
+        <a class="btn btn-sm btn-primary btn-desktop-only" href="#software">
+          Lifetime Licenses
+        </a>
+        <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileNav" class="mobile-nav" aria-label="Mobile Navigation">
+      <div class="mobile-nav-list">
+        <a class="nav-link" href="#software">Desktop Apps</a>
+        <a class="nav-link" href="#open-source">MIT Open Source</a>
+        <a class="nav-link" href="#web-tools">Free Zero-Upload Tools</a>
+        <a class="nav-link" href="#trust">Privacy, Refunds &amp; SHA-256</a>
+        <a class="nav-link" href="../index.html" lang="zh-CN">切换至中文站点 (Chinese)</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-layout">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              WINDOWS 10 / 11 · 100% LOCAL COMPUTE · ONE-TIME PAYMENT
+            </div>
+            <h1>Local-first desktop tools<br>you own forever.</h1>
+            <p class="lead">
+              Pay once, keep every byte on your own SSD, and say goodbye to monthly SaaS subscriptions. Purpose-built Windows utilities for offline AI video subtitling, private PDF &amp; EXIF workflows, and auditable open-source document parsing.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-lg btn-primary" href="#software">
+                Explore Desktop Apps
+                <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a class="btn btn-lg btn-secondary" href="#web-tools">
+                Free Web Tools
+              </a>
+              <a class="btn btn-lg btn-ghost" href="#trust">
+                SHA-256 Hashes
+                <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <aside class="hero-note" aria-label="Engineering Principles">
+            <div class="hero-note-title">XiaoShu Studio Engineering Charter</div>
+            <ul class="hero-note-list">
+              <li>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span><strong>Zero Cloud Uploads:</strong> Raw videos, contracts, PDFs, and photos never leave your local machine — works completely air-gapped.</span>
+              </li>
+              <li>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span><strong>Offline HMAC-SHA256 Keys:</strong> Activate permanently without accounts, telemetry pings, or renewal lock-in.</span>
+              </li>
+              <li>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Transparent Builds:</strong> Verified SHA-256 release hashes published on this page, with optional full Python/PySide6 source editions.</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+
+        <!-- 4-Column Architectural Spec Strip -->
+        <div class="spec-strip">
+          <div class="spec-cell">
+            <div class="spec-value num">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              0 Bytes Uploaded
+            </div>
+            <p class="spec-label">Confidential contracts, footage, and personal photos remain strictly on local disk</p>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-value num">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              $9.99 – $14.99
+            </div>
+            <p class="spec-label">Single lifetime payment via Creem.io checkout — zero recurring seat subscriptions</p>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-value">
+              <svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Portable Win64
+            </div>
+            <p class="spec-label">Clean standalone Windows 10/11 zip builds with zero forced background updaters</p>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-value">
+              <svg class="icon" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              SHA-256 Audited
+            </div>
+            <p class="spec-label">Public cryptographic hashes for every official binary &amp; full-source package</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flagship Desktop Software (Creem.io Checkout Ready) -->
+    <section id="software" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            FLAGSHIP WINDOWS UTILITIES · LIFETIME LICENSES
+          </div>
+          <h2>Two focused offline desktop apps, shown with real captures</h2>
+          <p class="section-desc">
+            No mockups or synthetic renders. Every screenshot and preview below is captured directly from our verified Windows 10/11 Win64 builds. Instant global checkout powered by Creem.io with immediate license delivery.
+          </p>
+        </div>
+
+        <div class="product-stack">
+          <!-- Product 1: SubCraft Studio -->
+          <article id="subcraft" class="product-card">
+            <div class="product-media product-media--dark">
+              <div class="shot-frame">
+                <img
+                  src="../assets/img/subcraft-main.webp"
+                  alt="SubCraft Studio — Offline AI subtitle transcription, audio waveform timeline, and bilingual editor screenshot"
+                  width="1360"
+                  height="848"
+                  data-shot-target="subcraft"
+                >
+              </div>
+              <div class="shot-bar">
+                <span class="shot-caption" data-shot-caption="subcraft">Live capture · Faster-Whisper INT8 local ASR, audio waveform timeline &amp; bilingual proofing</span>
+                <div class="shot-tabs" data-shot-group="subcraft" role="tablist" aria-label="SubCraft screenshots">
+                  <button class="shot-tab is-active" type="button" data-src="../assets/img/subcraft-main.webp" data-caption="Live capture · Faster-Whisper INT8 local ASR, audio waveform timeline &amp; bilingual proofing">Workspace UI</button>
+                  <button class="shot-tab" type="button" data-src="../assets/img/SubCraft_Preview.gif" data-caption="Live workflow GIF · Offline transcription, waveform fine-tuning &amp; 6 hard-burn styles">Live Demo GIF</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="product-body">
+              <div>
+                <div class="product-meta">
+                  <span class="product-code mono">01 · SUBCRAFT STUDIO</span>
+                  <span class="badge badge--blue">Win64 · 314.6 MB</span>
+                  <span class="badge badge--emerald">CPU &amp; GPU Ready</span>
+                </div>
+                <h3 class="product-title">SubCraft Studio — Offline AI Subtitle &amp; Meeting Notes</h3>
+                <p class="product-summary">
+                  Local Faster-Whisper speech recognition with interactive waveform timeline editing, 6 commercial subtitle hard-burn presets, and structured Word meeting/lecture summaries — zero per-minute cloud fees.
+                </p>
+                <ul class="feature-list">
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>CPU &amp; NVIDIA Ready:</strong> Bundled CTranslate2 INT8 quantization + Silero VAD silence filtering runs fast even on standard laptops, with automatic CUDA acceleration on NVIDIA GPUs.</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Waveform Timeline Proofing:</strong> Zoomable audio waveform, split/merge cue blocks, global millisecond offset shift, batch find-and-replace, and bilingual track alignment.</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>One-Click Hard-Burn &amp; Export:</strong> Export clean SRT, ASS, or WebVTT files or hard-burn 6 broadcast-ready subtitle themes via built-in FFmpeg.</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Offline Meeting &amp; Course Notes:</strong> Automatically segments long recordings into timestamped chapters, key takeaways, and action items exported directly to <code>.docx</code>.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <div class="price-grid">
+                  <div class="price-box">
+                    <div class="price-tier">
+                      <span>Built-In Trial Mode</span>
+                      <span class="badge">Zero Ads</span>
+                    </div>
+                    <div class="price-amount num">$0 <span>Evaluate First</span></div>
+                    <div class="price-detail">Full offline speed &amp; accuracy test on up to 5-minute clips, zero forced watermarks</div>
+                  </div>
+                  <div class="price-box price-box--pro">
+                    <div class="price-tier">
+                      <span>Pro Lifetime License</span>
+                      <span class="badge badge--accent">One-Time</span>
+                    </div>
+                    <div class="price-amount num">$14.99 <span>USD Lifetime</span></div>
+                    <div class="price-detail">Permanent offline <code>SC26</code> license key — unlimited video duration &amp; batch queue</div>
+                  </div>
+                </div>
+
+                <div class="product-actions" style="margin-top: 16px;">
+                  <!-- REPLACE_WITH_CREEM_CHECKOUT_URL -->
+                  <a class="btn btn-primary" href="#buy-subcraft" data-modal-open="modal-subcraft-en">
+                    <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    Buy SubCraft Pro — $14.99
+                  </a>
+                  <a class="text-link" href="../tools/subtitle-toolkit.html">
+                    Try free SRT/VTT web tool
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 2: DocForge Studio -->
+          <article id="docforge" class="product-card product-card--reverse">
+            <div class="product-media">
+              <div class="shot-frame">
+                <img
+                  src="../assets/img/docforge-main.webp"
+                  alt="DocForge Studio — Offline PDF thumbnail merger, compressor, and EXIF privacy suite screenshot"
+                  width="1340"
+                  height="840"
+                  data-shot-target="docforge"
+                >
+              </div>
+              <div class="shot-bar">
+                <span class="shot-caption" data-shot-caption="docforge">Live capture · Visual PDF thumbnail merge, rotation, split &amp; lossless page re-ordering</span>
+                <div class="shot-tabs" data-shot-group="docforge" role="tablist" aria-label="DocForge screenshots">
+                  <button class="shot-tab is-active" type="button" data-src="../assets/img/docforge-main.webp" data-caption="Live capture · Visual PDF thumbnail merge, rotation, split &amp; lossless page re-ordering">PDF Organizer</button>
+                  <button class="shot-tab" type="button" data-src="../assets/img/docforge-image.webp" data-caption="Live capture · Batch image resizing, format conversion &amp; GPS/EXIF metadata removal">EXIF Privacy</button>
+                  <button class="shot-tab" type="button" data-src="../assets/img/DocForge_Preview.gif" data-caption="Live workflow GIF · -81.2% PDF compression, EXIF scrubbing &amp; undoable batch rename">Live Demo GIF</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="product-body">
+              <div>
+                <div class="product-meta">
+                  <span class="product-code mono">02 · DOCFORGE STUDIO</span>
+                  <span class="badge badge--emerald">Win64 · 53.8 MB Portable</span>
+                  <span class="badge">PDF · EXIF · Rename</span>
+                </div>
+                <h3 class="product-title">DocForge Studio — Offline PDF &amp; EXIF Privacy Suite</h3>
+                <p class="product-summary">
+                  A crisp, ultra-light Windows desktop toolbox combining visual PDF merging/splitting/compression/watermarking, batch image EXIF/GPS scrubbing, and safe rule-based batch renaming with one-click JSON rollback.
+                </p>
+                <ul class="feature-list">
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Visual PDF Page Workbench:</strong> Drag-and-drop thumbnail sorting, 90-degree page rotation, page deletion, range splitting, and lossless PDF merging.</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>3-Tier Offline Compression &amp; Watermarks:</strong> Live before/after size comparison (up to -81% reduction on scanned PDFs), tiled anti-leak watermarks, and crisp PNG page export.</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Batch Image EXIF &amp; GPS Scrubbing:</strong> Convert JPG/PNG/WebP and resize folders locally while stripping camera serial numbers, timestamps, and GPS coordinates by default.</span>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Undoable Batch File Renamer:</strong> Regex replace, date/counter prefixes, live diff table preview, and automatic JSON audit manifests for safe one-click undo.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <div class="price-grid">
+                  <div class="price-box">
+                    <div class="price-tier">
+                      <span>Built-In Trial Mode</span>
+                      <span class="badge">All Modules</span>
+                    </div>
+                    <div class="price-amount num">$0 <span>Evaluate First</span></div>
+                    <div class="price-detail">Process up to 3 files per batch across all 4 workbenches with zero watermarks</div>
+                  </div>
+                  <div class="price-box price-box--pro">
+                    <div class="price-tier">
+                      <span>Pro Lifetime License</span>
+                      <span class="badge badge--accent">One-Time</span>
+                    </div>
+                    <div class="price-amount num">$9.99 <span>USD Lifetime</span></div>
+                    <div class="price-detail">Permanent offline <code>DF26</code> license key — unlimited high-volume batch processing</div>
+                  </div>
+                </div>
+
+                <div class="product-actions" style="margin-top: 16px;">
+                  <!-- REPLACE_WITH_CREEM_CHECKOUT_URL -->
+                  <a class="btn btn-primary" href="#buy-docforge" data-modal-open="modal-docforge-en">
+                    <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    Buy DocForge Pro — $9.99
+                  </a>
+                  <a class="text-link" href="../tools/image-privacy.html">
+                    Try free EXIF cleaner in browser
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIT Open-Source Core: cn-einvoice-kit -->
+    <section id="open-source" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow eyebrow--blue">
+            <span class="eyebrow-dot"></span>
+            OPEN-SOURCE ENGINEERING · MIT LICENSE
+          </div>
+          <h2>Auditable open-source core: <code>cn-einvoice-kit</code></h2>
+          <p class="section-desc">
+            Our pure-Python CLI and library for offline China e-Invoice (2024–2026 Digital XML, GB/T 33190 OFD, and text-layer PDF) parsing, cross-format duplicate interception, and live-formula Excel ledger export — released under the permissive MIT License with zero network calls.
+          </p>
+        </div>
+
+        <div class="trust-grid">
+          <div class="card">
+            <div>
+              <div class="product-meta">
+                <span class="product-code mono">MIT OPEN SOURCE · PYTHON 3.10+</span>
+                <span class="badge badge--emerald">0 Network Calls</span>
+                <span class="badge">CLI + Library</span>
+              </div>
+              <h3 class="card-title" style="font-size: 20px;">cn-einvoice-kit</h3>
+              <p class="card-desc">
+                Built for finance automation teams, cross-border accounting pipelines, and CI reimbursement gates dealing with mixed <code>.xml</code>, <code>.ofd</code>, and <code>.pdf</code> China VAT invoices.
+              </p>
+              <ul class="feature-list">
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span><strong>Cross-Format Deduplication:</strong> Catches the exact same invoice submitted as both <code>.xml</code> and <code>.pdf</code> plus SHA-256 byte clones.</span>
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span><strong>Financial Trial Balance Audit:</strong> Verifies <code>|excl_tax + tax - total| &lt;= 0.02</code>, handles negative red-ink credit notes, and flags buyer title mismatches.</span>
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span><strong>CI Strict Mode &amp; Formula Ledgers:</strong> Exit code <code>2</code> on anomalies via <code>--strict</code>; exports styled <code>.xlsx</code> workbooks with live <code>=SUM()</code> / <code>=SUMIF()</code> formulas.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="product-actions" style="padding-top: 12px; border-top: 1px solid var(--border);">
+              <a class="btn btn-secondary" href="../tools/invoice-xml-check.html">
+                Open Browser XML Demo
+                <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a class="btn btn-primary" href="https://github.com/LR-Shur/cn-einvoice-kit" target="_blank" rel="noopener noreferrer">
+                View on GitHub (MIT)
+                <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/LR-Shur/xiaoshu-studio-releases/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">
+                Download Free Trial ZIPs
+              </a>
+            </div>
+          </div>
+
+          <div class="sha-panel">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+              <h3>CLI Quickstart &amp; Audit Output</h3>
+              <span class="badge badge--blue">Python &gt;= 3.10</span>
+            </div>
+            <div class="code-box code-box--wrap">
+              <div class="code-box-head">
+                <span class="mono">Shell · Offline Folder Audit &amp; Excel Export</span>
+                <button class="copy-btn" type="button" data-copy="cn-einvoice parse ./reimbursement_folder --buyer &quot;Acme Tech Ltd&quot; --excel ledger.xlsx --strict">Copy</button>
+              </div>
+              <pre><code>pip install -e .
+cn-einvoice parse ./reimbursement_folder \
+  --buyer "Acme Tech Ltd" \
+  --excel ledger.xlsx \
+  --json audit.json \
+  --strict</code></pre>
+            </div>
+
+            <div class="code-box code-box--wrap" style="margin-top: 12px;">
+              <div class="code-box-head">
+                <span class="mono">Verified Benchmark · 50 Mixed XML/OFD/PDF Files</span>
+              </div>
+              <pre><code>Audit Summary
+-------------
+  Files scanned      : 8 (OFD=1, PDF=4, XML=3)
+  Passed (OK)        : 5 (red-ink credit notes: 1)
+  Anomalies          : 3 (duplicate=1, math=1, parse_err=1)
+  Deduplicated total : CNY 4,500.00 (blocked dup=1,060.00)</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free Zero-Upload Client-Side Browser Tools -->
+    <section id="web-tools" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow eyebrow--blue">
+            <span class="eyebrow-dot"></span>
+            FREE BROWSER MICRO-TOOLS · 100% CLIENT-SIDE
+          </div>
+          <h2>Zero-upload utilities that run straight in your browser</h2>
+          <p class="section-desc">
+            Every browser tool runs locally using native Web APIs (<code>Canvas</code>, <code>FileReader</code>, <code>DOMParser</code>). No login walls, no file uploads, and works even after you disconnect from Wi-Fi.
+          </p>
+        </div>
+
+        <div class="card-grid-3">
+          <a class="card card--interactive" href="../tools/image-privacy.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <h3 class="card-title">EXIF Privacy Scrubber &amp; WebP/JPG Compressor</h3>
+              <p class="card-desc">
+                Re-encodes images locally via HTML5 Canvas to permanently erase camera models and GPS coordinates while shrinking file size with live before/after savings.
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">Strips GPS / EXIF</span>
+                <span class="badge">WebP / JPG / PNG</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>Launch Tool</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="../tools/subtitle-toolkit.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h4M13 15h4M7 11h10"/></svg>
+              </div>
+              <h3 class="card-title">SRT / VTT Subtitle Shifter &amp; Bilingual Splitter</h3>
+              <p class="card-desc">
+                Convert between SRT, WebVTT, TXT, and Markdown, shift timestamps with millisecond precision, split/merge bilingual tracks, and flag broadcast CPS speed violations.
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">Timeline Shift</span>
+                <span class="badge">Bilingual / CPS Audit</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>Launch Tool</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="../tools/excel-csv-cleaner.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+              </div>
+              <h3 class="card-title">CSV Encoding Repair (GBK/UTF-8) &amp; Data Cleaner</h3>
+              <p class="card-desc">
+                Fixes broken mojibake characters in Excel CSV imports, deduplicates rows, normalizes dates and currency numbers, and exports clean UTF-8-BOM spreadsheets.
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">Auto-Fix Mojibake</span>
+                <span class="badge">Dedupe + Live Diff</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>Launch Tool</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="../tools/watermark-studio.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <h3 class="card-title">Offline ID &amp; Document Anti-Leak Watermarker</h3>
+              <p class="card-desc">
+                Stamp custom diagonal tiled watermarks onto IDs, passports, or business licenses locally in your browser with automatic EXIF stripping — zero server upload.
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">Zero Upload</span>
+                <span class="badge">5 Tiled Presets</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>Launch Tool</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="../tools/qrcode-studio.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>
+              </div>
+              <h3 class="card-title">Permanent Zero-Tracking QR Generator (SVG/PNG)</h3>
+              <p class="card-desc">
+                Pure client-side static QR codes that never expire and never inject redirect trackers. Supports URLs, Wi-Fi auto-join, vCard contacts, and crisp vector SVG export.
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">Never Expires</span>
+                <span class="badge">Vector SVG / 1024px</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>Launch Tool</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+
+          <a class="card card--interactive" href="../tools/invoice-xml-check.html">
+            <div>
+              <div class="card-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+              </div>
+              <h3 class="card-title">China e-Invoice XML Auditor &amp; CSV Exporter</h3>
+              <p class="card-desc">
+                Drop multiple China digital <code>.xml</code> e-invoices to inspect invoice numbers, tax math balance, duplicate flags, and export Excel-ready UTF-8-BOM CSV locally.
+              </p>
+              <div class="card-meta-row">
+                <span class="badge badge--emerald">100% Local Parse</span>
+                <span class="badge">4 Built-In Samples</span>
+              </div>
+            </div>
+            <div class="card-footer-link">
+              <span>Launch Tool</span>
+              <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust, Privacy, Licensing, SmartScreen FAQ & Official SHA-256 -->
+    <section id="trust" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow eyebrow--slate">
+            <span class="eyebrow-dot"></span>
+            SECURITY, PRIVACY &amp; VERIFICATION
+          </div>
+          <h2>Verified SHA-256 checksums, offline licensing &amp; honest policies</h2>
+          <p class="section-desc">
+            Installing indie Windows software should be completely transparent. Every release archive's official SHA-256 hash, Windows SmartScreen guidance, and our refund policy are documented below.
+          </p>
+        </div>
+
+        <div class="trust-grid">
+          <!-- FAQ -->
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>How does Creem.io checkout and offline license activation work?</summary>
+              <div class="faq-answer">
+                All international orders are processed securely by <strong>Creem.io</strong> (Merchant of Record, handling global cards, Apple Pay, and local VAT/sales tax invoices). Immediately after checkout, you receive your Win64 download link and permanent offline activation key (<code>SC26-...</code> for SubCraft or <code>DF26-...</code> for DocForge). Paste the key inside the app once to unlock Pro locally via HMAC-SHA256 — no account sign-in or internet connection is ever required afterward.
+              </div>
+            </details>
+
+            <details class="faq-item" open>
+              <summary>Why might Windows SmartScreen show an "Unknown Publisher" prompt?</summary>
+              <div class="faq-answer">
+                Windows Defender SmartScreen flags newly released executables from independent developers who do not rent expensive annual EV code-signing certificates. Before launching any zip archive, verify its exact <strong>SHA-256 fingerprint</strong> using the PowerShell command on the right. Once confirmed identical, click <em>More info -&gt; Run anyway</em>. Full auditable Python/PySide6 source editions are also available.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>What is your refund policy and device transfer policy?</summary>
+              <div class="faq-answer">
+                Both apps include a zero-ad built-in trial quota so you can test real speed on your own Windows hardware before purchasing. If a purchased binary fails to launch on a supported Windows 10/11 x64 system and we cannot resolve it via email support within 48 hours, we honor a full refund within 14 days of purchase. Keep a backup of your offline license key to re-activate freely after reinstalling Windows or upgrading your PC.
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>Do your apps collect analytics, telemetry, or upload my files?</summary>
+              <div class="faq-answer">
+                Never. Neither SubCraft Studio nor DocForge Studio includes analytics SDKs, crash telemetry uploaders, or cloud inference endpoints. Both applications run identically with your Ethernet cable unplugged and Wi-Fi turned off.
+              </div>
+            </details>
+          </div>
+
+          <!-- Official Verified SHA-256 Checksums Panel -->
+          <div class="sha-panel">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+              <h3>Official Verified SHA-256 Checksums</h3>
+              <span class="badge badge--emerald">Win64 v1.0</span>
+            </div>
+            <p class="section-desc" style="margin-top: 8px; font-size: 13px;">
+              Verify downloaded release archives locally against these published hashes from <code>SHA256SUMS.txt</code> to guarantee byte-for-byte integrity.
+            </p>
+
+            <div class="sha-list">
+              <div class="sha-row">
+                <div class="sha-row-top">
+                  <span class="sha-file mono">SubCraftStudio_Win64_v1.0.zip (314.6 MB)</span>
+                  <button class="copy-btn copy-btn--light" type="button" data-copy="BE3A68D3C4E3C65549BC8C55545540811A30F64BBD75EF3F535C452BD44BC03E">Copy</button>
+                </div>
+                <div class="sha-hash mono">BE3A68D3C4E3C65549BC8C55545540811A30F64BBD75EF3F535C452BD44BC03E</div>
+              </div>
+
+              <div class="sha-row">
+                <div class="sha-row-top">
+                  <span class="sha-file mono">DocForgeStudio_Win64_v1.0.zip (53.8 MB)</span>
+                  <button class="copy-btn copy-btn--light" type="button" data-copy="362057E8F07534154224CE119914CB92C4AF5E6D0CE5D807644B08212E48035C">Copy</button>
+                </div>
+                <div class="sha-hash mono">362057E8F07534154224CE119914CB92C4AF5E6D0CE5D807644B08212E48035C</div>
+              </div>
+
+              <div class="sha-row">
+                <div class="sha-row-top">
+                  <span class="sha-file mono">SubCraftStudio_FullSource_v1.0.zip (0.15 MB)</span>
+                  <button class="copy-btn copy-btn--light" type="button" data-copy="124C471E6BF692EF2FB209828378C85D5D7138A8F6DAE825059651CCD4807A59">Copy</button>
+                </div>
+                <div class="sha-hash mono">124C471E6BF692EF2FB209828378C85D5D7138A8F6DAE825059651CCD4807A59</div>
+              </div>
+
+              <div class="sha-row">
+                <div class="sha-row-top">
+                  <span class="sha-file mono">DocForgeStudio_FullSource_v1.0.zip (0.07 MB)</span>
+                  <button class="copy-btn copy-btn--light" type="button" data-copy="70D1F7959554AF8A3DA8C2F7CFB2471345AB713993E04FAF3F9D8AD216D10C44">Copy</button>
+                </div>
+                <div class="sha-hash mono">70D1F7959554AF8A3DA8C2F7CFB2471345AB713993E04FAF3F9D8AD216D10C44</div>
+              </div>
+            </div>
+
+            <div class="code-box code-box--wrap">
+              <div class="code-box-head">
+                <span class="mono">Windows PowerShell Verification Command</span>
+                <button class="copy-btn" type="button" data-copy="Get-FileHash .\SubCraftStudio_Win64_v1.0.zip -Algorithm SHA256">Copy Cmd</button>
+              </div>
+              <pre><code>Get-FileHash .\SubCraftStudio_Win64_v1.0.zip -Algorithm SHA256</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Creem.io Checkout Modals -->
+  <!-- SubCraft EN Modal -->
+  <div id="modal-subcraft-en" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-subcraft-en-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom: 4px;">SUBCRAFT STUDIO · WIN64 LIFETIME</div>
+          <h3 id="modal-subcraft-en-title">Purchase Pro Lifetime License ($14.99 USD)</h3>
+        </div>
+        <button class="modal-close" type="button" data-modal-close aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; color: var(--ink-secondary); line-height: 1.65;">
+          Includes the standalone Windows 10/11 x64 offline bundle (314.6 MB with Faster-Whisper INT8 &amp; FFmpeg) plus a permanent offline <code>SC26</code> license key. Zero subscriptions.
+        </p>
+        <div class="channel-list">
+          <!-- REPLACE_WITH_CREEM_CHECKOUT_URL -->
+          <a class="channel-item" href="https://creem.io" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="channel-title">Instant Checkout via Creem.io — $14.99 USD</div>
+              <div class="channel-desc">Global cards &amp; Apple Pay · Automated tax receipt · Instant download &amp; offline key</div>
+            </div>
+            <span class="badge badge--accent">Buy Now</span>
+          </a>
+
+          <a class="channel-item" href="../tools/subtitle-toolkit.html">
+            <div>
+              <div class="channel-title">Try Free Browser SRT/VTT Shifter First</div>
+              <div class="channel-desc">No download required · 100% client-side subtitle format converter &amp; CPS auditor</div>
+            </div>
+            <span class="badge badge--emerald">Free Tool</span>
+          </a>
+
+          <div class="channel-item" style="cursor: default;">
+            <div>
+              <div class="channel-title">Verified Win64 SHA-256 (314.6 MB)</div>
+              <div class="channel-desc mono" style="font-size: 11.5px; word-break: break-all;">BE3A68D3C4E3C65549BC8C55545540811A30F64BBD75EF3F535C452BD44BC03E</div>
+            </div>
+            <button class="copy-btn copy-btn--light" type="button" data-copy="BE3A68D3C4E3C65549BC8C55545540811A30F64BBD75EF3F535C452BD44BC03E">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DocForge EN Modal -->
+  <div id="modal-docforge-en" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-docforge-en-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom: 4px;">DOCFORGE STUDIO · WIN64 LIFETIME</div>
+          <h3 id="modal-docforge-en-title">Purchase Pro Lifetime License ($9.99 USD)</h3>
+        </div>
+        <button class="modal-close" type="button" data-modal-close aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; color: var(--ink-secondary); line-height: 1.65;">
+          Includes the 53.8 MB portable Windows 10/11 x64 suite (PDF organizer/compressor/watermarker, EXIF scrubber, undoable batch renamer) plus a permanent offline <code>DF26</code> license key.
+        </p>
+        <div class="channel-list">
+          <!-- REPLACE_WITH_CREEM_CHECKOUT_URL -->
+          <a class="channel-item" href="https://creem.io" target="_blank" rel="noopener noreferrer">
+            <div>
+              <div class="channel-title">Instant Checkout via Creem.io — $9.99 USD</div>
+              <div class="channel-desc">Global cards &amp; Apple Pay · Automated tax receipt · Instant download &amp; offline key</div>
+            </div>
+            <span class="badge badge--accent">Buy Now</span>
+          </a>
+
+          <a class="channel-item" href="../tools/image-privacy.html">
+            <div>
+              <div class="channel-title">Try Free Browser EXIF Privacy Tool First</div>
+              <div class="channel-desc">No download required · Strips GPS/camera EXIF &amp; compresses WebP/JPG locally</div>
+            </div>
+            <span class="badge badge--emerald">Free Tool</span>
+          </a>
+
+          <div class="channel-item" style="cursor: default;">
+            <div>
+              <div class="channel-title">Verified Win64 SHA-256 (53.8 MB)</div>
+              <div class="channel-desc mono" style="font-size: 11.5px; word-break: break-all;">362057E8F07534154224CE119914CB92C4AF5E6D0CE5D807644B08212E48035C</div>
+            </div>
+            <button class="copy-btn copy-btn--light" type="button" data-copy="362057E8F07534154224CE119914CB92C4AF5E6D0CE5D807644B08212E48035C">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16"/>
+              <path d="M4 12h10"/>
+              <path d="M4 17h16"/>
+              <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+            </svg>
+          </span>
+          <span>XiaoShu Studio</span>
+        </a>
+
+        <div class="footer-links">
+          <a href="#software">Desktop Software</a>
+          <a href="#open-source">cn-einvoice-kit (MIT)</a>
+          <a href="../tools/image-privacy.html">EXIF Cleaner</a>
+          <a href="../tools/subtitle-toolkit.html">SRT/VTT Toolkit</a>
+          <a href="../tools/excel-csv-cleaner.html">CSV Cleaner</a>
+          <a href="../tools/watermark-studio.html">Watermarker</a>
+          <a href="../tools/qrcode-studio.html">Static QR</a>
+          <a href="../index.html" lang="zh-CN">中文版</a>
+        </div>
+      </div>
+
+      <div class="footer-meta">
+        <span>XiaoShu Studio · Local-First Windows Utilities &amp; MIT Open-Source Tools</span>
+        <span>100% static HTML · Zero analytics scripts · Zero cloud file uploads</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/site.js"></script>
+  <script>
+    (function () {
+      if (typeof window.showStudioToast === "function") {
+        var origToast = window.showStudioToast;
+        window.showStudioToast = function (msg) {
+          if (msg === "\u5df2\u590d\u5236\u5230\u526a\u8d34\u677f") msg = "Copied to clipboard";
+          else if (msg === "\u590d\u5236\u5931\u8d25\uff0c\u8bf7\u624b\u52a8\u9009\u4e2d\u590d\u5236") msg = "Copy failed — please copy manually";
+          origToast(msg);
+        };
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片去 EXIF 隐私与批量压缩转 WebP/JPG · 小沭工具工坊</title>
+  <meta name="description" content="纯本地浏览器图片去 EXIF 隐私与批量压缩工具：利用 HTML5 Canvas 重绘彻底清除拍摄机型与 GPS 位置元数据，支持无损或有损转 WebP / JPEG / PNG 并实时查看体积节省。">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/studio.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">XiaoShu Studio</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="../index.html#software">桌面软件</a>
+        <a class="nav-link is-active" href="image-privacy.html">在线免费工具</a>
+        <a class="nav-link" href="../index.html#b2b-services">定制交付</a>
+        <a class="nav-link" href="../openclaw-guide.html">云端部署指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-sm btn-secondary btn-desktop-only" href="invoice-xml-check.html">
+          切换 · 数电票 XML 查验器
+        </a>
+        <button id="navToggle" class="nav-toggle" type="button" aria-label="切换导航菜单" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileNav" class="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-list">
+        <a class="nav-link" href="../index.html">返回工坊首页</a>
+        <a class="nav-link" href="invoice-xml-check.html">数电票 XML 查验器</a>
+        <a class="nav-link is-active" href="image-privacy.html">图片去 EXIF 压缩</a>
+        <a class="nav-link" href="../openclaw-guide.html">云端部署指南</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="tool-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="../index.html">小沭工具工坊</a>
+          <span>/</span>
+          <span>在线免费工具</span>
+          <span>/</span>
+          <span style="color: var(--ink);">图片去 EXIF 隐私与批量压缩转 WebP / JPG</span>
+        </nav>
+
+        <div class="tool-head-row">
+          <div class="tool-head-title">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              HTML5 CANVAS LOCAL RE-ENCODE · 零上传隐私净化
+            </div>
+            <h1>图片去 EXIF 隐私与批量压缩转换</h1>
+            <p class="section-desc">
+              图片在浏览器本地解码像素并重新绘制至离线 <code>Canvas</code>，导出全新图像流，100% 彻底剥离原图中的手机拍摄型号、拍摄时间与 GPS 定位坐标，同时完成体积瘦身与格式转换。
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="badge badge--emerald">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              剥离 EXIF / GPS 元数据
+            </span>
+            <span class="badge">二进制复检确认</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--first" style="padding-top: 0;">
+      <div class="container">
+        <div class="img-tool-grid">
+          <!-- Left Control Sidebar -->
+          <aside class="tool-panel">
+            <h3 style="font-size: 16px; margin-bottom: 16px;">输出参数设置</h3>
+
+            <div class="control-group">
+              <label class="control-label" for="imgFormat">
+                <span>目标输出格式</span>
+              </label>
+              <select id="imgFormat" class="select" style="width: 100%;">
+                <option value="image/webp" selected>WebP（推荐 · 体积最小、网页通用）</option>
+                <option value="image/jpeg">JPEG（通用办公 / 微信兼容）</option>
+                <option value="image/png">PNG（无损透明画质）</option>
+              </select>
+            </div>
+
+            <div class="control-group" id="qualityGroup">
+              <label class="control-label" for="imgQuality">
+                <span>压缩画质</span>
+                <span id="qualityVal" class="mono num">82%</span>
+              </label>
+              <input id="imgQuality" class="range-input" type="range" min="40" max="100" step="2" value="82">
+              <div id="qualityHint" class="control-hint">建议 78%–86%，人眼几乎无损且体积减少 55%–85%。</div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="imgMaxWidth">
+                <span>最大宽度限制（等比缩放）</span>
+              </label>
+              <select id="imgMaxWidth" class="select" style="width: 100%;">
+                <option value="0">保持原始像素尺寸</option>
+                <option value="1920" selected>不超过 1920 px（高清桌面 / 电商主图）</option>
+                <option value="1600">不超过 1600 px（博客 / 公众号配图）</option>
+                <option value="1280">不超过 1280 px（轻量文档插图）</option>
+                <option value="800">不超过 800 px（极速缩略图）</option>
+              </select>
+              <div class="control-hint">仅对超出上限的图片等比缩小，不会拉伸放大原本较小的图片。</div>
+            </div>
+
+            <div class="control-group" style="padding-top: 12px; border-top: 1px solid var(--border);">
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); cursor: pointer;">
+                <input id="chkCleanSuffix" type="checkbox" checked style="accent-color: var(--ink);">
+                导出文件名追加 <code>_clean</code> 后缀
+              </label>
+              <div class="control-hint">始终彻底移除原图 EXIF / GPS / 拍摄设备信息，不可逆保留隐私安全。</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 18px;">
+              <button id="btnReprocess" class="btn btn-secondary" type="button" disabled>
+                按当前参数重新处理全部
+              </button>
+              <button id="btnDownloadAll" class="btn btn-primary" type="button" disabled>
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                逐张下载全部处理结果
+              </button>
+              <button id="btnClearImgs" class="btn btn-ghost btn-sm" type="button" disabled>
+                清空图片队列
+              </button>
+            </div>
+          </aside>
+
+          <!-- Right Workspace -->
+          <div>
+            <div class="tool-panel">
+              <div id="imgDropzone" class="dropzone" tabindex="0" role="button" aria-label="点击或拖拽图片文件到此区域">
+                <input id="imgFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/bmp,image/gif" multiple hidden>
+                <div class="dropzone-icon">
+                  <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </div>
+                <div class="dropzone-title">将 JPG / PNG / WebP / BMP 图片拖拽到此处，或点击选择</div>
+                <div class="dropzone-sub">所有图片仅在本机浏览器 Canvas 重绘，不产生任何网络传输</div>
+                <div class="dropzone-actions">
+                  <button id="btnSelectImgs" class="btn btn-primary btn-sm" type="button">
+                    选择本地图片
+                  </button>
+                  <button id="btnLoadImgSamples" class="btn btn-secondary btn-sm" type="button">
+                    载入 2 张含模拟 EXIF 示例图体验
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Aggregate Stats -->
+              <div class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>已处理图片</span></div>
+                  <div id="statImgCount" class="kpi-value num">0 张</div>
+                  <div id="statExifSummary" class="kpi-sub">等待拖入图片</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>原始体积 → 处理后</span></div>
+                  <div id="statSizeCompare" class="kpi-value num" style="font-size: 19px;">0 KB → 0 KB</div>
+                  <div class="kpi-sub">纯浏览器实时计算</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>累计节省空间</span></div>
+                  <div id="statSaved" class="kpi-value num" style="color: var(--emerald);">0 KB (0%)</div>
+                  <div class="kpi-sub">目标输出均已剥离 EXIF</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Processed Image List -->
+            <div id="imgResultList" class="img-result-list" style="margin-top: 16px;">
+              <div class="tool-panel empty-state">
+                尚未添加图片。拖入手机实拍图或点击「载入 2 张含模拟 EXIF 示例图体验」，可即时查看二进制 EXIF 剥离复检与压缩前后 KB 对比。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calm Understated Desktop Funnel -->
+        <div class="funnel-callout">
+          <div class="funnel-callout-text">
+            <strong>需要一次批量处理 500+ 张图片、统一添加防盗中文水印，或离线合并压缩拆分 PDF？</strong>
+            Windows 离线桌面版 DocForge 纸墨工坊提供 PDF 缩略图编排、中文防盗水印、图片批量去 EXIF 与可撤销批量重命名（3 文件免费试跑，¥14.9 终身买断）。
+          </div>
+          <a class="btn btn-secondary" href="../index.html#docforge">
+            查看 Windows 离线桌面版 DocForge 纸墨工坊
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16"/>
+              <path d="M4 12h10"/>
+              <path d="M4 17h16"/>
+              <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+            </svg>
+          </span>
+          <span>小沭工具工坊</span>
+        </a>
+        <div class="footer-links">
+          <a href="../index.html">返回首页</a>
+          <a href="invoice-xml-check.html">数电票 XML 查验器</a>
+          <a href="image-privacy.html">图片去 EXIF 压缩</a>
+          <a href="../openclaw-guide.html">OpenClaw 部署指南</a>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>本页图片处理全部在 HTML5 Canvas 本地完成，不上传任何字节</span>
+        <span>小沭工具工坊 · XiaoShu Studio</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/image-privacy-tool.js"></script>
+</body>
+</html>

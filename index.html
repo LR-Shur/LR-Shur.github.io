@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数字治愈与效率实验室 · XiaoShu Lab</title>
+  <meta name="description" content="独立开发者自建的零广告、零登录、纯浏览器离线运行的数字治愈与效率实验室：雨夜书房白噪音番茄钟、像素猫猫陪学、薪资个税与年终奖盲区精算、小红书金句排版卡片、财务大小写反推与 7 款零上传实用工具。">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/common.css">
+  <style>
+    /* Editorial Portal Layout */
+    .hero {
+      padding: 64px 0 44px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: 40px;
+      align-items: end;
+    }
+
+    .hero-title {
+      margin: 14px 0 18px;
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .hero-title .serif-accent {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .hero-lead {
+      margin: 0;
+      max-width: 560px;
+      font-size: 15.5px;
+      line-height: 1.75;
+      color: var(--ink-secondary);
+    }
+
+    .hero-actions {
+      margin-top: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .manifesto-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .manifesto-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .manifesto-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 11px;
+    }
+
+    .manifesto-list li {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 10px;
+      align-items: start;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .manifesto-list svg {
+      width: 15px;
+      height: 15px;
+      margin-top: 3px;
+      stroke: var(--accent-terracotta);
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .manifesto-list strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* Architectural Spec Strip */
+    .spec-strip {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(252, 251, 248, 0.7);
+    }
+
+    .spec-item {
+      padding: 18px 20px;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .spec-item:last-child {
+      border-right: none;
+    }
+
+    .spec-k {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .spec-v {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    /* Section Headings */
+    .section {
+      padding: 58px 0 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .section-title {
+      margin: 8px 0 0;
+      font-size: clamp(22px, 2.8vw, 28px);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+    }
+
+    .section-note {
+      margin: 0;
+      max-width: 420px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    /* 4 Viral Interactive Lab Cards */
+    .labs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .lab-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-subtle);
+      transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+    }
+
+    .lab-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .lab-art {
+      position: relative;
+      height: 196px;
+      border-bottom: 1px solid var(--border-hairline);
+      overflow: hidden;
+    }
+
+    .lab-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .lab-index {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(252, 251, 248, 0.9);
+      color: var(--ink-primary);
+      border: 1px solid rgba(27, 26, 24, 0.12);
+    }
+
+    .lab-index--dark {
+      background: rgba(18, 22, 30, 0.72);
+      color: #EAE5DB;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .lab-live-pill {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(252, 251, 248, 0.92);
+      color: var(--accent-sage);
+      border: 1px solid rgba(61, 107, 85, 0.22);
+    }
+
+    .lab-live-pill--dark {
+      background: rgba(18, 22, 30, 0.72);
+      color: #A8D4BE;
+      border-color: rgba(168, 212, 190, 0.22);
+    }
+
+    .lab-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .lab-body {
+      padding: 22px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .lab-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .lab-title {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .lab-desc {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--ink-secondary);
+      flex: 1;
+    }
+
+    .lab-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .lab-foot {
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lab-share-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .lab-launch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      transition: gap 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .lab-card:hover .lab-launch {
+      gap: 10px;
+      color: var(--accent-terracotta);
+    }
+
+    .lab-launch svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Secondary Shelf: 7 Practical Zero-Upload Utilities */
+    .shelf-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .tool-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-page);
+      transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .tool-tile:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .tool-tile--studio {
+      background: var(--bg-ink);
+      color: var(--ink-inverse);
+      border-color: var(--bg-ink);
+    }
+
+    .tool-tile--studio:hover {
+      background: #2B2926;
+      border-color: #2B2926;
+    }
+
+    .tool-tile--studio .tool-tile-desc,
+    .tool-tile--studio .tool-tile-link {
+      color: rgba(246, 244, 239, 0.72);
+    }
+
+    .tool-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+    }
+
+    .tool-tile--studio .tool-icon {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: var(--ink-inverse);
+    }
+
+    .tool-icon svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tool-tile-name {
+      margin: 0 0 5px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .tool-tile-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .tool-tile-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tool-tile:hover .tool-tile-link {
+      color: var(--accent-terracotta);
+    }
+
+    .tool-tile--studio:hover .tool-tile-link {
+      color: #F2B184;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 26px;
+      }
+
+      .spec-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .spec-item:nth-child(2) {
+        border-right: none;
+      }
+
+      .spec-item:nth-child(1),
+      .spec-item:nth-child(2) {
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .tools-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .hero {
+        padding: 40px 0 32px;
+      }
+
+      .labs-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .lab-art {
+        height: 168px;
+      }
+
+      .shelf-wrap {
+        padding: 18px;
+      }
+
+      .tools-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F6F4EF" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2.2" fill="#C45B32" stroke="none"/>
+          </svg>
+        </span>
+        <span>数字治愈与效率实验室</span>
+        <span class="brand-sub">XiaoShu Lab</span>
+      </a>
+
+      <nav class="nav-links" aria-label="站点导航">
+        <a class="nav-link" href="#interactive-labs">13 款互动空间</a>
+        <a class="nav-link" href="#utility-shelf">零上传工具</a>
+        <a class="nav-link" id="guidesNavLink" href="../十路深水区研究与资产/05_自有域名SEO与程序化长尾流量站实战全案/generated_guides/index.html">25 篇效率指南</a>
+        <a class="nav-link" href="#about-lab">关于小站</a>
+      </nav>
+
+      <div class="status-pill" title="所有计算均在当前浏览器内完成">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>零广告 · 纯本地运行</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-bar"></span>
+              <span>XIAOSHU LAB · QUIET DIGITAL SANCTUARY</span>
+            </div>
+            <h1 class="hero-title">
+              给打工人与学生的<br>
+              <span class="serif-accent">安静数字避难所</span>
+            </h1>
+            <p class="hero-lead">
+              没有弹窗广告、不需要注册登录、也不收集任何隐私数据。这里收录了十三款跨年限定、专注疗愈与硬核职场财务的纯前端交互工具，以及七款打开即用的离线效率微工具——全部支持一键导出极简小票与 3:4 竖版卡片。
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="apps/newyear-2027/index.html">
+                进入 2027 跨年烟花倒计时
+                <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a class="btn btn-secondary" href="apps/rainy-desk/index.html">
+                进入雨夜书房
+              </a>
+              <a class="btn btn-ghost" href="#utility-shelf">
+                查看 7 款效率工具
+              </a>
+            </div>
+          </div>
+
+          <aside class="manifesto-card" aria-label="实验室设计原则">
+            <div class="manifesto-head">
+              <span>LAB SPEC · 01–13</span>
+              <span>OFFLINE FIRST</span>
+            </div>
+            <ul class="manifesto-list">
+              <li>
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>纯本地算力与合成声场：</strong>白噪音、木签脆响与烟花粒子全由浏览器原生 WebAudio 与 Canvas 实时演算，零外部 CDN 依赖。</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>数据不离开本机：</strong>薪资设置、专注记录与待办清单只存在你自己的浏览器缓存中，刷新不丢、隐私绝不上传。</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>一键导出极简留念卡片：</strong>热敏专注小票、工位战报、3:4 竖版竹签卡片与夜空明信片，高清 PNG 直出。</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+
+        <div class="spec-strip">
+          <div class="spec-item">
+            <div class="spec-k">INTERACTIVE ROOMS</div>
+            <div class="spec-v num">13 款治愈与跨年工具</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-k">ZERO-UPLOAD TOOLS</div>
+            <div class="spec-v num">07 款离线实用微工具</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-k">NETWORK TRACKERS</div>
+            <div class="spec-v num">0 广告 · 0 账号 · 0 追踪</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-k">SHAREABLE OUTPUT</div>
+            <div class="spec-v">高清小票与竖版卡片 PNG</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Showcase: 4 Viral Interactive Experiences -->
+    <section id="interactive-labs" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-bar"></span>
+              <span>INTERACTIVE PLAYGROUND · 治愈交互实验室</span>
+            </div>
+            <h2 class="section-title">十三个随时可以歇一口气、也能干实事的桌面角落</h2>
+          </div>
+          <p class="section-note">
+            点击任意卡片即可全屏进入。建议佩戴耳机体验雨夜书房的实时合成白噪音与竹签筒的清脆木击声。
+          </p>
+        </div>
+
+        <div class="labs-grid">
+          <!-- Lab 13 (Featured New Year 2027 Special) -->
+          <a class="lab-card" href="apps/newyear-2027/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="artNy27Bg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0B0F19"/>
+                    <stop offset="100%" stop-color="#1A2233"/>
+                  </linearGradient>
+                </defs>
+                <rect width="560" height="220" fill="url(#artNy27Bg)"/>
+                <!-- Warm gold & cinnabar hanabi -->
+                <g transform="translate(150, 74)" stroke="#ECC680" stroke-linecap="round">
+                  <line x1="0" y1="-8" x2="0" y2="-36" stroke-width="1.6"/>
+                  <line x1="0" y1="8" x2="0" y2="34" stroke-width="1.4" opacity="0.8"/>
+                  <line x1="-8" y1="0" x2="-36" y2="0" stroke-width="1.6"/>
+                  <line x1="8" y1="0" x2="36" y2="0" stroke-width="1.6"/>
+                  <line x1="-6" y1="-6" x2="-26" y2="-26" stroke-width="1.3" opacity="0.85"/>
+                  <line x1="6" y1="-6" x2="26" y2="-26" stroke-width="1.3" opacity="0.85"/>
+                  <line x1="-6" y1="6" x2="-25" y2="25" stroke-width="1.2" opacity="0.7"/>
+                  <line x1="6" y1="6" x2="25" y2="25" stroke-width="1.2" opacity="0.7"/>
+                  <circle cx="0" cy="0" r="3.2" fill="#FFF3D4"/>
+                </g>
+                <g transform="translate(432, 62)" stroke="#D96B52" stroke-linecap="round">
+                  <line x1="0" y1="-6" x2="0" y2="-26" stroke-width="1.4"/>
+                  <line x1="0" y1="6" x2="0" y2="24" stroke-width="1.2" opacity="0.75"/>
+                  <line x1="-6" y1="0" x2="-26" y2="0" stroke-width="1.4"/>
+                  <line x1="6" y1="0" x2="26" y2="0" stroke-width="1.4"/>
+                  <circle cx="0" cy="0" r="2.5" fill="#FBE3D6"/>
+                </g>
+                <rect x="204" y="48" width="168" height="122" rx="8" fill="rgba(16,20,30,0.82)" stroke="rgba(236,198,128,0.34)" stroke-width="1.2"/>
+                <text x="288" y="78" text-anchor="middle" fill="#D5B375" font-family="SF Mono, Consolas, monospace" font-size="10" letter-spacing="1.8">2027 COUNTDOWN</text>
+                <text x="288" y="114" text-anchor="middle" fill="#FAF5EA" font-family="Songti SC, STSong, Georgia, serif" font-size="30" font-weight="700">2027</text>
+                <rect x="234" y="128" width="108" height="24" rx="12" fill="#B9382C"/>
+                <text x="288" y="144" text-anchor="middle" fill="#FAF6EE" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11" font-weight="600">摇新年第一签</text>
+                <rect x="0" y="182" width="560" height="38" fill="#0D1422"/>
+                <ellipse cx="150" cy="198" rx="34" ry="4" fill="#ECC680" opacity="0.24"/>
+                <ellipse cx="432" cy="196" rx="22" ry="3" fill="#D96B52" opacity="0.2"/>
+              </svg>
+              <span class="lab-index lab-index--dark">LAB 13 · 跨年限定</span>
+              <span class="lab-live-pill lab-live-pill--dark"><span class="lab-live-dot"></span>零点花火 + 36 支新年签</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">NEW YEAR 2027 · COUNTDOWN &amp; HANABI</div>
+              <h3 class="lab-title">2027 跨年零点倒计时 · 赛博放烟花与新年第一签</h3>
+              <p class="lab-desc">
+                精准跳动的 2027 跨年零点倒计时（支持提前一键预览零点烟花瞬间）、点击放暖金贺岁花火、抽取 36 支说人话的 2027 新年第一签并写下年度 3 个目标。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">零点烟花瞬间预览</span>
+                <span class="tag">36 支原创 2027 签</span>
+                <span class="tag tag-accent">3:4 跨年纪念海报 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">暗夜鎏金 / 宣纸朱砂双主题海报</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 01: Rainy Desk -->
+          <a class="lab-card" href="apps/rainy-desk/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="artRainBg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0D131D"/>
+                    <stop offset="100%" stop-color="#192331"/>
+                  </linearGradient>
+                  <radialGradient id="artLampGlow" cx="0.82" cy="0.88" r="0.52">
+                    <stop offset="0%" stop-color="#E0944B" stop-opacity="0.48"/>
+                    <stop offset="55%" stop-color="#C87536" stop-opacity="0.14"/>
+                    <stop offset="100%" stop-color="#192331" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="560" height="220" fill="url(#artRainBg)"/>
+                <rect width="560" height="220" fill="url(#artLampGlow)"/>
+                <!-- Soft distant bokeh lights -->
+                <circle cx="122" cy="146" r="14" fill="#D89F61" opacity="0.14"/>
+                <circle cx="174" cy="134" r="9" fill="#E9C79B" opacity="0.12"/>
+                <circle cx="290" cy="154" r="18" fill="#C48952" opacity="0.1"/>
+                <circle cx="358" cy="128" r="10" fill="#E5C08D" opacity="0.13"/>
+                <!-- Subtle window frame -->
+                <line x1="280" y1="0" x2="280" y2="220" stroke="#0A0E15" stroke-width="5" opacity="0.65"/>
+                <line x1="0" y1="126" x2="560" y2="126" stroke="#0A0E15" stroke-width="4" opacity="0.55"/>
+                <!-- Delicate rain streaks -->
+                <g stroke="#B8CCE0" stroke-linecap="round" opacity="0.32">
+                  <line x1="78" y1="24" x2="72" y2="54" stroke-width="1.2"/>
+                  <line x1="138" y1="52" x2="132" y2="86" stroke-width="1"/>
+                  <line x1="210" y1="18" x2="204" y2="52" stroke-width="1.3"/>
+                  <line x1="248" y1="78" x2="243" y2="108" stroke-width="1"/>
+                  <line x1="330" y1="30" x2="324" y2="66" stroke-width="1.2"/>
+                  <line x1="406" y1="48" x2="400" y2="82" stroke-width="1.4"/>
+                  <line x1="472" y1="22" x2="466" y2="56" stroke-width="1.1"/>
+                  <line x1="112" y1="142" x2="107" y2="174" stroke-width="1"/>
+                  <line x1="378" y1="138" x2="372" y2="176" stroke-width="1.3"/>
+                </g>
+                <!-- Sliding glass beads -->
+                <circle cx="196" cy="102" r="2.6" fill="#E4EEF7" opacity="0.5"/>
+                <path d="M196 70 Q198 86 196 102" stroke="#D5E3F0" stroke-width="1" opacity="0.24" fill="none"/>
+                <circle cx="436" cy="146" r="3" fill="#F2D2A8" opacity="0.58"/>
+                <path d="M436 104 Q434 126 436 146" stroke="#F0CFA3" stroke-width="1.2" opacity="0.25" fill="none"/>
+                <!-- Minimal focus readout mockup -->
+                <rect x="44" y="148" width="144" height="44" rx="10" fill="rgba(16,22,32,0.72)" stroke="rgba(255,255,255,0.14)"/>
+                <text x="64" y="176" fill="#F4EDE3" font-family="SF Mono, Consolas, monospace" font-size="18" letter-spacing="1.5">25:00</text>
+                <circle cx="164" cy="170" r="5" fill="#D98C45"/>
+              </svg>
+              <span class="lab-index lab-index--dark">LAB 01</span>
+              <span class="lab-live-pill lab-live-pill--dark"><span class="lab-live-dot"></span>WebAudio 实时声场</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">RAINY DESK · AMBIENT FOCUS ROOM</div>
+              <h3 class="lab-title">雨夜书房 · 纯离线白噪音与番茄专注空间</h3>
+              <p class="lab-desc">
+                全屏玻璃雨滴动态夜窗，搭配四轨纯算法合成环境音（窗外细雨、远方雷鸣、木炭壁炉、深夜摆钟），内置极简番茄钟、专注意图与任务清单。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">四轨独立调音</span>
+                <span class="tag">25 / 45 分钟番茄钟</span>
+                <span class="tag tag-accent">生成专注小票 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">零 MP3 下载 · 断网即听</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 02: Payday Pulse -->
+          <a class="lab-card" href="apps/payday-pulse/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="560" height="220" fill="#E8E5DF"/>
+                <!-- Dieter Rams Braun industrial desk clock chassis -->
+                <rect x="66" y="34" width="428" height="152" rx="14" fill="#F7F5F0" stroke="#CCC7BD" stroke-width="1.5"/>
+                <!-- Micro speaker dots left -->
+                <g fill="#B9B3A8">
+                  <circle cx="94" cy="64" r="2.2"/><circle cx="106" cy="64" r="2.2"/><circle cx="118" cy="64" r="2.2"/>
+                  <circle cx="94" cy="76" r="2.2"/><circle cx="106" cy="76" r="2.2"/><circle cx="118" cy="76" r="2.2"/>
+                  <circle cx="94" cy="88" r="2.2"/><circle cx="106" cy="88" r="2.2"/><circle cx="118" cy="88" r="2.2"/>
+                  <circle cx="94" cy="100" r="2.2"/><circle cx="106" cy="100" r="2.2"/><circle cx="118" cy="100" r="2.2"/>
+                </g>
+                <!-- Braun orange tactile switch -->
+                <rect x="92" y="132" width="30" height="26" rx="5" fill="#D45526"/>
+                <line x1="107" y1="139" x2="107" y2="151" stroke="#FAF8F4" stroke-width="2" stroke-linecap="round"/>
+                <!-- Recessed LCD / Matte Display -->
+                <rect x="150" y="54" width="318" height="112" rx="8" fill="#1D1E20"/>
+                <text x="172" y="80" fill="#8C8E93" font-family="SF Mono, Consolas, monospace" font-size="10" letter-spacing="1.4">TODAY EARNED · LIVE COUNTER</text>
+                <text x="172" y="122" fill="#F6F4EF" font-family="SF Mono, Consolas, monospace" font-size="30" font-weight="600">¥342.85</text>
+                <text x="320" y="122" fill="#D45526" font-family="SF Mono, Consolas, monospace" font-size="16">.41</text>
+                <!-- Shift progress bar -->
+                <rect x="172" y="140" width="274" height="5" rx="2.5" fill="#323438"/>
+                <rect x="172" y="140" width="186" height="5" rx="2.5" fill="#D45526"/>
+              </svg>
+              <span class="lab-index">LAB 02</span>
+              <span class="lab-live-pill"><span class="lab-live-dot"></span>每秒平滑跳动</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">PAYDAY PULSE · BRAUN DESK CLOCK</div>
+              <h3 class="lab-title">实时薪资与下班倒计时仪（极简桌面时钟）</h3>
+              <p class="lab-desc">
+                致敬瑞士博朗工业设计的工位桌面时钟，支持浅暖灰与黑曜石双主题及一键老板隐私模糊，实时呈现今日落袋金额、下班、发薪日与周末倒计时。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">月薪 / 时薪双模式</span>
+                <span class="tag">一键隐私模糊</span>
+                <span class="tag tag-accent">打印工位战报 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">薪资仅存本机 · 绝不上传</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 03: Cyber Fortune -->
+          <a class="lab-card" href="apps/cyber-fortune/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="560" height="220" fill="#F4EFE4"/>
+                <!-- Subtle rice paper inner frame -->
+                <rect x="18" y="16" width="524" height="188" fill="none" stroke="#DFD5C3" stroke-width="1"/>
+                <!-- Vertical editorial slip card on right -->
+                <rect x="312" y="34" width="184" height="152" rx="4" fill="#FAF7F0" stroke="#D9CEBA" stroke-width="1.2"/>
+                <rect x="448" y="48" width="28" height="28" rx="3" fill="#B9382C"/>
+                <text x="462" y="68" text-anchor="middle" fill="#FAF6EE" font-family="Songti SC, STSong, Georgia, serif" font-size="15" font-weight="700">吉</text>
+                <text x="332" y="72" fill="#9A7A50" font-family="SF Mono, Consolas, monospace" font-size="10" letter-spacing="1.2">NO. 08 · 上上签</text>
+                <text x="332" y="106" fill="#221F1D" font-family="Songti SC, STSong, Georgia, serif" font-size="24" font-weight="700">准点收工</text>
+                <line x1="332" y1="122" x2="472" y2="122" stroke="#E5DCCB" stroke-width="1"/>
+                <text x="332" y="144" fill="#635B52" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5">宜：喝热美式、少改一稿</text>
+                <text x="332" y="164" fill="#8C8277" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="11.5">忌：凌晨复盘陈年尴尬</text>
+                <!-- Minimalist Hinoki Bamboo Cylinder on left -->
+                <g transform="translate(118, 28)">
+                  <!-- Peeking bamboo slips -->
+                  <rect x="30" y="18" width="8" height="62" rx="2" fill="#DEC49A" stroke="#AD8B5C" stroke-width="1" transform="rotate(-8 34 60)"/>
+                  <rect x="46" y="10" width="9" height="68" rx="2" fill="#E7D1AB" stroke="#AD8B5C" stroke-width="1" transform="rotate(-2 50 60)"/>
+                  <rect x="64" y="2" width="9" height="74" rx="2" fill="#F0DFBF" stroke="#B9382C" stroke-width="1.2" transform="rotate(3 68 60)"/>
+                  <rect x="81" y="16" width="8" height="62" rx="2" fill="#D8BA8E" stroke="#A68557" stroke-width="1" transform="rotate(9 85 60)"/>
+                  <!-- Cylinder body -->
+                  <rect x="18" y="64" width="86" height="106" rx="10" fill="#C9A87C" stroke="#9B7A4E" stroke-width="1.5"/>
+                  <ellipse cx="61" cy="66" rx="43" ry="10" fill="#B69365" stroke="#9B7A4E" stroke-width="1.5"/>
+                  <line x1="18" y1="98" x2="104" y2="98" stroke="#8C6B42" stroke-width="2" opacity="0.6"/>
+                  <line x1="18" y1="146" x2="104" y2="146" stroke="#8C6B42" stroke-width="2" opacity="0.6"/>
+                  <rect x="49" y="108" width="24" height="28" rx="2" fill="#FAF6EE" opacity="0.9"/>
+                  <text x="61" y="128" text-anchor="middle" fill="#B9382C" font-family="Songti SC, STSong, Georgia, serif" font-size="15" font-weight="700">签</text>
+                </g>
+              </svg>
+              <span class="lab-index">LAB 03</span>
+              <span class="lab-live-pill"><span class="lab-live-dot"></span>64 支原创签文</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">CYBER FORTUNE · DAILY BAMBOO SLIPS</div>
+              <h3 class="lab-title">赛博竹签 · 现代青年每日一签与决策签筒</h3>
+              <p class="lab-desc">
+                温润宣纸与桧木质感交互签筒，轻摇伴随真实木签脆响；收录 64 支不鸡汤、说人话的现代生活签文，附带二选一抛硬币纠结终结器。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">物理弹簧摇签</span>
+                <span class="tag">二选一抛硬币</span>
+                <span class="tag tag-accent">3:4 竖版签卡 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">小红书原生 3:4 比例直出</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 04: Pixel Fireworks -->
+          <a class="lab-card" href="apps/pixel-fireworks/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="artSkyBg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0B101B"/>
+                    <stop offset="68%" stop-color="#152033"/>
+                    <stop offset="100%" stop-color="#1E2C42"/>
+                  </linearGradient>
+                </defs>
+                <rect width="560" height="220" fill="url(#artSkyBg)"/>
+                <!-- Subtle stars -->
+                <g fill="#E9E5DC" opacity="0.55">
+                  <circle cx="62" cy="40" r="1"/><circle cx="132" cy="28" r="1.2"/><circle cx="244" cy="44" r="1"/>
+                  <circle cx="312" cy="24" r="1.2"/><circle cx="482" cy="36" r="1.1"/><circle cx="518" cy="74" r="1"/>
+                </g>
+                <!-- Tasteful muted gold hanabi burst -->
+                <g transform="translate(206, 78)" stroke="#F0C882" stroke-linecap="round">
+                  <line x1="0" y1="-8" x2="0" y2="-38" stroke-width="1.6" opacity="0.9"/>
+                  <line x1="0" y1="8" x2="0" y2="36" stroke-width="1.4" opacity="0.75"/>
+                  <line x1="-8" y1="0" x2="-38" y2="0" stroke-width="1.6" opacity="0.85"/>
+                  <line x1="8" y1="0" x2="38" y2="0" stroke-width="1.6" opacity="0.85"/>
+                  <line x1="-6" y1="-6" x2="-28" y2="-28" stroke-width="1.4" opacity="0.8"/>
+                  <line x1="6" y1="-6" x2="28" y2="-28" stroke-width="1.4" opacity="0.8"/>
+                  <line x1="-6" y1="6" x2="-27" y2="27" stroke-width="1.3" opacity="0.7"/>
+                  <line x1="6" y1="6" x2="27" y2="27" stroke-width="1.3" opacity="0.7"/>
+                  <circle cx="0" cy="0" r="3" fill="#FFF3D4"/>
+                </g>
+                <!-- Secondary muted sakura coral burst -->
+                <g transform="translate(384, 62)" stroke="#E5A29B" stroke-linecap="round">
+                  <line x1="0" y1="-6" x2="0" y2="-26" stroke-width="1.4" opacity="0.85"/>
+                  <line x1="0" y1="6" x2="0" y2="24" stroke-width="1.2" opacity="0.7"/>
+                  <line x1="-6" y1="0" x2="-26" y2="0" stroke-width="1.4" opacity="0.85"/>
+                  <line x1="6" y1="0" x2="26" y2="0" stroke-width="1.4" opacity="0.85"/>
+                  <line x1="-5" y1="-5" x2="-19" y2="-19" stroke-width="1.2" opacity="0.75"/>
+                  <line x1="5" y1="-5" x2="19" y2="-19" stroke-width="1.2" opacity="0.75"/>
+                  <line x1="-5" y1="5" x2="-18" y2="18" stroke-width="1.1" opacity="0.65"/>
+                  <line x1="5" y1="5" x2="18" y2="18" stroke-width="1.1" opacity="0.65"/>
+                  <circle cx="0" cy="0" r="2.2" fill="#FCE5DF"/>
+                </g>
+                <!-- Floating paper wish lantern -->
+                <g transform="translate(302, 108)">
+                  <rect x="-7" y="-10" width="14" height="19" rx="4" fill="#F0BD7A" opacity="0.82"/>
+                  <rect x="-4" y="-6" width="8" height="11" rx="2" fill="#FFF3D1" opacity="0.75"/>
+                </g>
+                <!-- Minimalist skyline silhouette -->
+                <path d="M0 176 L0 156 L36 156 L36 142 L74 142 L74 160 L122 160 L122 132 L156 132 L156 152 L212 152 L212 138 L244 138 L244 158 L322 158 L322 128 L354 128 L354 150 L418 150 L418 136 L462 136 L462 156 L516 156 L516 144 L560 144 L560 176 Z" fill="#0B111C"/>
+                <!-- Water reflection strip -->
+                <rect x="0" y="176" width="560" height="44" fill="#0D1626"/>
+                <line x1="0" y1="176" x2="560" y2="176" stroke="#364B6B" stroke-width="1" opacity="0.5"/>
+                <ellipse cx="206" cy="196" rx="34" ry="4" fill="#F0C882" opacity="0.22"/>
+                <ellipse cx="384" cy="192" rx="24" ry="3" fill="#E5A29B" opacity="0.18"/>
+              </svg>
+              <span class="lab-index lab-index--dark">LAB 04</span>
+              <span class="lab-live-pill lab-live-pill--dark"><span class="lab-live-dot"></span>物理粒子夜空</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">NIGHT WISH HANABI · PHYSICS SKY</div>
+              <h3 class="lab-title">深夜许愿烟花墙（纯前端物理粒子夜空）</h3>
+              <p class="lab-desc">
+                点击任意夜空或写下一句心愿，放飞带重力阻尼与二次炸裂效果的和风花火与孔明许愿灯，水面实时倒映微光，伴随温柔低沉的远处烟花声。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">四种和风花火色盘</span>
+                <span class="tag">水面实时倒影</span>
+                <span class="tag tag-accent">保存烟花明信片 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">60fps Canvas 物理渲染</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 05: Cyber Muyu -->
+          <a class="lab-card" href="apps/cyber-muyu/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="560" height="220" fill="#F5F0E6"/>
+                <circle cx="280" cy="118" r="76" fill="none" stroke="#D8CCB8" stroke-width="1.2" stroke-dasharray="4 6"/>
+                <circle cx="280" cy="118" r="102" fill="none" stroke="#E4DAC9" stroke-width="1"/>
+                <ellipse cx="280" cy="162" rx="76" ry="14" fill="#DDD2BF"/>
+                <path d="M214 134 C214 90, 248 76, 286 78 C326 80, 348 102, 346 134 C344 156, 318 164, 280 164 C242 164, 214 156, 214 134 Z" fill="#B88754" stroke="#8C6238" stroke-width="2"/>
+                <path d="M286 122 L344 122" stroke="#6E4A27" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="286" cy="122" r="8" fill="#6E4A27"/>
+                <line x1="336" y1="74" x2="418" y2="48" stroke="#8C6238" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="332" cy="76" r="11" fill="#D5B285" stroke="#8C6238" stroke-width="2"/>
+                <text x="280" y="54" text-anchor="middle" fill="#9E4A2E" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="600">BUG -1  ·  上分 +1</text>
+              </svg>
+              <span class="lab-index">LAB 05</span>
+              <span class="lab-live-pill"><span class="lab-live-dot"></span>3 种木鱼音色</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">CYBER MUYU · MERIT LEDGER</div>
+              <h3 class="lab-title">极简电子木鱼与功德账本</h3>
+              <p class="lab-desc">
+                桧木质感木鱼与敲槌弹簧动画，支持空格键连敲与自动禅敲，自定义飘字（BUG -1 / 早八退散 / 上分 +1），随时打印今日热敏纸功德小票。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">WebAudio 实景敲击</span>
+                <span class="tag">自定义飘字</span>
+                <span class="tag tag-accent">打印功德小票 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">键盘空格键即可解压连敲</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 06: Decision Wheel -->
+          <a class="lab-card" href="apps/decision-wheel/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="560" height="220" fill="#ECEAE4"/>
+                <circle cx="210" cy="110" r="78" fill="#FAF9F5" stroke="#242320" stroke-width="2.5"/>
+                <path d="M210 110 L210 34 A76 76 0 0 1 286 110 Z" fill="#DCE5DF"/>
+                <path d="M210 110 L286 110 A76 76 0 0 1 210 186 Z" fill="#F2E4D8"/>
+                <path d="M210 110 L210 186 A76 76 0 0 1 134 110 Z" fill="#E5E4DE"/>
+                <path d="M210 110 L134 110 A76 76 0 0 1 210 34 Z" fill="#EFECE4"/>
+                <circle cx="210" cy="110" r="14" fill="#242320"/>
+                <polygon points="210,20 202,38 218,38" fill="#D9532F"/>
+                <rect x="330" y="56" width="176" height="108" rx="10" fill="#1F1E1C"/>
+                <text x="348" y="84" fill="#9E9A90" font-family="Consolas, monospace" font-size="10">DECISION VERDICT</text>
+                <text x="348" y="118" fill="#F6F3EC" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="600">就吃黄焖鸡</text>
+                <text x="348" y="144" fill="#D9532F" font-family="Consolas, monospace" font-size="11">5 BUILT-IN DECKS · CUSTOM</text>
+              </svg>
+              <span class="lab-index">LAB 06</span>
+              <span class="lab-live-pill"><span class="lab-live-dot"></span>物理拨齿音效</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">DECISION WHEEL · BRAUN SPINNER</div>
+              <h3 class="lab-title">纠结终结大转盘（博朗物理转盘）</h3>
+              <p class="lab-desc">
+                博朗工业风实体旋盘与真实惯性拨齿回弹，内置「今天吃什么 / 熬夜还是睡 / 周末去哪」5 套卡组并支持自定义选项，专治选择困难。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">5 套高频卡组</span>
+                <span class="tag">自定义选项持久化</span>
+                <span class="tag tag-accent">导出 3:4 决策签 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">拨齿机械轻响 · 支持自定义</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 07: Life Progress -->
+          <a class="lab-card" href="apps/life-progress/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="560" height="220" fill="#FAF8F3"/>
+                <text x="48" y="64" fill="#7D766C" font-family="Consolas, monospace" font-size="11">2026 YEAR REMAINING</text>
+                <text x="48" y="114" fill="#181715" font-family="Georgia, serif" font-size="42" font-weight="700">97.4%</text>
+                <rect x="48" y="134" width="220" height="8" rx="4" fill="#E6E1D6"/>
+                <rect x="48" y="134" width="212" height="8" rx="4" fill="#B85D3B"/>
+                <text x="48" y="166" fill="#5D5850" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12">2027 跨年倒计时 · 4,680 周人生网格</text>
+                <g transform="translate(320, 44)">
+                  <rect width="192" height="132" rx="8" fill="#FFFFFF" stroke="#E2DCD0" stroke-width="1.2"/>
+                  <g fill="#2C2A27" opacity="0.82">
+                    <circle cx="24" cy="26" r="4"/><circle cx="42" cy="26" r="4"/><circle cx="60" cy="26" r="4"/><circle cx="78" cy="26" r="4"/><circle cx="96" cy="26" r="4"/><circle cx="114" cy="26" r="4"/><circle cx="132" cy="26" r="4"/><circle cx="150" cy="26" r="4"/><circle cx="168" cy="26" r="4"/>
+                    <circle cx="24" cy="46" r="4"/><circle cx="42" cy="46" r="4"/><circle cx="60" cy="46" r="4"/><circle cx="78" cy="46" r="4"/><circle cx="96" cy="46" r="4"/><circle cx="114" cy="46" r="4"/><circle cx="132" cy="46" r="4"/><circle cx="150" cy="46" r="4"/><circle cx="168" cy="46" r="4"/>
+                    <circle cx="24" cy="66" r="4"/><circle cx="42" cy="66" r="4"/><circle cx="60" cy="66" r="4"/><circle cx="78" cy="66" r="4"/><circle cx="96" cy="66" r="4"/><circle cx="114" cy="66" r="4"/>
+                  </g>
+                  <circle cx="132" cy="66" r="4.5" fill="#B85D3B"/>
+                  <g fill="#DDD7CA">
+                    <circle cx="150" cy="66" r="4"/><circle cx="168" cy="66" r="4"/>
+                    <circle cx="24" cy="86" r="4"/><circle cx="42" cy="86" r="4"/><circle cx="60" cy="86" r="4"/><circle cx="78" cy="86" r="4"/><circle cx="96" cy="86" r="4"/><circle cx="114" cy="86" r="4"/><circle cx="132" cy="86" r="4"/><circle cx="150" cy="86" r="4"/><circle cx="168" cy="86" r="4"/>
+                    <circle cx="24" cy="106" r="4"/><circle cx="42" cy="106" r="4"/><circle cx="60" cy="106" r="4"/><circle cx="78" cy="106" r="4"/><circle cx="96" cy="106" r="4"/><circle cx="114" cy="106" r="4"/><circle cx="132" cy="106" r="4"/><circle cx="150" cy="106" r="4"/><circle cx="168" cy="106" r="4"/>
+                  </g>
+                </g>
+              </svg>
+              <span class="lab-index">LAB 07</span>
+              <span class="lab-live-pill"><span class="lab-live-dot"></span>2027 跨年限定</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">LIFE PROGRESS · 2027 COUNTDOWN</div>
+              <h3 class="lab-title">2026–2027 跨年余量与人生进度条</h3>
+              <p class="lab-desc">
+                精准跳动的 2027 跨年倒计时与 365 天年度点阵，支持自定义寒假/春招目标日与可选 90 年人生周格，一键导出极简跨年时间海报。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">365 天年度点阵</span>
+                <span class="tag">4,680 周人生格</span>
+                <span class="tag tag-accent">3:4 跨年海报 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">日间暖米 / 暗夜双纸色海报</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 08: Breath Pacer -->
+          <a class="lab-card" href="apps/breath-pacer/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="560" height="220" fill="#121110"/>
+                <circle cx="280" cy="110" r="88" fill="#D99B66" opacity="0.08"/>
+                <circle cx="280" cy="110" r="64" fill="#D99B66" opacity="0.14"/>
+                <circle cx="280" cy="110" r="42" fill="#D99B66" opacity="0.26" stroke="#E8B98A" stroke-width="1.2"/>
+                <text x="280" y="106" text-anchor="middle" fill="#F5EEE4" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="600">吸气 4 秒</text>
+                <text x="280" y="126" text-anchor="middle" fill="#D99B66" font-family="Consolas, monospace" font-size="11">4 · 7 · 8  SLEEP</text>
+              </svg>
+              <span class="lab-index lab-index--dark">LAB 08</span>
+              <span class="lab-live-pill lab-live-pill--dark"><span class="lab-live-dot"></span>颂钵助眠声场</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">BREATH PACER · 4-7-8 SANCTUARY</div>
+              <h3 class="lab-title">深夜 4-7-8 助眠呼吸灯（失眠治愈空间）</h3>
+              <p class="lab-desc">
+                柔和暖烛光同心圆 60fps 呼吸引导，内置 4-7-8 助眠 / 方块稳心 / 心率共振 4 种节拍，叠加纯代码颂钵轻音与柔风底噪，无广告安心入眠。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">4 种科学呼吸节拍</span>
+                <span class="tag">暗灯全屏护眼</span>
+                <span class="tag tag-accent">助眠记录卡 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">睡前 3 分钟放空 · 零打扰</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 09: Amount Converter & VAT Calculator -->
+          <a class="lab-card" href="apps/amount-converter/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="560" height="220" fill="#F5F2EB"/>
+                <rect x="44" y="34" width="472" height="152" rx="10" fill="#FCFBF8" stroke="#D7D0C3" stroke-width="1.4"/>
+                <line x1="44" y1="74" x2="516" y2="74" stroke="#E7E1D5" stroke-width="1"/>
+                <text x="66" y="59" fill="#8A8275" font-family="SF Mono, Consolas, monospace" font-size="10.5" letter-spacing="1.2">RMB VOUCHER · EXACT CENT ENGINE</text>
+                <rect x="424" y="45" width="70" height="20" rx="10" fill="#EFE8DC"/>
+                <text x="459" y="59" text-anchor="middle" fill="#9E4A2E" font-family="SF Mono, Consolas, monospace" font-size="10" font-weight="600">TAX 13%</text>
+                <text x="66" y="114" fill="#1D1B19" font-family="Songti SC, STSong, Georgia, serif" font-size="22" font-weight="700">壹万贰仟叁佰肆拾伍元陆角柒分</text>
+                <rect x="66" y="132" width="198" height="36" rx="6" fill="#F4F1EA" stroke="#E2DCD0"/>
+                <text x="80" y="155" fill="#2A2724" font-family="SF Mono, Consolas, monospace" font-size="15" font-weight="600">¥ 12,345.67</text>
+                <rect x="278" y="132" width="216" height="36" rx="6" fill="#1E1D1B"/>
+                <text x="292" y="155" fill="#E8E3D9" font-family="SF Mono, Consolas, monospace" font-size="12">不含税 10,925.37 · 税 1,420.30</text>
+              </svg>
+              <span class="lab-index">LAB 09</span>
+              <span class="lab-live-pill"><span class="lab-live-dot"></span>零浮点误差整数分</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">AMOUNT CONVERTER · RMB &amp; VAT ENGINE</div>
+              <h3 class="lab-title">财务金额大小写转换与含税反推计算器</h3>
+              <p class="lab-desc">
+                支持人民币大写双向解析、14 位支票分格标尺、红字负数凭证样式，以及 1%/3%/6%/9%/13% 含税与不含税一键反推和多笔报销合计。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">大小写双向互转</span>
+                <span class="tag">含税/不含税反推</span>
+                <span class="tag tag-accent">财务核算便签 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">整数分精确配平 · 报销必备</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 10: 2026 Tax Salary & Bonus Cliff Calculator -->
+          <a class="lab-card" href="apps/tax-salary-calc/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="560" height="220" fill="#ECEAE3"/>
+                <rect x="44" y="30" width="472" height="160" rx="12" fill="#F9F8F4" stroke="#D2CCC0" stroke-width="1.4"/>
+                <text x="68" y="60" fill="#7C766D" font-family="SF Mono, Consolas, monospace" font-size="10.5" letter-spacing="1.2">2026 IIT CUMULATIVE · BONUS CLIFF RADAR</text>
+                <text x="68" y="102" fill="#1C1B19" font-family="SF Mono, Consolas, monospace" font-size="28" font-weight="700">¥ 16,482.50</text>
+                <text x="274" y="100" fill="#B5492B" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="12" font-weight="600">避开 3.6万盲区省 ¥2,309</text>
+                <!-- Mini bonus cliff step chart -->
+                <polyline points="68,166 130,148 188,132 194,152 266,128 334,116 340,144 424,112 490,104" fill="none" stroke="#C45B32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="194" cy="152" r="4" fill="#B5492B"/>
+                <circle cx="340" cy="144" r="4" fill="#B5492B"/>
+                <line x1="68" y1="168" x2="492" y2="168" stroke="#DFD9CC" stroke-width="1"/>
+              </svg>
+              <span class="lab-index">LAB 10</span>
+              <span class="lab-live-pill"><span class="lab-live-dot"></span>6 大年终奖盲区预警</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">TAX &amp; SALARY X-RAY · 2026 CHINA IIT</div>
+              <h3 class="lab-title">2026 税后薪资、年终奖省税与真实时薪照妖镜</h3>
+              <p class="lab-desc">
+                12 个月累计预扣法逐月明细、年终奖「单独计税 vs 并入综合所得」一键算省税差额，叠加通勤加班成本算出真实净时薪，支持隐私脱敏导出。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">双计税方案对比</span>
+                <span class="tag">真实净时薪测算</span>
+                <span class="tag tag-accent">3:4 脱敏体检卡 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">数据纯存本地 · 一键打码分享</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 11: Markdown Editorial Card Studio -->
+          <a class="lab-card" href="apps/markdown-card/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="560" height="220" fill="#EAE6DD"/>
+                <!-- Left card: Rice Paper -->
+                <rect x="64" y="30" width="132" height="162" rx="6" fill="#FAF6EE" stroke="#D7CEBC" stroke-width="1.2"/>
+                <rect x="82" y="50" width="38" height="4" rx="2" fill="#B9382C"/>
+                <rect x="82" y="66" width="92" height="8" rx="2" fill="#23201D"/>
+                <rect x="82" y="84" width="96" height="5" rx="2" fill="#9A9286"/>
+                <rect x="82" y="96" width="84" height="5" rx="2" fill="#B5ADA0"/>
+                <rect x="82" y="108" width="90" height="5" rx="2" fill="#B5ADA0"/>
+                <text x="82" y="172" fill="#9A9286" font-family="SF Mono, Consolas, monospace" font-size="9">01 / 04 · 宣纸宋刻</text>
+                <!-- Middle card: Swiss Grid -->
+                <rect x="214" y="22" width="132" height="174" rx="6" fill="#FFFFFF" stroke="#242320" stroke-width="1.5"/>
+                <text x="230" y="48" fill="#C45B32" font-family="SF Mono, Consolas, monospace" font-size="9" font-weight="700">SWISS GRID</text>
+                <text x="230" y="76" fill="#181715" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="700">小红书长图排版</text>
+                <line x1="230" y1="88" x2="330" y2="88" stroke="#181715" stroke-width="1.5"/>
+                <rect x="230" y="102" width="96" height="5" rx="2" fill="#5D5952"/>
+                <rect x="230" y="114" width="82" height="5" rx="2" fill="#8C867C"/>
+                <rect x="230" y="126" width="90" height="5" rx="2" fill="#8C867C"/>
+                <text x="230" y="178" fill="#7D7870" font-family="SF Mono, Consolas, monospace" font-size="9">1080 × 1440 HD</text>
+                <!-- Right card: Dark Terminal -->
+                <rect x="364" y="30" width="132" height="162" rx="6" fill="#181B20" stroke="#31363F" stroke-width="1.2"/>
+                <circle cx="382" cy="46" r="3" fill="#D46A56"/><circle cx="394" cy="46" r="3" fill="#D9A85B"/><circle cx="406" cy="46" r="3" fill="#6AA87B"/>
+                <rect x="380" y="66" width="84" height="6" rx="2" fill="#E8E4DC"/>
+                <rect x="380" y="82" width="98" height="5" rx="2" fill="#7E8694"/>
+                <rect x="380" y="94" width="76" height="5" rx="2" fill="#7E8694"/>
+                <rect x="380" y="114" width="96" height="24" rx="4" fill="#232830"/>
+                <text x="380" y="172" fill="#8A93A2" font-family="SF Mono, Consolas, monospace" font-size="9">03 / 04 · 暗夜终端</text>
+              </svg>
+              <span class="lab-index">LAB 11</span>
+              <span class="lab-live-pill"><span class="lab-live-dot"></span>6 套编辑部主题</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">MARKDOWN CARD · EDITORIAL TYPESETTER</div>
+              <h3 class="lab-title">小红书 / 公众号极简文字长图与金句卡片排版器</h3>
+              <p class="lab-desc">
+                粘贴 Markdown 自动智能分页，内置宣纸宋刻、瑞士网格、苹果备忘录、暗夜终端等 6 套博物馆级主题，支持 3:4 多图批量直出 1080px 无损 PNG。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">3:4 自动多页分页</span>
+                <span class="tag">6 套无水印主题</span>
+                <span class="tag tag-accent">1080p 批量导出 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">自媒体零废话出图神器</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Lab 12: Pomodoro Pet (DeskCove Web Lite) -->
+          <a class="lab-card" href="apps/pomodoro-pet/index.html">
+            <div class="lab-art">
+              <svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="560" height="220" fill="#211D1A"/>
+                <!-- Sunset window pane -->
+                <rect x="300" y="24" width="200" height="112" rx="4" fill="#C97C56" stroke="#3D342D" stroke-width="4"/>
+                <rect x="300" y="24" width="200" height="58" fill="#8B5A5A" opacity="0.65"/>
+                <line x1="400" y1="24" x2="400" y2="136" stroke="#3D342D" stroke-width="4"/>
+                <line x1="300" y1="80" x2="500" y2="80" stroke="#3D342D" stroke-width="4"/>
+                <!-- Warm wooden desk -->
+                <rect x="0" y="144" width="560" height="76" fill="#6F4D36"/>
+                <rect x="0" y="144" width="560" height="8" fill="#8C6347"/>
+                <!-- Pixel calico cat silhouette -->
+                <g fill="#F4EDE1">
+                  <rect x="148" y="114" width="44" height="32"/>
+                  <rect x="152" y="96" width="32" height="22"/>
+                  <rect x="152" y="88" width="8" height="8"/>
+                  <rect x="176" y="88" width="8" height="8"/>
+                </g>
+                <rect x="152" y="96" width="12" height="10" fill="#D4763E"/>
+                <rect x="174" y="118" width="16" height="14" fill="#3B312B"/>
+                <rect x="160" y="105" width="4" height="4" fill="#231E1B"/>
+                <rect x="172" y="105" width="4" height="4" fill="#231E1B"/>
+                <!-- Warm desk mug & timer pill -->
+                <rect x="228" y="124" width="24" height="22" fill="#EAE3D6"/>
+                <rect x="252" y="130" width="6" height="10" fill="none" stroke="#EAE3D6" stroke-width="3"/>
+                <rect x="44" y="156" width="144" height="40" rx="8" fill="rgba(26,22,19,0.85)" stroke="rgba(244,237,225,0.2)"/>
+                <text x="64" y="182" fill="#F5EADB" font-family="SF Mono, Consolas, monospace" font-size="18" font-weight="600">25:00</text>
+                <text x="132" y="180" fill="#E3A15D" font-family="SF Mono, Consolas, monospace" font-size="11">FISH +12</text>
+              </svg>
+              <span class="lab-index lab-index--dark">LAB 12</span>
+              <span class="lab-live-pill lab-live-pill--dark"><span class="lab-live-dot"></span>DeskCove 轻网页版</span>
+            </div>
+            <div class="lab-body">
+              <div class="lab-kicker">POMODORO PET · PIXEL CAT STUDY DESK</div>
+              <h3 class="lab-title">像素小猫陪学番茄钟（浏览器免下载版）</h3>
+              <p class="lab-desc">
+                纯 Canvas 绘制的 160×100 复古像素书桌与三花小猫，支持三套窗景切换、摸猫呼噜音效，完成专注赚小鱼干解锁 12 件像素书桌摆件并生成打卡卡。
+              </p>
+              <div class="lab-tags">
+                <span class="tag">12 件可解锁摆件</span>
+                <span class="tag">三套窗外光影</span>
+                <span class="tag tag-accent">3:4 陪学打卡卡 PNG</span>
+              </div>
+              <div class="lab-foot">
+                <span class="lab-share-note">零图片资源 · 摸猫可互动</span>
+                <span class="lab-launch">
+                  立即进入
+                  <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Secondary Shelf: 7 Practical Zero-Upload Utilities -->
+    <section id="utility-shelf" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-bar"></span>
+              <span>UTILITY SHELF · 同源零上传效率工具架</span>
+            </div>
+            <h2 class="section-title">歇完再干活：7 款开箱即用的纯本地实用工具</h2>
+          </div>
+          <p class="section-note">
+            同样坚持零上传、零注册、无水印套路。敏感发票、身份证件与字幕素材仅在当前浏览器内存中完成处理。
+          </p>
+        </div>
+
+        <div class="shelf-wrap">
+          <div class="tools-grid">
+            <a class="tool-tile" data-tool-file="invoice-xml-check.html" href="../StudioWebsite_CloudflarePages/tools/invoice-xml-check.html">
+              <div>
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+                </div>
+                <h3 class="tool-tile-name">数电票 XML 解析查重</h3>
+                <p class="tool-tile-desc">批量提取发票号与税额、自动标红重复报销、直出 CSV。</p>
+              </div>
+              <span class="tool-tile-link">OPEN TOOL -&gt;</span>
+            </a>
+
+            <a class="tool-tile" data-tool-file="image-privacy.html" href="../StudioWebsite_CloudflarePages/tools/image-privacy.html">
+              <div>
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </div>
+                <h3 class="tool-tile-name">图片去 EXIF 与批量压缩</h3>
+                <p class="tool-tile-desc">彻底清除照片 GPS 与机型信息，本地转 WebP / JPG。</p>
+              </div>
+              <span class="tool-tile-link">OPEN TOOL -&gt;</span>
+            </a>
+
+            <a class="tool-tile" data-tool-file="watermark-studio.html" href="../StudioWebsite_CloudflarePages/tools/watermark-studio.html">
+              <div>
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                </div>
+                <h3 class="tool-tile-name">证件防盗平铺水印器</h3>
+                <p class="tool-tile-desc">身份证与营业执照离线加斜向防盗字样，绝不上传云端。</p>
+              </div>
+              <span class="tool-tile-link">OPEN TOOL -&gt;</span>
+            </a>
+
+            <a class="tool-tile" data-tool-file="id-photo-maker.html" href="../StudioWebsite_CloudflarePages/tools/id-photo-maker.html">
+              <div>
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 19a5 5 0 0 1 10 0"/></svg>
+                </div>
+                <h3 class="tool-tile-name">证件照换底与 8 拼排版</h3>
+                <p class="tool-tile-desc">内置一寸二寸考公标准尺寸，免费换底导出冲印排版图。</p>
+              </div>
+              <span class="tool-tile-link">OPEN TOOL -&gt;</span>
+            </a>
+
+            <a class="tool-tile" data-tool-file="excel-csv-cleaner.html" href="../StudioWebsite_CloudflarePages/tools/excel-csv-cleaner.html">
+              <div>
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+                </div>
+                <h3 class="tool-tile-name">CSV 乱码修复与脏表清洗</h3>
+                <p class="tool-tile-desc">专治中文 Excel 打开乱码，自动去重、统一日期金额格式。</p>
+              </div>
+              <span class="tool-tile-link">OPEN TOOL -&gt;</span>
+            </a>
+
+            <a class="tool-tile" data-tool-file="subtitle-toolkit.html" href="../StudioWebsite_CloudflarePages/tools/subtitle-toolkit.html">
+              <div>
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h4M13 15h4M7 11h10"/></svg>
+                </div>
+                <h3 class="tool-tile-name">SRT / VTT 字幕双语拆分</h3>
+                <p class="tool-tile-desc">支持毫秒级时间轴平移校准、双语轨拆分与语速预警。</p>
+              </div>
+              <span class="tool-tile-link">OPEN TOOL -&gt;</span>
+            </a>
+
+            <a class="tool-tile" data-tool-file="qrcode-studio.html" href="../StudioWebsite_CloudflarePages/tools/qrcode-studio.html">
+              <div>
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+                </div>
+                <h3 class="tool-tile-name">零追踪永久二维码生成</h3>
+                <p class="tool-tile-desc">纯前端直出矢量 SVG 与高清 PNG，绝无 7 天过期活码套路。</p>
+              </div>
+              <span class="tool-tile-link">OPEN TOOL -&gt;</span>
+            </a>
+
+            <a class="tool-tile tool-tile--studio" id="studioHomeLink" href="../StudioWebsite_CloudflarePages/index.html">
+              <div>
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </div>
+                <h3 class="tool-tile-name">小沭工具工坊 · 桌面软件站</h3>
+                <p class="tool-tile-desc">探索 BillCraft 票据、SubCraft 字幕与 DocForge 离线桌面软件。</p>
+              </div>
+              <span class="tool-tile-link">VISIT STUDIO -&gt;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="about-lab" class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span class="footer-strong">数字治愈与效率实验室 · XiaoShu Lab</span>
+        <span> — 独立开发者自建 · 纯浏览器运行 · 零广告零登录</span>
+      </div>
+      <div class="mono" id="footerDomainMark">XIAOSHU LAB · PURE CLIENT-SIDE</div>
+    </div>
+  </footer>
+
+  <script src="assets/site-config.js"></script>
+  <script>
+    (function hydratePortalLinks() {
+      var cfg = window.XIAOSHU_LAB_CONFIG || {};
+      var base = cfg.resolvedToolsBase || "../StudioWebsite_CloudflarePages/tools/";
+      var tiles = document.querySelectorAll("[data-tool-file]");
+      for (var i = 0; i < tiles.length; i++) {
+        var file = tiles[i].getAttribute("data-tool-file");
+        tiles[i].setAttribute("href", base + file);
+      }
+      var studioLink = document.getElementById("studioHomeLink");
+      if (studioLink && cfg.resolvedStudioHome) {
+        studioLink.setAttribute("href", cfg.resolvedStudioHome);
+      }
+      var guidesLink = document.getElementById("guidesNavLink");
+      if (guidesLink && cfg.resolvedGuidesHome) {
+        guidesLink.setAttribute("href", cfg.resolvedGuidesHome);
+      }
+      var mark = document.getElementById("footerDomainMark");
+      if (mark && cfg.domainLabel) {
+        mark.textContent = cfg.domainLabel + " · PURE CLIENT-SIDE";
+      }
+    })();
+  </script>
+</body>
+</html>

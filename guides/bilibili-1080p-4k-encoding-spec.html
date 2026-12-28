@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B 站 1080P / 4K 投稿码率、防二压触发条件与压制参数速查 · 小沭实用速查库</title>
+  <meta name="description" content="解决 B 站（Bilibili）投稿视频被二压糊成马赛克的核心参数指南：1080P/60fps 与真 4K（窄边 &gt;= 1600px）触发阈值、推荐码率区间、Rec.709 色彩空间与 AAC 音频标准。">
+  <meta name="keywords" content="B站投稿码率参数,B站4K触发条件,B站二压防糊设置,B站1080P压制参数,FFmpeg压制B站视频">
+  <link rel="canonical" href="https://lr-shur.github.io/guides/bilibili-1080p-4k-encoding-spec.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="小沭工具工坊 · XiaoShu Studio">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="B 站 1080P / 4K 投稿码率、防二压触发条件与压制参数速查">
+  <meta property="og:description" content="解决 B 站（Bilibili）投稿视频被二压糊成马赛克的核心参数指南：1080P/60fps 与真 4K（窄边 &gt;= 1600px）触发阈值、推荐码率区间、Rec.709 色彩空间与 AAC 音频标准。">
+  <meta property="og:url" content="https://lr-shur.github.io/guides/bilibili-1080p-4k-encoding-spec.html">
+  <link rel="stylesheet" href="./guides.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "B 站 1080P / 4K 投稿码率、防二压触发条件与压制参数速查",
+  "description": "解决 B 站（Bilibili）投稿视频被二压糊成马赛克的核心参数指南：1080P/60fps 与真 4K（窄边 >= 1600px）触发阈值、推荐码率区间、Rec.709 色彩空间与 AAC 音频标准。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "author": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lr-shur.github.io/guides/bilibili-1080p-4k-encoding-spec.html"
+  },
+  "articleSection": "音视频与自媒体规格",
+  "keywords": "B站投稿码率参数,B站4K触发条件,B站二压防糊设置,B站1080P压制参数,FFmpeg压制B站视频"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "为什么我上传的电脑录屏教程在 B 站看文字发糊，改 4K 上传就清晰很多？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "B 站普通 1080P 通道给非高码率用户的下发码率偏保守，文字和细线最容易产生色度抽样损失；升格为 3840x2160 后会走 4K / 高码率转码档位，分配到的码率池大幅提升，连非大会员看降采样后的 1080P 观感也会更好。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "视频上传后色彩发灰、对比度变淡是什么原因？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "常见于未写入 Rec.709 色彩标签（colorspace/color_trc）或误用了 Full Range（pc）而非 Limited/TV Range，亦或是手机拍摄了 HDR（HLG/Dolby Vision）素材未先做 SDR Rec.709 色彩空间转换。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "B 站投稿做软字幕（CC 字幕）还是硬压制字幕好？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "知识区、软件教程与播客切片强烈建议硬压制一套精校美观的底栏主字幕（保证在所有端与转发切片中样式一致且一眼能看），如果是双语教程可额外上传一份标准 SRT 作为可选 CC 字幕。"
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://lr-shur.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "实用速查百科",
+      "item": "https://lr-shur.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "B 站 1080P/4K 压制参数速查",
+      "item": "https://lr-shur.github.io/guides/bilibili-1080p-4k-encoding-spec.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2.2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">GUIDES · 实用速查库</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/">治愈实验室</a>
+        <a class="nav-link is-active" href="./index.html">速查百科 (25)</a>
+        <a class="nav-link" href="/studio/#web-tools">零上传工具 (7)</a>
+        <a class="nav-link" href="/studio/#software">离线桌面软件</a>
+        <a class="nav-link" href="/studio/#b2b-services">定制交付</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html">实用速查百科</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html#media-creator">音视频与自媒体规格</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>B 站 1080P/4K 压制参数速查</span>
+      </nav>
+
+      <header class="guide-hero">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>GUIDE 17 · 音视频与自媒体规格</span>
+        </div>
+        <h1>B 站 1080P / 4K 投稿码率、防二压触发条件与压制参数速查</h1>
+        <p class="guide-lead">辛苦剪完的高清软件教程、游戏实录或 Vlog，上传 B 站后一播放就满屏色块和模糊拖影，本质原因是触发了平台的低码率二压策略。本页总结当前 B 站 1080P 与 4K 通道的关键参数与防糊技巧。</p>
+        <div class="meta-row">
+          <span class="badge badge--emerald">已核验 2026 标准</span>
+          <span class="badge">4 分钟速查</span>
+          <span>更新日期：2026-12-22</span>
+          <span>整理：小沭工具工坊编辑部</span>
+        </div>
+        <div class="facts-strip">
+          <div class="fact-cell">
+            <div class="fact-label">触发 4K 通道硬条件</div>
+            <div class="fact-value">视频短边像素 &gt;= 1600 px（推荐 3840x2160）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">4K 推荐导出码率</div>
+            <div class="fact-value">20 – 30 Mbps（上限 &lt;= 60 Mbps）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">1080P 推荐导出码率</div>
+            <div class="fact-value">6 – 9 Mbps（高动态画面直接升 4K）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">色彩与音频标准</div>
+            <div class="fact-value">Rec.709 / YUV420P / AAC 320kbps 48kHz</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="article-layout">
+        <article class="article-body">
+          <section id="bili-spec-table" class="content-section">
+            <h2>一、B 站 1080P 与 4K 投稿压制参数对照表</h2>
+            <p>许多资深 UP 主即便是 1080P 录屏，也会在导出时无损/超分放大到 4K（3840x2160）投稿，目的是让平台分配更高码率通道，显著提升软件代码、文字 UI 与暗部细节的清晰度。</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>参数项</th><th>1080P 常规通道</th><th>4K 高码率通道（画质党强烈推荐）</th></tr></thead>
+                <tbody>
+                  <tr><td>分辨率</td><td>1920 x 1080（16:9）</td><td>3840 x 2160（16:9）；触发门槛为短边 &gt;= 1600 px</td></tr>
+                  <tr><td>帧率 (FPS)</td><td>30 fps 或 60 fps（严格保持与源素材一致，不乱插帧）</td><td>30 / 60 fps（最高支持 120 fps）</td></tr>
+                  <tr><td>视频编码</td><td>H.264 (AVC) 或 H.265 (HEVC)</td><td>H.264 / x264 或 H.265 / x265（MP4 容器封装）</td></tr>
+                  <tr><td>建议码率</td><td>6,000 – 9,000 kbps（6–9 Mbps）</td><td>20,000 – 30,000 kbps（20–30 Mbps，峰值勿超 60 Mbps）</td></tr>
+                  <tr><td>像素格式与色域</td><td>yuv420p / 8-bit / Rec.709</td><td>yuv420p（8-bit）或 yuv420p10le（10-bit 防色彩断层）/ Rec.709</td></tr>
+                  <tr><td>关键帧间隔 (GOP)</td><td>固定 2 秒（30fps 设 60，60fps 设 120）</td><td>固定 2 秒，同时开启 faststart（moov 前置）</td></tr>
+                  <tr><td>音频规格</td><td>AAC-LC / 320 kbps / 48 kHz / Stereo 双声道</td><td>AAC-LC / 320 kbps / 48 kHz / Stereo 双声道</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="ffmpeg-bili" class="content-section">
+            <h2>二、FFmpeg 一键按 B 站标准压制模板（纯 CPU x264 高画质）</h2>
+            <p>如果剪辑软件导出码率虚高或体积超大，可用下方 FFmpeg 命令做 CRF 恒定质量压制，同等体积下比硬件编码锐利得多：</p>
+            <div class="code-box">
+              <div class="code-head">
+                <span>FFmpeg B 站标准压制命令</span>
+                <button class="copy-btn" type="button">复制内容</button>
+              </div>
+              <pre><code># 方案 A：标准 1080P 高画质压制（CRF 18，Rec.709 色域标记，防止发灰偏色）
+ffmpeg -i input.mp4 -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
+  -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+  -g 60 -c:a aac -b:a 320k -ar 48000 -movflags +faststart output_1080p_bili.mp4
+
+# 方案 B：1080P 录屏教程升格 4K 防二压（Lanczos 锐利缩放，文字代码极清晰）
+ffmpeg -i screen_1080p.mp4 -vf &quot;scale=3840:2160:flags=lanczos&quot; \
+  -c:v libx264 -preset medium -crf 18 -maxrate 30M -bufsize 60M -pix_fmt yuv420p \
+  -c:a aac -b:a 320k -ar 48000 -movflags +faststart output_4k_bili.mp4</code></pre>
+            </div>
+          </section>
+          <section id="faq" class="content-section">
+            <h2>高频问答与实操排坑 (FAQ)</h2>
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>为什么我上传的电脑录屏教程在 B 站看文字发糊，改 4K 上传就清晰很多？</summary>
+                <div class="faq-answer">B 站普通 1080P 通道给非高码率用户的下发码率偏保守，文字和细线最容易产生色度抽样损失；升格为 3840x2160 后会走 4K / 高码率转码档位，分配到的码率池大幅提升，连非大会员看降采样后的 1080P 观感也会更好。</div>
+              </details>
+              <details class="faq-item">
+                <summary>视频上传后色彩发灰、对比度变淡是什么原因？</summary>
+                <div class="faq-answer">常见于未写入 Rec.709 色彩标签（colorspace/color_trc）或误用了 Full Range（pc）而非 Limited/TV Range，亦或是手机拍摄了 HDR（HLG/Dolby Vision）素材未先做 SDR Rec.709 色彩空间转换。</div>
+              </details>
+              <details class="faq-item">
+                <summary>B 站投稿做软字幕（CC 字幕）还是硬压制字幕好？</summary>
+                <div class="faq-answer">知识区、软件教程与播客切片强烈建议硬压制一套精校美观的底栏主字幕（保证在所有端与转发切片中样式一致且一眼能看），如果是双语教程可额外上传一份标准 SRT 作为可选 CC 字幕。</div>
+              </details>
+            </div>
+          </section>
+          <section id="recommended-tools" class="cta-panel">
+            <h2>配套零上传在线工具与离线桌面软件</h2>
+            <p class="cta-sub">上述规格与排坑步骤可直接搭配小沭工具工坊同源工具使用：数据均在本地处理，零云端上传，免费工具即开即用。</p>
+            <div class="cta-grid">
+              <a class="cta-card" href="/studio/#subcraft">
+                <div>
+                  <span class="badge badge--accent">¥19.9 一次买断</span>
+                  <div class="cta-card-title">SubCraft 离线字幕工坊（内置 FFmpeg 商业字幕硬压制）</div>
+                  <p class="cta-card-desc">纯本地 Faster-Whisper 识词 + 波形精校 + 6 套高质感样式一键硬压成片。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/tools/subtitle-toolkit.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">SRT / VTT 字幕校准与双语拆分工具</div>
+                  <p class="cta-card-desc">浏览器本地修正时间轴偏移、拆分中英双语轨并导出干净 SRT。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/studio/#b2b-services">
+                <div>
+                  <span class="badge badge--emerald">免费试做 1 分钟</span>
+                  <div class="cta-card-title">视频与课程双语字幕精校代交付</div>
+                  <p class="cta-card-desc">不想自己折腾压制与校对？直接发素材，按成品交付成片与 SRT/ASS 源文件。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+            </div>
+          </section>
+          <section class="related-section" aria-label="同专题延伸速查">
+            <h2>延伸速查指南</h2>
+            <div class="related-grid">
+              <a class="related-card" href="./ffmpeg-offline-audio-subtitle-commands.html">
+                <div class="related-code">GUIDE 19 · 音视频与自媒体规格</div>
+                <div class="related-title">FFmpeg 本地离线抽音频、烧录硬字幕与无损剪辑常用命令速查</div>
+              </a>
+              <a class="related-card" href="./srt-webvtt-subtitle-cps-guide.html">
+                <div class="related-code">GUIDE 18 · 音视频与自媒体规格</div>
+                <div class="related-title">SRT 与 WebVTT 字幕时间轴格式差异解析及广播级 CPS 语速标准</div>
+              </a>
+              <a class="related-card" href="./xiaohongshu-3x4-9x16-safezone.html">
+                <div class="related-code">GUIDE 16 · 音视频与自媒体规格</div>
+                <div class="related-title">小红书 3:4 图文封面与 9:16 竖屏视频最佳分辨率及 UI 安全区规范</div>
+              </a>
+              <a class="related-card" href="./free-commercial-chinese-fonts-2026.html">
+                <div class="related-code">GUIDE 20 · 音视频与自媒体规格</div>
+                <div class="related-title">2026 无版权免费可商用中文字体白名单与授权避坑对照表</div>
+              </a>
+            </div>
+          </section>
+        </article>
+
+        <aside class="sidebar" aria-label="页内导航与快捷工具">
+          <div class="side-box">
+            <h2 class="side-title">本页目录</h2>
+            <ul class="toc-list">
+            <li><a href="#bili-spec-table">一、B 站 1080P 与 4K 投稿压制参数对照表</a></li>
+            <li><a href="#ffmpeg-bili">二、FFmpeg 一键按 B 站标准压制模板（纯 CPU x264 高画质）</a></li>
+            <li><a href="#faq">高频问答 (FAQ)</a></li>
+            <li><a href="#recommended-tools">配套零上传工具</a></li>
+            </ul>
+          </div>
+          <div class="side-box side-cta">
+            <h2 class="side-title">直接动手处理</h2>
+            <p>纯本地 Faster-Whisper 识词 + 波形精校 + 6 套高质感样式一键硬压成片。</p>
+            <a class="side-btn" href="/studio/#subcraft">打开：SubCraft 离线字幕工坊（内置 FFmpeg 商业字幕硬压制）</a>
+          </div>
+          <div class="side-box">
+            <h2 class="side-title">全站速查分类</h2>
+            <ul class="toc-list">
+              <li><a href="./index.html#tax-invoice">01 · 财税与票据速查 (5)</a></li>
+              <li><a href="./index.html#photo-privacy">02 · 证件照与图片隐私 (5)</a></li>
+              <li><a href="./index.html#office-data">03 · 办公表格与编码排坑 (5)</a></li>
+              <li><a href="./index.html#media-creator">04 · 音视频与自媒体规格 (5)</a></li>
+              <li><a href="./index.html#dev-2027">05 · 程序员与 2027 效率 (5)</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>小沭工具工坊 · XiaoShu Studio</strong> — 纯本地离线软件、零上传浏览器工具与常青效率速查库 · 零外部 CDN · 零追踪广告
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">全部 25 篇速查指南</a>
+        <a href="/studio/#web-tools">7 款免费工具</a>
+        <a href="/studio/#software">桌面软件买断</a>
+        <a href="./sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.copy-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          var btn = this;
+          var pre = btn.closest('.code-box').querySelector('pre');
+          if (!pre) return;
+          var text = pre.innerText || pre.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

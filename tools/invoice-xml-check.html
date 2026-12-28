@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数电票 XML 纯浏览器本地解析与去重查验器 · 小沭工具工坊</title>
+  <meta name="description" content="免费纯本地浏览器数电票 XML 解析与去重工具：断网可用，数据零上传云端，自动提取发票号码、开票日期、购销方、税额，标红重复发票与价税不平，一键导出 Excel 兼容 UTF-8-SIG CSV。">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/studio.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">XiaoShu Studio</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="../index.html#software">桌面软件</a>
+        <a class="nav-link is-active" href="invoice-xml-check.html">在线免费工具</a>
+        <a class="nav-link" href="../index.html#b2b-services">定制交付</a>
+        <a class="nav-link" href="../openclaw-guide.html">云端部署指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-sm btn-secondary btn-desktop-only" href="image-privacy.html">
+          切换 · 图片去 EXIF 工具
+        </a>
+        <button id="navToggle" class="nav-toggle" type="button" aria-label="切换导航菜单" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileNav" class="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-list">
+        <a class="nav-link" href="../index.html">返回工坊首页</a>
+        <a class="nav-link is-active" href="invoice-xml-check.html">数电票 XML 查验器</a>
+        <a class="nav-link" href="image-privacy.html">图片去 EXIF 压缩</a>
+        <a class="nav-link" href="../openclaw-guide.html">云端部署指南</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="tool-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="../index.html">小沭工具工坊</a>
+          <span>/</span>
+          <span>在线免费工具</span>
+          <span>/</span>
+          <span style="color: var(--ink);">数电票 XML 本地解析与去重查验器</span>
+        </nav>
+
+        <div class="tool-head-row">
+          <div class="tool-head-title">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              CLIENT-SIDE DOMPARSER · 断网可用 · 零上传
+            </div>
+            <h1>数电票 XML 本地解析与去重查验器</h1>
+            <p class="section-desc">
+              直接将中国全电/数电发票 <code>.xml</code> 文件拖入下方区域，浏览器原生 <code>DOMParser</code> 即时在本机提取字段、查重标红、核验价税勾稽并导出 Excel 无乱码 CSV。
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="badge badge--emerald">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              0 字节上传服务器
+            </span>
+            <span class="badge">兼容 UTF-8 / GB18030</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--first" style="padding-top: 0;">
+      <div class="container">
+        <!-- Dropzone Panel -->
+        <div class="tool-panel">
+          <div id="xmlDropzone" class="dropzone" tabindex="0" role="button" aria-label="点击或拖拽数电票 XML 文件到此区域">
+            <input id="xmlFileInput" type="file" accept=".xml,text/xml,application/xml" multiple hidden>
+            <div class="dropzone-icon">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div class="dropzone-title">将多张数电票 .xml 文件拖拽到此处，或点击选择文件</div>
+            <div class="dropzone-sub">全部文件仅在当前浏览器内存中解析，关闭页面即清空，支持一次拖入几十至上百张 XML</div>
+            <div class="dropzone-actions">
+              <button id="btnSelectXml" class="btn btn-primary btn-sm" type="button">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                选择本地 .xml 文件
+              </button>
+              <button id="btnLoadSamples" class="btn btn-secondary btn-sm" type="button">
+                <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                载入 4 张示例数电票体验
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Summary Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">
+                <span>已解析票据</span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div id="kpiCount" class="kpi-value num">0 张</div>
+              <div id="kpiCountSub" class="kpi-sub">等待拖入数电票 XML</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">
+                <span>有效价税合计（去重后）</span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div id="kpiValidTotal" class="kpi-value num">¥0.00</div>
+              <div id="kpiValidSub" class="kpi-sub">自动剔除重复发票金额</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">
+                <span>有效不含税 / 可抵扣税额</span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="16" y2="14"/></svg>
+              </div>
+              <div id="kpiTaxSum" class="kpi-value num">¥0.00</div>
+              <div id="kpiExclSub" class="kpi-sub num">不含税合计 ¥0.00</div>
+            </div>
+
+            <div id="kpiAlertCard" class="kpi-card">
+              <div class="kpi-label">
+                <span>重复与勾稽异常</span>
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div id="kpiAlerts" class="kpi-value num">0 项</div>
+              <div id="kpiAlertsSub" class="kpi-sub">查重与 |金额+税额-合计|≤0.02 核验</div>
+            </div>
+          </div>
+
+          <!-- Toolbar -->
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <div class="filter-pills" role="tablist" aria-label="状态筛选">
+                <button class="filter-pill is-active" type="button" data-filter="all">全部 (<span id="cntAll">0</span>)</button>
+                <button class="filter-pill" type="button" data-filter="ok">正常 (<span id="cntOk">0</span>)</button>
+                <button class="filter-pill" type="button" data-filter="alert">重复 / 异常 (<span id="cntAlert">0</span>)</button>
+              </div>
+              <input id="buyerCheckInput" class="input" type="text" placeholder="公司抬头核对（选填）" style="width: 205px;" aria-label="预期购买方公司抬头">
+              <input id="searchInput" class="input" type="search" placeholder="搜索销方 / 购方 / 发票号..." style="width: 210px;" aria-label="搜索已解析发票">
+            </div>
+
+            <div class="toolbar-group">
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-secondary); cursor: pointer;">
+                <input id="chkExcludeDup" type="checkbox" checked style="accent-color: var(--ink);">
+                导出时剔除重复票
+              </label>
+              <button id="btnExportCsv" class="btn btn-primary btn-sm" type="button" disabled>
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                导出 UTF-8-SIG CSV
+              </button>
+              <button id="btnClearAll" class="btn btn-secondary btn-sm" type="button" disabled>
+                清空
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>审计状态</th>
+                <th>开票日期</th>
+                <th>发票号码</th>
+                <th>销售方 / 主要项目</th>
+                <th>购买方名称</th>
+                <th class="th-num">不含税金额</th>
+                <th class="th-num">税额</th>
+                <th class="th-num">价税合计</th>
+                <th style="text-align: right;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="invoiceTableBody">
+              <tr>
+                <td colspan="9" class="empty-state">
+                  尚未载入数电票 XML 文件。拖拽文件到上方虚线框，或点击「载入 4 张示例数电票体验」立即查看解析、查重与价税勾稽演示。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Calm Understated Desktop Funnel -->
+        <div class="funnel-callout">
+          <div class="funnel-callout-text">
+            <strong>需要同时解析 PDF / OFD / XML、导出 4 表财务 Excel 或 A4 二合一拼版打印？</strong>
+            桌面离线版 BillCraft 票据工坊支持全格式混合拖入、费用自动归类、矢量 2-Up / 4-Up 省纸拼版打印与规则批量重命名（5 张免费试跑，¥19.9 终身买断）。
+          </div>
+          <a class="btn btn-secondary" href="../index.html#billcraft">
+            下载 Windows 离线桌面版 BillCraft 票据工坊
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Invoice Detail Modal -->
+  <div id="invoiceDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-dialog" style="max-width: 600px;">
+      <div class="modal-head">
+        <div>
+          <div id="detailModalType" class="eyebrow" style="margin-bottom: 4px;">数电票解析详情</div>
+          <h3 id="detailModalTitle" class="mono">发票详情</h3>
+        </div>
+        <button class="modal-close" type="button" data-modal-close aria-label="关闭详情">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="detailModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16"/>
+              <path d="M4 12h10"/>
+              <path d="M4 17h16"/>
+              <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+            </svg>
+          </span>
+          <span>小沭工具工坊</span>
+        </a>
+        <div class="footer-links">
+          <a href="../index.html">返回首页</a>
+          <a href="invoice-xml-check.html">数电票 XML 查验器</a>
+          <a href="image-privacy.html">图片去 EXIF 压缩</a>
+          <a href="../openclaw-guide.html">OpenClaw 部署指南</a>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>本页工具全部在浏览器本地运行，不发起任何文件上传请求</span>
+        <span>小沭工具工坊 · XiaoShu Studio</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/invoice-xml-tool.js"></script>
+</body>
+</html>

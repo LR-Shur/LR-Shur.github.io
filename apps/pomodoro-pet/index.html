@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>像素小猫陪学番茄钟（DeskCove 轻网页版） · XiaoShu Lab</title>
+  <meta name="description" content="免下载纯本地像素风桌面陪学番茄钟：三花像素小猫实时打盹、陪读、伸懒腰与吃小鱼干；完成专注赚小鱼干解锁 12 款温馨像素书桌摆件，支持柔和 WebAudio 呼噜与雨声及导出 3:4 陪学打卡卡 PNG。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --pp-bg: #F4EFE6;
+      --pp-card: #FCFBF7;
+      --pp-inset: #ECE6DA;
+      --pp-ink: #231F1B;
+      --pp-soft: #5C544B;
+      --pp-muted: #8B8175;
+      --pp-border: rgba(35, 31, 27, 0.11);
+      --pp-border-strong: rgba(35, 31, 27, 0.22);
+      --pp-accent: #C45B32;
+      --pp-accent-soft: rgba(196, 91, 50, 0.12);
+      --pp-sage: #3D6B55;
+      --pp-sage-soft: rgba(61, 107, 85, 0.12);
+      --pp-gold: #B07C2E;
+    }
+
+    body {
+      background: var(--pp-bg);
+      color: var(--pp-ink);
+      min-height: 100vh;
+    }
+
+    .pp-topbar {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 18px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pp-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--pp-border-strong);
+      background: var(--pp-card);
+      color: var(--pp-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .pp-pill:hover { border-color: var(--pp-ink); }
+
+    .pp-pill.is-accent {
+      background: var(--pp-ink);
+      border-color: var(--pp-ink);
+      color: #F6F4EF;
+    }
+
+    .pp-pill.is-fish {
+      background: #FAF1DF;
+      border-color: rgba(176, 124, 46, 0.38);
+      color: #7D5317;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .pp-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pp-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 8px 24px 64px;
+    }
+
+    .pp-header {
+      padding: 10px 0 18px;
+      border-bottom: 1px solid var(--pp-border);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pp-title {
+      margin: 8px 0 4px;
+      font-size: clamp(23px, 3.2vw, 33px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .pp-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--pp-soft);
+    }
+
+    .desk-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.88fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .pp-card {
+      background: var(--pp-card);
+      border: 1px solid var(--pp-border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(35, 31, 27, 0.03), 0 12px 32px rgba(35, 31, 27, 0.05);
+      margin-bottom: 20px;
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--pp-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--pp-muted);
+      text-transform: uppercase;
+      flex-wrap: wrap;
+    }
+
+    /* Pixel Stage Frame */
+    .pixel-stage-frame {
+      background: #28231E;
+      border-radius: 14px;
+      padding: 10px;
+      border: 1px solid rgba(35, 31, 27, 0.25);
+      position: relative;
+    }
+
+    #deskCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+
+    .stage-overlay-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .scene-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-chip {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--pp-border-strong);
+      background: var(--pp-bg);
+      color: var(--pp-soft);
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 140ms;
+    }
+
+    .mini-chip:hover { border-color: var(--pp-ink); color: var(--pp-ink); }
+
+    .mini-chip.is-active {
+      background: var(--pp-ink);
+      border-color: var(--pp-ink);
+      color: #F6F4EF;
+    }
+
+    .cat-status-line {
+      font-size: 12.5px;
+      color: var(--pp-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pp-sage);
+    }
+
+    /* Timer Chassis */
+    .timer-display-box {
+      background: #1F1D1A;
+      color: #F6F1E7;
+      border-radius: 15px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+
+    .timer-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(246, 241, 231, 0.65);
+      margin-bottom: 8px;
+    }
+
+    .timer-digits {
+      font-family: var(--font-mono);
+      font-size: clamp(46px, 6vw, 62px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      text-align: center;
+      margin: 6px 0 12px;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 0%;
+      background: #E07B4B;
+      border-radius: 99px;
+      transition: width 250ms linear;
+    }
+
+    .timer-actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .t-btn {
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F6F1E7;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 150ms;
+    }
+
+    .t-btn:hover { background: rgba(255, 255, 255, 0.15); }
+
+    .t-btn.is-primary {
+      background: #D6693B;
+      border-color: #D6693B;
+      color: #FFFFFF;
+    }
+
+    .t-btn.is-primary:hover { background: #E37748; }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--pp-border-strong);
+      background: var(--pp-bg);
+      text-align: left;
+      transition: all 150ms;
+    }
+
+    .mode-btn:hover { border-color: var(--pp-ink); }
+
+    .mode-btn.is-active {
+      background: var(--pp-ink);
+      border-color: var(--pp-ink);
+      color: #F6F4EF;
+    }
+
+    .mode-btn-title {
+      font-size: 13px;
+      font-weight: 600;
+      display: block;
+    }
+
+    .mode-btn-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0.72;
+      display: block;
+    }
+
+    .task-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--pp-border-strong);
+      background: #FFFFFF;
+      font-size: 13.5px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .task-input:focus { border-color: var(--pp-ink); }
+
+    /* Audio & Pet Controls */
+    .audio-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px dashed var(--pp-border-strong);
+    }
+
+    /* Stats Strip */
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-tile {
+      background: var(--pp-bg);
+      border: 1px solid var(--pp-border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--pp-muted);
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* 12 Cozy Desk Decorations Shop */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .decor-item {
+      border: 1.5px solid var(--pp-border);
+      border-radius: 13px;
+      padding: 12px;
+      background: var(--pp-bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 150ms var(--ease-out);
+    }
+
+    .decor-item.is-owned {
+      background: #FFFFFF;
+      border-color: rgba(61, 107, 85, 0.35);
+    }
+
+    .decor-item.is-placed {
+      border-color: var(--pp-sage);
+      background: #F4F9F6;
+    }
+
+    .decor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .decor-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .decor-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--pp-inset);
+      color: var(--pp-soft);
+    }
+
+    .decor-item.is-placed .decor-tag {
+      background: var(--pp-sage-soft);
+      color: var(--pp-sage);
+    }
+
+    .decor-desc {
+      font-size: 11.5px;
+      color: var(--pp-muted);
+      line-height: 1.45;
+    }
+
+    .decor-btn {
+      width: 100%;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--pp-border-strong);
+      background: var(--pp-card);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pp-ink);
+      transition: all 140ms;
+    }
+
+    .decor-btn:hover { border-color: var(--pp-ink); }
+
+    .decor-btn.is-buy {
+      background: var(--pp-ink);
+      border-color: var(--pp-ink);
+      color: #F6F4EF;
+    }
+
+    .decor-btn.is-buy:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--pp-ink);
+      color: #F6F4EF;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      transition: all 200ms var(--ease-out);
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .desk-layout { grid-template-columns: 1fr; }
+      .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .pp-topbar { padding: 14px 16px 8px; }
+      .pp-wrap { padding: 8px 16px 48px; }
+      .pp-card { padding: 16px; }
+      .shop-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="pp-topbar">
+    <div class="pp-bar-group">
+      <a class="pp-pill" href="../../index.html">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回实验室</span>
+      </a>
+      <span id="fishBalancePill" class="pp-pill is-fish">小鱼干 20</span>
+    </div>
+    <div class="pp-bar-group">
+      <button id="feedCatBtn" class="pp-pill" type="button">投喂小鱼干 (-5)</button>
+      <button id="topCheckinBtn" class="pp-pill is-accent" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>保存今日猫猫陪学打卡卡 (3:4 PNG)</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="pp-wrap">
+    <section class="pp-header">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-bar"></span>
+          <span>DESKCOVE LITE · PIXEL CAT STUDY POMODORO</span>
+        </div>
+        <h1 class="pp-title">像素小猫陪学番茄钟（免下载轻网页版）</h1>
+        <p class="pp-sub">打开浏览器即用的像素风书桌自习室：三花小猫陪你完成每一个专注番茄，赚取小鱼干装扮你的专属像素书桌。</p>
+      </div>
+    </section>
+
+    <div class="desk-layout">
+      <!-- Left: Pixel Art Study Desk Stage -->
+      <section class="pp-card" style="margin-bottom:0;">
+        <div class="card-kicker">
+          <span>COZY PIXEL DESK · 点击三花小猫可抚摸互动</span>
+          <span id="placedCountTag" class="mono">桌面摆件 0 / 12</span>
+        </div>
+
+        <div class="pixel-stage-frame">
+          <canvas id="deskCanvas" width="800" height="500" aria-label="像素小猫陪学书桌场景"></canvas>
+        </div>
+
+        <div class="stage-overlay-bar">
+          <div class="cat-status-line">
+            <span id="catStateDot" class="cat-dot"></span>
+            <span id="catStatusText">三花小猫正在书桌旁打盹，准备开始这一轮专注。</span>
+          </div>
+          <div class="scene-pills" id="windowSceneGroup">
+            <button class="mini-chip is-active" type="button" data-scene="day">晴日午后</button>
+            <button class="mini-chip" type="button" data-scene="sunset">橘子日落</button>
+            <button class="mini-chip" type="button" data-scene="rain">雨夜台灯</button>
+          </div>
+        </div>
+
+        <div class="stats-grid-4">
+          <div class="stat-tile">
+            <div class="stat-label">今日完成番茄</div>
+            <div id="statTodayCount" class="stat-val num">0 次</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">今日专注时长</div>
+            <div id="statTodayMins" class="stat-val num">0 分钟</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">累计总专注</div>
+            <div id="statTotalMins" class="stat-val num">0 分钟</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">已解锁摆件</div>
+            <div id="statUnlocked" class="stat-val num">0 / 12</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Drift-Free Pomodoro Controller -->
+      <section class="pp-card" style="margin-bottom:0;">
+        <div class="card-kicker">
+          <span>DRIFT-FREE POMODORO TIMER</span>
+          <span id="timerPhaseBadge">READY · 待机</span>
+        </div>
+
+        <div class="timer-display-box">
+          <div class="timer-top-row">
+            <span id="timerModeCaption">经典番茄 · 25 分钟</span>
+            <span id="timerRewardCaption">完成后 +25 小鱼干</span>
+          </div>
+          <div id="timerDigits" class="timer-digits num">25:00</div>
+          <div class="timer-track">
+            <div id="timerFill" class="timer-fill"></div>
+          </div>
+          <div class="timer-actions">
+            <button id="startPauseBtn" class="t-btn is-primary" type="button">开始陪学专注</button>
+            <button id="resetTimerBtn" class="t-btn" type="button">重置</button>
+            <button id="petCatBtn" class="t-btn" type="button">摸摸猫猫</button>
+          </div>
+        </div>
+
+        <label class="stat-label" for="studyTaskInput" style="display:block;margin-bottom:6px;">本轮专注任务（会印在陪学打卡卡上）</label>
+        <input id="studyTaskInput" class="task-input" type="text" maxlength="24" value="静心学习与深度工作" placeholder="如：高数刷题 / 背 50 个单词 / 写年度复盘">
+
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode-btn is-active" type="button" data-mode="25">
+            <span class="mode-btn-title">25 分钟 · 经典番茄</span>
+            <span class="mode-btn-sub">奖励 +25 小鱼干</span>
+          </button>
+          <button class="mode-btn" type="button" data-mode="45">
+            <span class="mode-btn-title">45 分钟 · 深度心流</span>
+            <span class="mode-btn-sub">奖励 +50 小鱼干</span>
+          </button>
+          <button class="mode-btn" type="button" data-mode="15">
+            <span class="mode-btn-title">15 分钟 · 轻量启动</span>
+            <span class="mode-btn-sub">奖励 +15 小鱼干</span>
+          </button>
+          <button class="mode-btn" type="button" data-mode="1">
+            <span class="mode-btn-title">1 分钟 · 体验演示</span>
+            <span class="mode-btn-sub">奖励 +10 小鱼干</span>
+          </button>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <button id="breakModeBtn" class="btn btn-secondary btn-sm" type="button" style="flex:1;">切换 5 分钟课间休息</button>
+          <button id="cardCheckinBtn" class="btn btn-primary btn-sm" type="button" style="flex:1;">生成今日打卡卡 PNG</button>
+        </div>
+
+        <div class="audio-row">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="soundToggleBtn" class="mini-chip is-active" type="button">柔和音效：开</button>
+            <button id="rainAudioBtn" class="mini-chip" type="button">轻柔雨声：关</button>
+            <button id="purrBtn" class="mini-chip" type="button">听猫猫呼噜</button>
+          </div>
+          <span class="stat-label">WebAudio 本地合成</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- 12 Cozy Pixel Desk Decorations Shop -->
+    <section class="pp-card" style="margin-top:22px;margin-bottom:0;">
+      <div class="card-kicker">
+        <span>COZY DESK DECORATION SHOP · 12 款可解锁像素桌面摆件（自动保存至本地）</span>
+        <span id="shopFishTag" class="mono">可用小鱼干：20</span>
+      </div>
+      <div id="shopGrid" class="shop-grid"></div>
+    </section>
+  </main>
+
+  <!-- 3:4 Study Check-in PNG Modal -->
+  <div id="exportModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="export-dialog">
+      <div class="export-dialog-head">
+        <h2 id="exportModalTitle" class="export-dialog-title">今日猫猫陪学打卡卡 (3:4 PNG)</h2>
+        <button id="closeModalBtn" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="exportPreviewImg" class="export-preview-img" alt="今日猫猫陪学打卡卡 PNG 预览">
+      </div>
+      <div class="export-dialog-foot">
+        <span class="export-hint">实时收录你的专属像素书桌与摆件布局</span>
+        <button id="downloadPngBtn" class="btn btn-primary btn-sm" type="button">保存 3:4 打卡卡 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "xiaoshu_pomodoro_pet_v1";
+
+      var MODES = {
+        "25": { label: "经典番茄 · 25 分钟", secs: 25 * 60, reward: 25, isBreak: false },
+        "45": { label: "深度心流 · 45 分钟", secs: 45 * 60, reward: 50, isBreak: false },
+        "15": { label: "轻量启动 · 15 分钟", secs: 15 * 60, reward: 15, isBreak: false },
+        "1":  { label: "体验演示 · 1 分钟",  secs: 60,      reward: 10, isBreak: false },
+        "5b": { label: "课间休息 · 5 分钟",  secs: 5 * 60,  reward: 0,  isBreak: true }
+      };
+
+      var DECOR_CATALOG = [
+        { id: "tea",       name: "陶瓷热茶杯", cost: 15, desc: "冒着像素热气的白瓷乌龙茶，陪伴晚自习。" },
+        { id: "pothos",    name: "绿萝盆栽",   cost: 20, desc: "垂落在窗台边的一抹青绿，看书累了抬头护眼。" },
+        { id: "lamp",      name: "暖黄台灯",   cost: 25, desc: "复古黄铜学习台灯，桌面亮起温柔暖光池。" },
+        { id: "yarn",      name: "陶土毛线球", cost: 20, desc: "放在桌角的毛线团，小猫休息时最爱拨弄。" },
+        { id: "calendar",  name: "日历撕页牌", cost: 20, desc: "挂在墙面的极简手撕日历，记录今日日期。" },
+        { id: "clock",     name: "像素小闹钟", cost: 25, desc: "博朗风双铃像素桌面钟，守住每轮番茄节奏。" },
+        { id: "succulent", name: "多肉小盆栽", cost: 25, desc: "胖乎乎的红陶盆多肉，摆在窗台沐浴阳光。" },
+        { id: "books",     name: "迷你小书架", cost: 30, desc: "桌面左侧彩脊书堆，给书桌添一份静谧书卷气。" },
+        { id: "candle",    name: "香薰蜡烛",   cost: 30, desc: "微微跳动的木质调烛火，营造沉浸式自习氛围。" },
+        { id: "painting",  name: "星空挂画",   cost: 35, desc: "原木画框像素山月小画，点亮书桌上方白墙。" },
+        { id: "vinyl",     name: "复古留声机", cost: 45, desc: "缓慢旋转的黑胶唱机，飘出细碎像素小音符。" },
+        { id: "maneki",    name: "招财猫摆件", cost: 50, desc: "坐在书堆顶上的迷你招财猫，祝你逢考必过。" }
+      ];
+
+      function getTodayKey() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      var state = {
+        fish: 20,
+        todayDate: getTodayKey(),
+        todayCount: 0,
+        todayMins: 0,
+        totalMins: 0,
+        unlocked: [],
+        placed: [],
+        scene: "day",
+        modeKey: "25",
+        task: "静心学习与深度工作",
+        soundOn: true,
+        rainOn: false
+      };
+
+      var timer = {
+        running: false,
+        remainingMs: MODES["25"].secs * 1000,
+        totalMs: MODES["25"].secs * 1000,
+        endAt: 0
+      };
+
+      // Cat mood: 'nap' | 'study' | 'stretch' | 'eat'
+      var catMood = "nap";
+      var tempMoodUntil = 0;
+      var tickFrame = 0;
+      var floatingPopups = []; // { x, y, text, life, color }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var s = JSON.parse(raw);
+          if (typeof s.fish === "number" && s.fish >= 0) state.fish = Math.floor(s.fish);
+          if (typeof s.totalMins === "number" && s.totalMins >= 0) state.totalMins = s.totalMins;
+          if (Array.isArray(s.unlocked)) state.unlocked = s.unlocked;
+          if (Array.isArray(s.placed)) state.placed = s.placed;
+          if (s.scene && (s.scene === "day" || s.scene === "sunset" || s.scene === "rain")) state.scene = s.scene;
+          if (typeof s.task === "string" && s.task.trim()) state.task = s.task;
+          if (s.todayDate === getTodayKey()) {
+            state.todayCount = s.todayCount || 0;
+            state.todayMins = s.todayMins || 0;
+          } else {
+            state.todayDate = getTodayKey();
+            state.todayCount = 0;
+            state.todayMins = 0;
+          }
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            fish: state.fish,
+            todayDate: getTodayKey(),
+            todayCount: state.todayCount,
+            todayMins: state.todayMins,
+            totalMins: state.totalMins,
+            unlocked: state.unlocked,
+            placed: state.placed,
+            scene: state.scene,
+            task: state.task
+          }));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      /* =====================================================================
+         WebAudio Cozy Sound Synthesizer (Zero External Audio Files)
+         ===================================================================== */
+
+      var audioCtx = null;
+      var rainNodes = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playChime() {
+        if (!state.soundOn) return;
+        var ctx = ensureAudio();
+        if (!ctx) return;
+        var notes = [523.25, 659.25, 783.99, 1046.5];
+        var now = ctx.currentTime;
+        notes.forEach(function (freq, idx) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.linearRampToValueAtTime(0.14, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.14 + 0.85);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.9);
+        });
+      }
+
+      function playSparkle() {
+        if (!state.soundOn) return;
+        var ctx = ensureAudio();
+        if (!ctx) return;
+        var now = ctx.currentTime;
+        [660, 880].forEach(function (f, i) {
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + i * 0.08);
+          g.gain.setValueAtTime(0.09, now + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.28);
+        });
+      }
+
+      function playPurr() {
+        if (!state.soundOn) return;
+        var ctx = ensureAudio();
+        if (!ctx) return;
+        var now = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var lfo = ctx.createOscillator();
+        var lfoGain = ctx.createGain();
+        var mainGain = ctx.createGain();
+        var filter = ctx.createBiquadFilter();
+
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(52, now);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(160, now);
+
+        lfo.type = "sine";
+        lfo.frequency.setValueAtTime(24, now);
+        lfoGain.gain.setValueAtTime(0.045, now);
+
+        mainGain.gain.setValueAtTime(0.001, now);
+        mainGain.gain.linearRampToValueAtTime(0.06, now + 0.2);
+        mainGain.gain.linearRampToValueAtTime(0.045, now + 0.9);
+        mainGain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(mainGain.gain);
+        osc.connect(filter);
+        filter.connect(mainGain);
+        mainGain.connect(ctx.destination);
+
+        osc.start(now);
+        lfo.start(now);
+        osc.stop(now + 1.5);
+        lfo.stop(now + 1.5);
+      }
+
+      function setRainAudio(enabled) {
+        state.rainOn = enabled;
+        document.getElementById("rainAudioBtn").textContent = enabled ? "轻柔雨声：开" : "轻柔雨声：关";
+        document.getElementById("rainAudioBtn").classList.toggle("is-active", enabled);
+
+        if (!enabled) {
+          if (rainNodes) {
+            try { rainNodes.src.stop(); } catch (e) { /* ignore */ }
+            rainNodes = null;
+          }
+          return;
+        }
+        var ctx = ensureAudio();
+        if (!ctx) return;
+        var bufLen = ctx.sampleRate * 2;
+        var buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+        var data = buf.getChannelData(0);
+        var last = 0;
+        for (var i = 0; i < bufLen; i++) {
+          var white = Math.random() * 2 - 1;
+          last = (last + 0.03 * white) / 1.03;
+          data[i] = last * 1.8;
+        }
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        var filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 900;
+        filter.Q.value = 0.6;
+        var gain = ctx.createGain();
+        gain.gain.value = 0.14;
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+        rainNodes = { src: src, gain: gain };
+      }
+
+      /* =====================================================================
+         Procedural Crisp Pixel-Art Renderer (160 x 100 Logical Grid -> 5x Scale)
+         ===================================================================== */
+
+      var PW = 160;
+      var PH = 100;
+      var SCALE = 5;
+      var pixCanvas = document.createElement("canvas");
+      pixCanvas.width = PW;
+      pixCanvas.height = PH;
+      var px = pixCanvas.getContext("2d");
+
+      var deskCanvas = document.getElementById("deskCanvas");
+      var dCtx = deskCanvas.getContext("2d");
+      dCtx.imageSmoothingEnabled = false;
+
+      function rect(x, y, w, h, color) {
+        px.fillStyle = color;
+        px.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+      }
+
+      function hasDecor(id) {
+        return state.placed.indexOf(id) !== -1;
+      }
+
+      function drawWindowAndWall(f) {
+        var isNight = state.scene === "rain";
+        var isSunset = state.scene === "sunset";
+
+        // Wall tones
+        var wallMain = isNight ? "#332E2B" : isSunset ? "#EDE1CF" : "#F1ECE1";
+        var wallShade = isNight ? "#2B2624" : isSunset ? "#E3D3BE" : "#E6E0D3";
+        rect(0, 0, PW, 68, wallMain);
+        rect(0, 62, PW, 6, wallShade);
+
+        // Window frame (x: 42..118, y: 8..54)
+        var wx = 44, wy = 8, ww = 72, wh = 44;
+        rect(wx - 3, wy - 3, ww + 6, wh + 6, isNight ? "#4A3B31" : "#8A6B52");
+        rect(wx - 2, wy - 2, ww + 4, wh + 4, isNight ? "#5D4B3E" : "#A68466");
+
+        // Sky inside window
+        if (isNight) {
+          rect(wx, wy, ww, wh, "#1A2233");
+          rect(wx, wy + 24, ww, 20, "#232D42");
+          // Moon & twinkling stars
+          rect(wx + 54, wy + 7, 6, 6, "#F6E7B4");
+          rect(wx + 56, wy + 7, 4, 4, "#1A2233");
+          var stars = [[12, 8], [26, 13], [40, 6], [62, 18], [18, 22]];
+          stars.forEach(function (st, idx) {
+            if ((f + idx * 3) % 10 > 2) rect(wx + st[0], wy + st[1], 1, 1, "#EAE4D3");
+          });
+          // Distant city roof silhouette
+          rect(wx, wy + 34, 18, 10, "#141A26");
+          rect(wx + 16, wy + 30, 14, 14, "#111621");
+          rect(wx + 32, wy + 35, 22, 9, "#141A26");
+          rect(wx + 52, wy + 31, 20, 13, "#111621");
+          // Warm tiny apartment lights
+          rect(wx + 20, wy + 34, 2, 2, "#E3B25C");
+          rect(wx + 58, wy + 35, 2, 2, "#E3B25C");
+          // Falling pixel rain streaks
+          for (var r = 0; r < 14; r++) {
+            var rx = wx + ((r * 13 + f * 2) % ww);
+            var ry = wy + ((r * 9 + f * 3) % (wh - 4));
+            rect(rx, ry, 1, 4, "rgba(182, 206, 232, 0.55)");
+          }
+        } else if (isSunset) {
+          rect(wx, wy, ww, 16, "#E39268");
+          rect(wx, wy + 16, ww, 14, "#F0B47B");
+          rect(wx, wy + 30, ww, 14, "#F7D39C");
+          // Setting sun
+          rect(wx + 28, wy + 24, 14, 10, "#FFF2C9");
+          // Drifting cloud
+          var cx1 = wx + ((f >> 1) % (ww - 16));
+          rect(cx1, wy + 10, 14, 4, "#F9D6B0");
+          rect(cx1 + 3, wy + 8, 8, 2, "#F9D6B0");
+          // Distant hills
+          rect(wx, wy + 37, ww, 7, "#9E6A58");
+          rect(wx + 8, wy + 34, 24, 3, "#9E6A58");
+          rect(wx + 44, wy + 35, 26, 2, "#9E6A58");
+        } else {
+          rect(wx, wy, ww, 24, "#A7CBE0");
+          rect(wx, wy + 24, ww, 20, "#CEE3EE");
+          // Clouds
+          var cxA = wx + ((f >> 2) % (ww - 18));
+          var cxB = wx + (((f >> 2) + 38) % (ww - 14));
+          rect(cxA, wy + 9, 16, 4, "#F9F8F3");
+          rect(cxA + 3, wy + 7, 10, 2, "#F9F8F3");
+          rect(cxB, wy + 18, 12, 3, "#F9F8F3");
+          // Distant green hills
+          rect(wx, wy + 37, ww, 7, "#82A68C");
+          rect(wx + 10, wy + 34, 22, 3, "#82A68C");
+          rect(wx + 42, wy + 35, 26, 2, "#6E9278");
+        }
+
+        // Window crossbars & sill
+        rect(wx + 35, wy, 2, wh, isNight ? "#5D4B3E" : "#A68466");
+        rect(wx, wy + 22, ww, 2, isNight ? "#5D4B3E" : "#A68466");
+        rect(wx - 5, wy + wh + 2, ww + 10, 4, isNight ? "#6D5747" : "#BC9B7A");
+      }
+
+      function drawDeskSurface() {
+        var isNight = state.scene === "rain";
+        // Wooden desk top (y: 66..100)
+        rect(0, 66, PW, 3, isNight ? "#8F6D4F" : "#C9A67E");
+        rect(0, 69, PW, 16, isNight ? "#7B5B40" : "#B9936B");
+        rect(0, 85, PW, 15, isNight ? "#644831" : "#9E7853");
+        // Subtle wood grain streaks
+        rect(14, 73, 28, 1, isNight ? "#6F5036" : "#AA845E");
+        rect(92, 78, 34, 1, isNight ? "#6F5036" : "#AA845E");
+        rect(48, 82, 22, 1, isNight ? "#6F5036" : "#AA845E");
+
+        // Open study notebook in front of cat (x: 68..96, y: 74..85)
+        rect(68, 75, 28, 11, "#7F6A56");
+        rect(69, 74, 13, 10, "#FAF6ED");
+        rect(82, 74, 13, 10, "#F3EDE0");
+        rect(81, 74, 1, 10, "#C7BFA9");
+        // Tiny ink lines on notebook
+        rect(71, 76, 8, 1, "#9B9387");
+        rect(71, 79, 9, 1, "#9B9387");
+        rect(71, 82, 6, 1, "#9B9387");
+        rect(84, 76, 8, 1, "#9B9387");
+        rect(84, 79, 7, 1, "#9B9387");
+        // Pencil beside notebook
+        rect(97, 79, 8, 2, "#D68A4A");
+        rect(105, 79, 2, 2, "#383430");
+      }
+
+      function drawDecorations(f) {
+        // 1. Calendar on left wall
+        if (hasDecor("calendar")) {
+          rect(14, 14, 16, 19, "#FCFBF7");
+          rect(14, 14, 16, 5, "#B9382C");
+          rect(13, 13, 18, 1, "#867D72");
+          rect(18, 22, 8, 2, "#231F1B");
+          rect(18, 25, 8, 2, "#231F1B");
+          rect(20, 28, 4, 2, "#C45B32");
+        }
+
+        // 2. Starry Mountain Painting on right wall
+        if (hasDecor("painting")) {
+          rect(128, 14, 22, 18, "#8A6A4E");
+          rect(130, 16, 18, 14, "#28364A");
+          rect(142, 18, 3, 3, "#F5DF9B");
+          rect(131, 25, 16, 5, "#3E5649");
+          rect(134, 23, 8, 2, "#3E5649");
+          rect(139, 24, 6, 2, "#4B6858");
+        }
+
+        // 3. Pothos hanging plant on left windowsill
+        if (hasDecor("pothos")) {
+          rect(45, 47, 10, 7, "#C26D47");
+          rect(44, 46, 12, 2, "#D67E56");
+          rect(46, 42, 8, 4, "#3F7351");
+          rect(43, 44, 4, 5, "#4E8B63");
+          rect(41, 49, 3, 6, "#3F7351");
+          rect(42, 55, 2, 4, "#4E8B63");
+          rect(53, 43, 4, 4, "#4E8B63");
+        }
+
+        // 4. Succulent on right windowsill
+        if (hasDecor("succulent")) {
+          rect(104, 48, 8, 6, "#B66242");
+          rect(103, 47, 10, 2, "#CC7452");
+          rect(105, 43, 6, 4, "#5E966C");
+          rect(107, 41, 2, 2, "#78B387");
+        }
+
+        // 5. Mini Bookshelf stack on far left of desk
+        if (hasDecor("books")) {
+          rect(8, 53, 18, 17, "#6E523C");
+          rect(9, 54, 16, 15, "#5A4230");
+          // Colorful books
+          rect(10, 56, 3, 13, "#B8533E");
+          rect(13, 58, 3, 11, "#4A7862");
+          rect(16, 55, 3, 14, "#D49B4B");
+          rect(19, 57, 3, 12, "#4C6480");
+          rect(22, 59, 2, 10, "#D9D2C4");
+        }
+
+        // 6. Maneki-Neko (Lucky Cat) sitting atop bookshelf or desk left
+        if (hasDecor("maneki")) {
+          var mx = hasDecor("books") ? 13 : 12;
+          var my = hasDecor("books") ? 44 : 60;
+          rect(mx, my + 2, 7, 7, "#FAF7F0");
+          rect(mx + 1, my, 2, 2, "#FAF7F0");
+          rect(mx + 4, my, 2, 2, "#FAF7F0");
+          rect(mx + 1, my + 5, 5, 1, "#C44234");
+          rect(mx + 2, my + 6, 3, 2, "#E3B24C");
+          // Waving paw
+          var pawY = (f % 8 < 4) ? my + 1 : my + 2;
+          rect(mx + 7, pawY, 2, 3, "#FAF7F0");
+          rect(mx + 2, my + 3, 1, 1, "#231F1B");
+          rect(mx + 4, my + 3, 1, 1, "#231F1B");
+        }
+
+        // 7. Retro Desk Lamp on right desk (casts warm light cone!)
+        if (hasDecor("lamp")) {
+          // Warm glow pool first
+          px.fillStyle = state.scene === "rain" ? "rgba(255, 214, 128, 0.22)" : "rgba(255, 214, 128, 0.12)";
+          px.beginPath();
+          px.moveTo(136, 52);
+          px.lineTo(116, 78);
+          px.lineTo(154, 78);
+          px.closePath();
+          px.fill();
+
+          // Base & brass arm
+          rect(136, 68, 12, 3, "#8F6B36");
+          rect(141, 52, 2, 16, "#B38A47");
+          rect(134, 46, 12, 6, "#3D5E4D");
+          rect(136, 44, 8, 2, "#B38A47");
+          rect(137, 52, 6, 2, "#FFF0B3");
+        }
+
+        // 8. Vinyl Record Player on left desk
+        if (hasDecor("vinyl")) {
+          rect(28, 63, 18, 9, "#8A5E3B");
+          rect(29, 61, 16, 3, "#252321");
+          rect(31, 61, 10, 2, "#141414");
+          rect(35, 61, 2, 1, "#C45B32");
+          rect(42, 61, 2, 4, "#C9C3B8");
+          // Floating pixel music note
+          var ny = 55 - (f % 8);
+          rect(36 + ((f >> 1) % 3), ny, 2, 2, "#C45B32");
+          rect(38 + ((f >> 1) % 3), ny - 2, 1, 3, "#C45B32");
+        }
+
+        // 9. Scented Candle
+        if (hasDecor("candle")) {
+          rect(112, 63, 7, 8, "#EAE2D3");
+          rect(113, 66, 5, 3, "#C45B32");
+          // Flickering flame
+          var flH = (f % 4 < 2) ? 3 : 2;
+          rect(115, 62 - flH, 1, flH, "#F5B841");
+          rect(115, 61, 1, 1, "#FFF7CC");
+        }
+
+        // 10. Retro Twin-Bell Alarm Clock
+        if (hasDecor("clock")) {
+          rect(50, 62, 10, 9, "#3D6B55");
+          rect(52, 64, 6, 5, "#FAF6EE");
+          rect(51, 60, 3, 2, "#C9A55A");
+          rect(56, 60, 3, 2, "#C9A55A");
+          rect(55, 65, 1, 2, "#231F1B");
+          rect(55, 66, 2, 1, "#C45B32");
+        }
+
+        // 11. Steaming Ceramic Tea Mug
+        if (hasDecor("tea")) {
+          rect(122, 65, 9, 9, "#F6F2E9");
+          rect(131, 67, 2, 5, "#F6F2E9");
+          rect(131, 68, 1, 3, state.scene === "rain" ? "#7B5B40" : "#B9936B");
+          rect(123, 65, 7, 2, "#8A5F36");
+          // Rising pixel steam
+          var sy1 = 62 - (f % 5);
+          var sy2 = 60 - ((f + 2) % 5);
+          rect(125, sy1, 1, 2, "rgba(255,255,255,0.68)");
+          rect(128, sy2, 1, 2, "rgba(255,255,255,0.58)");
+        }
+
+        // 12. Terracotta Yarn Ball on front-left desk
+        if (hasDecor("yarn")) {
+          rect(24, 78, 8, 7, "#C85F39");
+          rect(25, 77, 6, 9, "#C85F39");
+          rect(26, 79, 4, 1, "#E07F58");
+          rect(25, 82, 5, 1, "#9E4222");
+          rect(32, 84, 5, 1, "#C85F39");
+          rect(37, 83, 2, 1, "#C85F39");
+        }
+      }
+
+      function drawCalicoCat(f) {
+        // Calico palette: white base #FAF6EE, orange patches #D97A3A, dark charcoal #342E2A, pink ears/nose #E8A09A
+        var cx = 74;
+        var cy = 54;
+        var activeMood = Date.now() < tempMoodUntil ? catMood : (timer.running ? "study" : "nap");
+
+        if (activeMood === "nap") {
+          // Curled sleeping calico loaf
+          var breathe = (f % 16 < 8) ? 0 : 1;
+          rect(cx - 4, cy + 12 + breathe, 20, 9 - breathe, "#FAF6EE");
+          rect(cx - 2, cy + 11 + breathe, 16, 2, "#FAF6EE");
+          // Calico patches
+          rect(cx + 6, cy + 11 + breathe, 7, 5, "#D97A3A");
+          rect(cx + 10, cy + 14 + breathe, 5, 5, "#342E2A");
+          // Head tucked on left
+          rect(cx - 4, cy + 9 + breathe, 10, 8, "#FAF6EE");
+          rect(cx - 4, cy + 9 + breathe, 4, 3, "#D97A3A");
+          rect(cx - 3, cy + 7 + breathe, 2, 2, "#342E2A");
+          rect(cx + 3, cy + 7 + breathe, 2, 2, "#D97A3A");
+          // Closed happy eyes
+          rect(cx - 2, cy + 13 + breathe, 2, 1, "#342E2A");
+          rect(cx + 2, cy + 13 + breathe, 2, 1, "#342E2A");
+          // Tail curled
+          rect(cx + 14, cy + 18, 4, 2, "#342E2A");
+          // Floating pixel Zzz
+          var zy = cy + 3 - (f % 7);
+          rect(cx + 1, zy, 3, 1, "#8A8277");
+          rect(cx + 2, zy + 1, 1, 1, "#8A8277");
+          rect(cx + 1, zy + 2, 3, 1, "#8A8277");
+        } else if (activeMood === "study") {
+          // Sitting upright focused calico cat beside open notebook
+          var blink = (f % 28 === 0);
+          var earTwitch = (f % 20 === 0) ? 1 : 0;
+          // Body
+          rect(cx + 1, cy + 8, 13, 12, "#FAF6EE");
+          rect(cx + 9, cy + 9, 5, 6, "#D97A3A");
+          rect(cx + 10, cy + 14, 4, 5, "#342E2A");
+          // Head
+          rect(cx, cy, 13, 9, "#FAF6EE");
+          rect(cx, cy, 5, 4, "#D97A3A");
+          rect(cx + 8, cy, 5, 3, "#342E2A");
+          // Ears
+          rect(cx + 1, cy - 3 + earTwitch, 3, 3, "#D97A3A");
+          rect(cx + 2, cy - 2 + earTwitch, 1, 1, "#E8A09A");
+          rect(cx + 9, cy - 3, 3, 3, "#342E2A");
+          rect(cx + 10, cy - 2, 1, 1, "#E8A09A");
+          // Eyes (focused)
+          if (blink) {
+            rect(cx + 3, cy + 4, 2, 1, "#231F1B");
+            rect(cx + 8, cy + 4, 2, 1, "#231F1B");
+          } else {
+            rect(cx + 3, cy + 3, 2, 2, "#231F1B");
+            rect(cx + 8, cy + 3, 2, 2, "#231F1B");
+            rect(cx + 3, cy + 3, 1, 1, "#FFFFFF");
+            rect(cx + 8, cy + 3, 1, 1, "#FFFFFF");
+          }
+          // Tiny nose & paws on desk
+          rect(cx + 6, cy + 5, 1, 1, "#E8A09A");
+          rect(cx + 2, cy + 19, 3, 2, "#FAF6EE");
+          rect(cx + 9, cy + 19, 3, 2, "#FAF6EE");
+          // Gentle swaying tail
+          var tailDir = (f % 12 < 6) ? 0 : 1;
+          rect(cx + 14, cy + 16, 4, 2, "#342E2A");
+          rect(cx + 17, cy + 13 - tailDir, 2, 4, "#D97A3A");
+        } else if (activeMood === "stretch") {
+          // Adorable arched-back stretch!
+          rect(cx - 2, cy + 13, 6, 7, "#FAF6EE");
+          rect(cx + 3, cy + 8, 10, 8, "#FAF6EE");
+          rect(cx + 6, cy + 8, 6, 4, "#D97A3A");
+          rect(cx + 10, cy + 11, 4, 6, "#342E2A");
+          // Low stretched front paws
+          rect(cx - 6, cy + 18, 6, 2, "#FAF6EE");
+          // Hind legs
+          rect(cx + 11, cy + 15, 3, 6, "#FAF6EE");
+          // Happy head
+          rect(cx - 5, cy + 10, 8, 7, "#FAF6EE");
+          rect(cx - 4, cy + 8, 2, 2, "#D97A3A");
+          rect(cx, cy + 8, 2, 2, "#342E2A");
+          rect(cx - 3, cy + 13, 2, 1, "#231F1B");
+          // High curved tail
+          rect(cx + 14, cy + 9, 2, 6, "#342E2A");
+          rect(cx + 15, cy + 6, 2, 4, "#D97A3A");
+        } else {
+          // Happy eating dried fish!
+          var bounce = (f % 6 < 3) ? 0 : -1;
+          rect(cx + 1, cy + 8 + bounce, 13, 12, "#FAF6EE");
+          rect(cx + 9, cy + 9 + bounce, 5, 6, "#D97A3A");
+          rect(cx + 10, cy + 14 + bounce, 4, 5, "#342E2A");
+          rect(cx, cy + bounce, 13, 9, "#FAF6EE");
+          rect(cx, cy + bounce, 5, 4, "#D97A3A");
+          rect(cx + 8, cy + bounce, 5, 3, "#342E2A");
+          rect(cx + 1, cy - 3 + bounce, 3, 3, "#D97A3A");
+          rect(cx + 9, cy - 3 + bounce, 3, 3, "#342E2A");
+          // Happy ^_^ eyes
+          rect(cx + 3, cy + 4 + bounce, 2, 1, "#231F1B");
+          rect(cx + 8, cy + 4 + bounce, 2, 1, "#231F1B");
+          rect(cx + 5, cy + 6 + bounce, 3, 2, "#E88B84");
+          // Pixel dried fish held in front
+          rect(cx - 6, cy + 12, 7, 3, "#D49B4B");
+          rect(cx - 8, cy + 11, 2, 5, "#B07C2E");
+          rect(cx - 1, cy + 13, 1, 1, "#231F1B");
+          // Sparkle pixels
+          rect(cx - 4, cy + 2 + (f % 3), 2, 2, "#F2C14E");
+          rect(cx + 16, cy + 1 + ((f + 1) % 3), 2, 2, "#F2C14E");
+        }
+      }
+
+      function renderDeskScene() {
+        tickFrame += 1;
+        drawWindowAndWall(tickFrame);
+        drawDeskSurface();
+        drawDecorations(tickFrame);
+        drawCalicoCat(tickFrame);
+
+        // Upscale crisp pixel buffer to main canvas
+        dCtx.imageSmoothingEnabled = false;
+        dCtx.clearRect(0, 0, deskCanvas.width, deskCanvas.height);
+        dCtx.drawImage(pixCanvas, 0, 0, PW * SCALE, PH * SCALE);
+
+        // Floating text feedback popups (crisp crisp typography)
+        for (var i = floatingPopups.length - 1; i >= 0; i--) {
+          var p = floatingPopups[i];
+          p.y -= 0.7;
+          p.life -= 1;
+          dCtx.save();
+          dCtx.globalAlpha = Math.min(1, p.life / 20);
+          dCtx.font = '700 18px "PingFang SC", "Microsoft YaHei", sans-serif';
+          dCtx.fillStyle = p.color;
+          dCtx.textAlign = "center";
+          dCtx.fillText(p.text, p.x, p.y);
+          dCtx.restore();
+          if (p.life <= 0) floatingPopups.splice(i, 1);
+        }
+      }
+
+      function spawnPopup(text, color) {
+        floatingPopups.push({ x: 400, y: 235, text: text, life: 45, color: color || "#FAF6EE" });
+      }
+
+      /* =====================================================================
+         Drift-Free Pomodoro Timer & UI Synchronization
+         ===================================================================== */
+
+      var timerDigits = document.getElementById("timerDigits");
+      var timerFill = document.getElementById("timerFill");
+      var startPauseBtn = document.getElementById("startPauseBtn");
+      var timerPhaseBadge = document.getElementById("timerPhaseBadge");
+      var catStatusText = document.getElementById("catStatusText");
+      var studyTaskInput = document.getElementById("studyTaskInput");
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("is-show");
+        }, 2200);
+      }
+
+      function formatClock(ms) {
+        var totalSec = Math.max(0, Math.ceil(ms / 1000));
+        var m = Math.floor(totalSec / 60);
+        var s = totalSec % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function updateTimerUI() {
+        var str = formatClock(timer.remainingMs);
+        timerDigits.textContent = str;
+        var pct = timer.totalMs > 0 ? ((timer.totalMs - timer.remainingMs) / timer.totalMs) * 100 : 0;
+        timerFill.style.width = Math.min(100, Math.max(0, pct)).toFixed(2) + "%";
+
+        if (timer.running) {
+          document.title = "[" + str + "] 像素小猫陪学中 · XiaoShu Lab";
+          startPauseBtn.textContent = "暂停专注";
+          timerPhaseBadge.textContent = MODES[state.modeKey].isBreak ? "BREAK · 课间休息中" : "FOCUS · 认真陪读中";
+        } else {
+          document.title = "像素小猫陪学番茄钟（DeskCove 轻网页版） · XiaoShu Lab";
+          startPauseBtn.textContent = timer.remainingMs < timer.totalMs ? "继续专注" : "开始陪学专注";
+          timerPhaseBadge.textContent = timer.remainingMs < timer.totalMs ? "PAUSED · 已暂停" : "READY · 待机";
+        }
+      }
+
+      function updateStatsAndShopUI() {
+        document.getElementById("fishBalancePill").textContent = "小鱼干 " + state.fish;
+        document.getElementById("shopFishTag").textContent = "可用小鱼干：" + state.fish;
+        document.getElementById("statTodayCount").textContent = state.todayCount + " 次";
+        document.getElementById("statTodayMins").textContent = state.todayMins + " 分钟";
+        document.getElementById("statTotalMins").textContent = state.totalMins + " 分钟";
+        document.getElementById("statUnlocked").textContent = state.unlocked.length + " / " + DECOR_CATALOG.length;
+        document.getElementById("placedCountTag").textContent = "桌面摆件 " + state.placed.length + " / " + DECOR_CATALOG.length;
+
+        var shopGrid = document.getElementById("shopGrid");
+        var html = "";
+        DECOR_CATALOG.forEach(function (item) {
+          var owned = state.unlocked.indexOf(item.id) !== -1;
+          var placed = state.placed.indexOf(item.id) !== -1;
+          var cls = "decor-item" + (owned ? " is-owned" : "") + (placed ? " is-placed" : "");
+          var tagText = placed ? "已摆上桌面" : owned ? "已收纳" : (item.cost + " 鱼干");
+          var btnText = placed ? "从桌面收起" : owned ? "摆放到书桌" : ("花费 " + item.cost + " 鱼干解锁");
+          var disabled = (!owned && state.fish < item.cost) ? " disabled" : "";
+          var btnCls = owned ? "decor-btn" : "decor-btn is-buy";
+
+          html +=
+            '<article class="' + cls + '">' +
+            '<div>' +
+            '<div class="decor-head"><span class="decor-name">' + item.name + '</span><span class="decor-tag">' + tagText + '</span></div>' +
+            '<div class="decor-desc" style="margin-top:6px;">' + item.desc + '</div>' +
+            '</div>' +
+            '<button class="' + btnCls + '" type="button" data-decor-id="' + item.id + '"' + disabled + '>' + btnText + '</button>' +
+            '</article>';
+        });
+        shopGrid.innerHTML = html;
+      }
+
+      function setMode(key) {
+        if (!MODES[key]) return;
+        state.modeKey = key;
+        timer.running = false;
+        timer.totalMs = MODES[key].secs * 1000;
+        timer.remainingMs = timer.totalMs;
+
+        document.getElementById("timerModeCaption").textContent = MODES[key].label;
+        document.getElementById("timerRewardCaption").textContent =
+          MODES[key].reward > 0 ? ("完成后 +" + MODES[key].reward + " 小鱼干") : "放松伸懒腰时间";
+
+        document.querySelectorAll("#modeGrid .mode-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-mode") === key);
+        });
+        catStatusText.textContent = MODES[key].isBreak
+          ? "课间休息时间，三花小猫准备打个小盹。"
+          : "三花小猫已翻开小本子，点击开始一起专注吧。";
+        updateTimerUI();
+      }
+
+      function completeSession() {
+        timer.running = false;
+        timer.remainingMs = 0;
+        var mode = MODES[state.modeKey];
+        playChime();
+
+        if (!mode.isBreak) {
+          var mins = Math.max(1, Math.round(mode.secs / 60));
+          state.fish += mode.reward;
+          state.todayDate = getTodayKey();
+          state.todayCount += 1;
+          state.todayMins += mins;
+          state.totalMins += mins;
+          saveState();
+          catMood = "eat";
+          tempMoodUntil = Date.now() + 6500;
+          catStatusText.textContent = "专注完成！三花小猫开心吃掉了刚赚的 +" + mode.reward + " 条小鱼干！";
+          spawnPopup("+" + mode.reward + " 小鱼干", "#F5CF72");
+          showToast("专注完成！获得 +" + mode.reward + " 条小鱼干");
+        } else {
+          catMood = "stretch";
+          tempMoodUntil = Date.now() + 4500;
+          catStatusText.textContent = "课间休息结束，三花小猫伸了个大懒腰准备下一轮！";
+          showToast("休息结束，继续加油！");
+        }
+
+        // Reset timer smoothly to full length ready for next round
+        timer.remainingMs = timer.totalMs;
+        updateStatsAndShopUI();
+        updateTimerUI();
+      }
+
+      function tickTimer() {
+        if (timer.running) {
+          var left = timer.endAt - Date.now();
+          if (left <= 0) {
+            completeSession();
+          } else {
+            timer.remainingMs = left;
+            updateTimerUI();
+          }
+        }
+      }
+
+      /* =====================================================================
+         Interactions
+         ===================================================================== */
+
+      startPauseBtn.addEventListener("click", function () {
+        if (timer.running) {
+          timer.remainingMs = Math.max(0, timer.endAt - Date.now());
+          timer.running = false;
+          catStatusText.textContent = "专注已暂停，小猫正在原地等你回来。";
+        } else {
+          if (timer.remainingMs <= 0) timer.remainingMs = timer.totalMs;
+          timer.endAt = Date.now() + timer.remainingMs;
+          timer.running = true;
+          tempMoodUntil = 0;
+          catStatusText.textContent = MODES[state.modeKey].isBreak
+            ? "课间休息进行中，记得远眺放松双眼。"
+            : "三花小猫正坐在书桌旁认真陪你学习！";
+        }
+        updateTimerUI();
+      });
+
+      document.getElementById("resetTimerBtn").addEventListener("click", function () {
+        timer.running = false;
+        timer.remainingMs = timer.totalMs;
+        catStatusText.textContent = "计时已重置，准备重新出发。";
+        updateTimerUI();
+      });
+
+      function petTheCat() {
+        catMood = "stretch";
+        tempMoodUntil = Date.now() + 3600;
+        playPurr();
+        spawnPopup("呼噜呼噜~", "#FAF6EE");
+        catStatusText.textContent = "你摸了摸三花小猫，它舒服地伸了个懒腰并发出轻柔呼噜声。";
+      }
+
+      document.getElementById("petCatBtn").addEventListener("click", petTheCat);
+      deskCanvas.addEventListener("click", petTheCat);
+
+      document.getElementById("feedCatBtn").addEventListener("click", function () {
+        if (state.fish < 5) {
+          showToast("小鱼干不足 5 条，完成 1 轮番茄专注就能赚到！");
+          return;
+        }
+        state.fish -= 5;
+        saveState();
+        catMood = "eat";
+        tempMoodUntil = Date.now() + 4500;
+        playSparkle();
+        spawnPopup("开心吃鱼干!", "#F5CF72");
+        catStatusText.textContent = "你投喂了 5 条小鱼干，三花小猫开心得直晃尾巴！";
+        updateStatsAndShopUI();
+      });
+
+      document.getElementById("modeGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-mode]");
+        if (!btn) return;
+        setMode(btn.getAttribute("data-mode"));
+      });
+
+      document.getElementById("breakModeBtn").addEventListener("click", function () {
+        setMode("5b");
+      });
+
+      studyTaskInput.addEventListener("input", function () {
+        state.task = studyTaskInput.value;
+        saveState();
+      });
+
+      document.getElementById("windowSceneGroup").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-scene]");
+        if (!btn) return;
+        state.scene = btn.getAttribute("data-scene");
+        document.querySelectorAll("#windowSceneGroup .mini-chip").forEach(function (el) {
+          el.classList.toggle("is-active", el === btn);
+        });
+        saveState();
+      });
+
+      document.getElementById("soundToggleBtn").addEventListener("click", function () {
+        state.soundOn = !state.soundOn;
+        var btn = document.getElementById("soundToggleBtn");
+        btn.textContent = state.soundOn ? "柔和音效：开" : "柔和音效：关";
+        btn.classList.toggle("is-active", state.soundOn);
+      });
+
+      document.getElementById("rainAudioBtn").addEventListener("click", function () {
+        setRainAudio(!state.rainOn);
+      });
+
+      document.getElementById("purrBtn").addEventListener("click", function () {
+        playPurr();
+        spawnPopup("呼噜呼噜~", "#FAF6EE");
+      });
+
+      document.getElementById("shopGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-decor-id]");
+        if (!btn) return;
+        var id = btn.getAttribute("data-decor-id");
+        var item = DECOR_CATALOG.find(function (d) { return d.id === id; });
+        if (!item) return;
+
+        var owned = state.unlocked.indexOf(id) !== -1;
+        if (!owned) {
+          if (state.fish < item.cost) {
+            showToast("小鱼干不足，再去完成一轮番茄专注吧！");
+            return;
+          }
+          state.fish -= item.cost;
+          state.unlocked.push(id);
+          state.placed.push(id);
+          playSparkle();
+          spawnPopup("解锁 " + item.name, "#F5CF72");
+          showToast("已解锁并摆上书桌：" + item.name);
+        } else {
+          var idx = state.placed.indexOf(id);
+          if (idx !== -1) {
+            state.placed.splice(idx, 1);
+            showToast("已收起：" + item.name);
+          } else {
+            state.placed.push(id);
+            playSparkle();
+            showToast("已摆上书桌：" + item.name);
+          }
+        }
+        saveState();
+        updateStatsAndShopUI();
+      });
+
+      /* =====================================================================
+         3:4 Daily Study Cat Check-in Card PNG (900 x 1200)
+         ===================================================================== */
+
+      var exportModal = document.getElementById("exportModal");
+      var exportPreviewImg = document.getElementById("exportPreviewImg");
+      var latestPngUrl = "";
+
+      function renderCheckinCardPng() {
+        var W = 900;
+        var H = 1200;
+        var oc = document.createElement("canvas");
+        oc.width = W;
+        oc.height = H;
+        var c = oc.getContext("2d");
+
+        c.fillStyle = "#F3EEE4";
+        c.fillRect(0, 0, W, H);
+
+        var pad = 48;
+        var left = pad + 32;
+        var right = W - pad - 32;
+        var innerW = right - left;
+
+        c.fillStyle = "#FCFBF7";
+        c.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+        c.strokeStyle = "rgba(35,31,27,0.14)";
+        c.lineWidth = 1.5;
+        c.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        // Top accent band
+        c.fillStyle = "#C45B32";
+        c.fillRect(pad, pad, W - pad * 2, 10);
+
+        var now = new Date();
+        var dateLabel =
+          now.getFullYear() + "." +
+          String(now.getMonth() + 1).padStart(2, "0") + "." +
+          String(now.getDate()).padStart(2, "0");
+
+        var y = pad + 56;
+        c.fillStyle = "#8B8175";
+        c.font = '600 15px "SF Mono", Consolas, monospace';
+        c.fillText("DESKCOVE LITE · STUDY CHECK-IN CARD", left, y);
+        c.textAlign = "right";
+        c.fillText(dateLabel, right, y);
+        c.textAlign = "left";
+
+        y += 44;
+        c.fillStyle = "#231F1B";
+        c.font = '700 36px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("今日猫猫陪学打卡单", left, y);
+
+        // Crisp upscaled snapshot of the user's personalized pixel desk!
+        y += 26;
+        var imgW = innerW;
+        var imgH = Math.round((imgW * PH) / PW); // 740 * 100 / 160 = 462
+        c.fillStyle = "#28231E";
+        c.fillRect(left - 6, y - 6, imgW + 12, imgH + 12);
+        c.imageSmoothingEnabled = false;
+        c.drawImage(pixCanvas, left, y, imgW, imgH);
+        c.imageSmoothingEnabled = true;
+
+        // Task Title Bar
+        y += imgH + 46;
+        c.fillStyle = "#8B8175";
+        c.font = '600 14px "SF Mono", Consolas, monospace';
+        c.fillText("TODAY FOCUS TASK · 今日陪学主题", left, y);
+
+        y += 38;
+        c.fillStyle = "#231F1B";
+        c.font = '700 30px "Songti SC", "Microsoft YaHei", serif';
+        var taskStr = (state.task || "静心学习与深度工作").trim();
+        c.fillText(taskStr.slice(0, 22), left, y);
+
+        // 3 Metric Boxes
+        y += 30;
+        var boxW = (innerW - 24) / 3;
+        var metrics = [
+          { label: "今日专注时长", val: state.todayMins + " 分钟", fg: "#C45B32" },
+          { label: "今日完成番茄", val: state.todayCount + " 轮", fg: "#231F1B" },
+          { label: "书桌摆件收藏", val: state.unlocked.length + " / 12", fg: "#3D6B55" }
+        ];
+        metrics.forEach(function (m, idx) {
+          var bx = left + idx * (boxW + 12);
+          c.fillStyle = "#F4EFE6";
+          c.fillRect(bx, y, boxW, 114);
+          c.fillStyle = "#5C544B";
+          c.font = '500 16px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.fillText(m.label, bx + 20, y + 36);
+          c.fillStyle = m.fg;
+          c.font = '700 32px "SF Mono", Consolas, monospace';
+          c.fillText(m.val, bx + 20, y + 84);
+        });
+
+        // Quiet editorial encouragement
+        y += 154;
+        c.fillStyle = "#C45B32";
+        c.fillRect(left, y, 5, 58);
+        c.fillStyle = "#5C544B";
+        c.font = '600 22px "Songti SC", "Microsoft YaHei", serif';
+        c.fillText("三花小猫已签收今日专注进度，余生很长，慢慢发光。", left + 22, y + 26);
+        c.fillStyle = "#8B8175";
+        c.font = '15px "SF Mono", Consolas, monospace';
+        c.fillText("累计专注 " + state.totalMins + " 分钟  ·  现有小鱼干 " + state.fish + " 条", left + 22, y + 54);
+
+        // Footer
+        var footY = H - pad - 34;
+        c.strokeStyle = "rgba(35,31,27,0.12)";
+        c.beginPath();
+        c.moveTo(left, footY - 26);
+        c.lineTo(right, footY - 26);
+        c.stroke();
+
+        var domainLabel = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+        c.fillStyle = "#5C544B";
+        c.font = '600 16px "Songti SC", "Microsoft YaHei", serif';
+        c.fillText("像素小猫陪学番茄钟 · 每日打卡", left, footY + 4);
+        c.textAlign = "right";
+        c.fillStyle = "#8B8175";
+        c.font = '14px "SF Mono", Consolas, monospace';
+        c.fillText(domainLabel + " · 3:4 CARD", right, footY + 4);
+        c.textAlign = "left";
+
+        latestPngUrl = oc.toDataURL("image/png");
+        return latestPngUrl;
+      }
+
+      function openCheckinModal() {
+        renderDeskScene();
+        exportPreviewImg.src = renderCheckinCardPng();
+        exportModal.classList.add("is-open");
+      }
+
+      document.getElementById("topCheckinBtn").addEventListener("click", openCheckinModal);
+      document.getElementById("cardCheckinBtn").addEventListener("click", openCheckinModal);
+      document.getElementById("closeModalBtn").addEventListener("click", function () {
+        exportModal.classList.remove("is-open");
+      });
+      exportModal.addEventListener("click", function (e) {
+        if (e.target === exportModal) exportModal.classList.remove("is-open");
+      });
+      document.getElementById("downloadPngBtn").addEventListener("click", function () {
+        if (!latestPngUrl) renderCheckinCardPng();
+        var a = document.createElement("a");
+        a.href = latestPngUrl;
+        a.download = "pixel-cat-study-checkin-" + getTodayKey() + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      // Init
+      loadState();
+      studyTaskInput.value = state.task;
+      document.querySelectorAll("#windowSceneGroup .mini-chip").forEach(function (el) {
+        el.classList.toggle("is-active", el.getAttribute("data-scene") === state.scene);
+      });
+      setMode("25");
+      updateStatsAndShopUI();
+      renderDeskScene();
+
+      // Gentle 6 fps pixel-art animation loop + 250ms drift-free timer tick
+      setInterval(renderDeskScene, 180);
+      setInterval(tickTimer, 250);
+    })();
+  </script>
+</body>
+</html>

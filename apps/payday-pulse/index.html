@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实时薪资与下班倒计时仪 · XiaoShu Lab</title>
+  <meta name="description" content="博朗工业设计风格极简桌面时钟：支持月薪/时薪实时落袋跳动、下班/发薪日/周末倒计时、浅暖灰与哑光黑曜石双主题及一键打印今日工位战报 PNG。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    /* Swiss Braun / Dieter Rams Tactile Theme Variables */
+    :root {
+      --pp-bg: #E7E4DD;
+      --pp-chassis: #F6F4EE;
+      --pp-inset: #EAE6DD;
+      --pp-lcd-bg: #1B1C1E;
+      --pp-lcd-ink: #F5F2EA;
+      --pp-lcd-muted: #8E9096;
+      --pp-ink: #1B1A18;
+      --pp-secondary: #5D5952;
+      --pp-muted: #868077;
+      --pp-border: rgba(27, 26, 24, 0.11);
+      --pp-border-strong: rgba(27, 26, 24, 0.22);
+      --pp-orange: #D45526;
+      --pp-sage: #387556;
+      --pp-shadow: 0 2px 4px rgba(27, 26, 24, 0.05), 0 18px 44px rgba(27, 26, 24, 0.08);
+    }
+
+    body[data-theme="obsidian"] {
+      --pp-bg: #111214;
+      --pp-chassis: #191B1E;
+      --pp-inset: #22252A;
+      --pp-lcd-bg: #0E0F11;
+      --pp-lcd-ink: #F3F1EB;
+      --pp-lcd-muted: #81848C;
+      --pp-ink: #F3F1EB;
+      --pp-secondary: #B1AEA6;
+      --pp-muted: #7C7A74;
+      --pp-border: rgba(243, 241, 235, 0.1);
+      --pp-border-strong: rgba(243, 241, 235, 0.2);
+      --pp-orange: #DF6333;
+      --pp-sage: #5AA37E;
+      --pp-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 22px 54px rgba(0, 0, 0, 0.45);
+    }
+
+    body {
+      background: var(--pp-bg);
+      color: var(--pp-ink);
+      min-height: 100vh;
+      transition: background 240ms var(--ease-out), color 240ms var(--ease-out);
+    }
+
+    /* Header */
+    .pp-topbar {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--pp-border-strong);
+      background: var(--pp-chassis);
+      color: var(--pp-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .pp-pill:hover {
+      border-color: var(--pp-ink);
+    }
+
+    .pp-pill.is-accent {
+      background: var(--pp-orange);
+      border-color: var(--pp-orange);
+      color: #FAF7F2;
+    }
+
+    .pp-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .pp-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Main Braun Desk Chassis */
+    .pp-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 10px 24px 48px;
+    }
+
+    .braun-chassis {
+      background: var(--pp-chassis);
+      border: 1px solid var(--pp-border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--pp-shadow);
+    }
+
+    /* Chassis Top Engraving */
+    .chassis-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--pp-border);
+      flex-wrap: wrap;
+    }
+
+    .chassis-model {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .speaker-dots {
+      display: grid;
+      grid-template-columns: repeat(4, 4px);
+      gap: 4px;
+    }
+
+    .speaker-dots i {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--pp-muted);
+      opacity: 0.45;
+      display: block;
+    }
+
+    .model-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .model-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--pp-muted);
+      text-transform: uppercase;
+    }
+
+    .live-clock-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: var(--radius-xs);
+      background: var(--pp-inset);
+      border: 1px solid var(--pp-border);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--pp-ink);
+    }
+
+    .state-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pp-sage);
+    }
+
+    .state-led.is-offwork {
+      background: var(--pp-orange);
+    }
+
+    /* Recessed Matte Display Panel */
+    .lcd-panel {
+      background: var(--pp-lcd-bg);
+      color: var(--pp-lcd-ink);
+      border-radius: 16px;
+      padding: 28px 30px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 22px;
+    }
+
+    .lcd-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .lcd-caption {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--pp-lcd-muted);
+      text-transform: uppercase;
+    }
+
+    .lcd-state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #D7D4CC;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .salary-hero {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .salary-readout {
+      display: inline-flex;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      line-height: 1;
+    }
+
+    .salary-symbol {
+      font-size: clamp(24px, 3.6vw, 34px);
+      color: var(--pp-lcd-muted);
+      margin-right: 6px;
+      font-weight: 500;
+    }
+
+    .salary-main {
+      font-size: clamp(44px, 7.2vw, 72px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--pp-lcd-ink);
+    }
+
+    .salary-micro {
+      font-size: clamp(18px, 2.5vw, 24px);
+      font-weight: 500;
+      color: var(--pp-orange);
+      margin-left: 2px;
+    }
+
+    .salary-rate-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--pp-lcd-muted);
+    }
+
+    .salary-rate-strip strong {
+      color: var(--pp-lcd-ink);
+      font-weight: 500;
+    }
+
+    /* Calibration Ruler Shift Progress Bar */
+    .ruler-wrap {
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .ruler-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--pp-lcd-muted);
+      margin-bottom: 9px;
+    }
+
+    .ruler-head strong {
+      color: var(--pp-lcd-ink);
+      font-family: var(--font-mono);
+    }
+
+    .ruler-track {
+      position: relative;
+      height: 10px;
+      border-radius: 99px;
+      background: #2C2E33;
+      overflow: hidden;
+    }
+
+    .ruler-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #C74C20, #E87646);
+      border-radius: 99px;
+      transition: width 260ms linear;
+    }
+
+    .ruler-ticks {
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #6B6E75;
+    }
+
+    /* Three Industrial Metric Dials */
+    .dials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .dial-card {
+      background: var(--pp-inset);
+      border: 1px solid var(--pp-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dial-k {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.07em;
+      color: var(--pp-muted);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dial-v {
+      font-family: var(--font-mono);
+      font-size: clamp(22px, 2.8vw, 28px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--pp-ink);
+    }
+
+    .dial-sub {
+      font-size: 12px;
+      color: var(--pp-secondary);
+    }
+
+    .weekday-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .wk-cell {
+      text-align: center;
+      font-size: 11px;
+      padding: 3px 0;
+      border-radius: 4px;
+      background: rgba(128, 128, 128, 0.1);
+      color: var(--pp-muted);
+    }
+
+    .wk-cell.is-today {
+      background: var(--pp-orange);
+      color: #FAF8F4;
+      font-weight: 600;
+    }
+
+    .wk-cell.is-weekend {
+      border: 1px dashed var(--pp-border-strong);
+    }
+
+    /* Settings Console */
+    .config-section {
+      padding-top: 22px;
+      border-top: 1px solid var(--pp-border);
+    }
+
+    .config-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-xs);
+      background: var(--pp-inset);
+      border: 1px solid var(--pp-border);
+    }
+
+    .seg-btn {
+      height: 30px;
+      padding: 0 13px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--pp-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .seg-btn.is-active {
+      background: var(--pp-chassis);
+      color: var(--pp-ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .ctrl-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .ctrl-field label {
+      font-size: 12px;
+      color: var(--pp-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pp-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--pp-border-strong);
+      background: var(--pp-chassis);
+      color: var(--pp-ink);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 160ms var(--ease-out);
+    }
+
+    .pp-input:focus {
+      border-color: var(--pp-orange);
+    }
+
+    .chassis-foot {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--pp-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--pp-muted);
+    }
+
+    .toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--pp-secondary);
+      cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+      .pp-topbar {
+        padding: 14px 16px 8px;
+      }
+
+      .pp-wrap {
+        padding: 8px 16px 36px;
+      }
+
+      .braun-chassis {
+        padding: 18px;
+      }
+
+      .lcd-panel {
+        padding: 20px 18px;
+      }
+
+      .salary-rate-strip {
+        align-items: flex-start;
+      }
+
+      .dials-grid,
+      .config-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <header class="pp-topbar">
+    <div class="pp-bar-group">
+      <a class="pp-pill" href="../../index.html">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回实验室</span>
+      </a>
+      <button id="themeToggleBtn" class="pp-pill" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+        <span id="themeToggleLabel">切换黑曜石暗色</span>
+      </button>
+    </div>
+
+    <div class="pp-bar-group">
+      <button id="bossPrivacyBtn" class="pp-pill" type="button" title="快捷键 P 一键模糊金额">
+        <svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <span id="bossPrivacyLabel">隐私脱敏：关</span>
+      </button>
+      <button id="printReportBtn" class="pp-pill is-accent" type="button">
+        <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+        <span>打印今日工位战报 PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="pp-wrap">
+    <section class="braun-chassis" aria-label="实时薪资桌面时钟主体">
+      <div class="chassis-head">
+        <div class="chassis-model">
+          <div class="speaker-dots" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i>
+          </div>
+          <div>
+            <div class="model-title">实时薪资与下班倒计时仪</div>
+            <div class="model-code">PAYDAY PULSE · MODEL PP-02 · PURE LOCAL</div>
+          </div>
+        </div>
+
+        <div class="live-clock-chip">
+          <span id="stateLed" class="state-led"></span>
+          <span id="liveClockStr" class="num">--:--:--</span>
+        </div>
+      </div>
+
+      <!-- Main LCD Display -->
+      <div class="lcd-panel">
+        <div class="lcd-top-row">
+          <span class="lcd-caption">TODAY EARNED · 今日已落袋金额</span>
+          <span id="shiftStatePill" class="lcd-state-pill">计算中...</span>
+        </div>
+
+        <div class="salary-hero">
+          <div class="salary-readout num" aria-live="polite">
+            <span class="salary-symbol">¥</span>
+            <span id="earnedMain" class="salary-main">0.00</span>
+            <span id="earnedMicro" class="salary-micro">00</span>
+          </div>
+
+          <div class="salary-rate-strip num">
+            <div>每秒入账 <strong id="perSecText">¥0.0000</strong></div>
+            <div>每小时折合 <strong id="perHourText">¥0.00</strong></div>
+            <div>本月预计已攒 <strong id="monthEstText">¥0.00</strong></div>
+          </div>
+        </div>
+
+        <div class="ruler-wrap">
+          <div class="ruler-head">
+            <span id="shiftWindowLabel">今日班次 09:00 – 18:00</span>
+            <strong id="shiftPctText">0.0%</strong>
+          </div>
+          <div class="ruler-track">
+            <div id="shiftProgressFill" class="ruler-fill"></div>
+          </div>
+          <div class="ruler-ticks">
+            <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Precision Countdown Dials -->
+      <div class="dials-grid">
+        <article class="dial-card">
+          <div class="dial-k">
+            <span>OFF-WORK · 距离下班</span>
+            <span id="offWorkTag">班次内</span>
+          </div>
+          <div id="offWorkCountdown" class="dial-v num">00:00:00</div>
+          <div id="offWorkNote" class="dial-sub">今日工时平稳推进中</div>
+        </article>
+
+        <article class="dial-card">
+          <div class="dial-k">
+            <span>PAYDAY · 距离发薪日</span>
+            <span id="nextPaydayDate">--.--</span>
+          </div>
+          <div id="paydayCountdown" class="dial-v num">0 天 00 时</div>
+          <div id="paydayNote" class="dial-sub">每月 10 日准时到账</div>
+        </article>
+
+        <article class="dial-card">
+          <div class="dial-k">
+            <span>WEEKEND · 距离周末</span>
+            <span id="todayWeekdayLabel">周--</span>
+          </div>
+          <div id="weekendCountdown" class="dial-v num">0 天 00 时</div>
+          <div id="weekdayStrip" class="weekday-strip" aria-hidden="true"></div>
+        </article>
+      </div>
+
+      <!-- Industrial Parameter Console -->
+      <section class="config-section" aria-label="薪资与班次参数">
+        <div class="config-head">
+          <div class="seg-control" role="tablist" aria-label="计薪模式">
+            <button id="modeMonthlyBtn" class="seg-btn is-active" type="button">月薪制</button>
+            <button id="modeHourlyBtn" class="seg-btn" type="button">时薪兼职制</button>
+          </div>
+
+          <label class="toggle-inline">
+            <input id="demoShiftCheckbox" type="checkbox">
+            <span>非班次时段模拟班中动态跳动</span>
+          </label>
+        </div>
+
+        <div class="config-grid">
+          <div class="ctrl-field" id="monthlySalaryField">
+            <label for="monthlySalaryInput">月薪（税前/实发均可，元）</label>
+            <input id="monthlySalaryInput" class="pp-input num" type="number" min="100" max="999999" step="100" value="12000">
+          </div>
+
+          <div class="ctrl-field" id="hourlyRateField" style="display:none;">
+            <label for="hourlyRateInput">兼职时薪（元 / 小时）</label>
+            <input id="hourlyRateInput" class="pp-input num" type="number" min="5" max="99999" step="5" value="85">
+          </div>
+
+          <div class="ctrl-field" id="workdaysField">
+            <label for="workdaysInput">每月计薪工作日（天）</label>
+            <input id="workdaysInput" class="pp-input num" type="number" min="1" max="31" step="0.25" value="21.75">
+          </div>
+
+          <div class="ctrl-field">
+            <label for="paydayInput">每月发薪日（1–31 号）</label>
+            <input id="paydayInput" class="pp-input num" type="number" min="1" max="31" step="1" value="10">
+          </div>
+
+          <div class="ctrl-field">
+            <label for="shiftStartInput">上班打卡时间</label>
+            <input id="shiftStartInput" class="pp-input num" type="time" value="09:00">
+          </div>
+
+          <div class="ctrl-field">
+            <label for="shiftEndInput">下班收工时间</label>
+            <input id="shiftEndInput" class="pp-input num" type="time" value="18:00">
+          </div>
+
+          <div class="ctrl-field">
+            <label for="deskTitleInput">工位印记（印在战报小票上）</label>
+            <input id="deskTitleInput" class="pp-input" type="text" maxlength="28" value="工位 042 · 准点下班协会">
+          </div>
+        </div>
+      </section>
+
+      <div class="chassis-foot">
+        <span>所有薪资参数仅保存在本机浏览器 localStorage，零请求上传服务器。按键盘 P 可快速切换隐私脱敏。</span>
+        <span class="mono">0 BYTE UPLOADED</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Daily Desk Report Receipt Modal -->
+  <div id="reportModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="export-dialog">
+      <div class="export-dialog-head">
+        <h2 id="reportModalTitle" class="export-dialog-title">今日工位战报小票预览</h2>
+        <button id="closeReportModal" class="btn btn-sm btn-ghost" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="reportPreviewImg" class="export-preview-img" alt="今日工位战报 PNG 预览">
+        <label class="toggle-inline" style="color:#47433D;">
+          <input id="maskReceiptMoney" type="checkbox">
+          <span>分享发帖脱敏模式（隐藏具体金额，仅展示进度与倒计时）</span>
+        </label>
+      </div>
+      <div class="export-dialog-foot">
+        <span class="export-hint">纯本地渲染 · 绝不上传个人薪资</span>
+        <button id="downloadReportPngBtn" class="btn btn-primary btn-sm" type="button">下载高清 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "xiaoshu_payday_pulse_v1";
+      var state = {
+        theme: "light",
+        mode: "monthly",
+        monthlySalary: 12000,
+        hourlyRate: 85,
+        workdays: 21.75,
+        payday: 10,
+        shiftStart: "09:00",
+        shiftEnd: "18:00",
+        deskTitle: "工位 042 · 准点下班协会",
+        privacyMask: false,
+        demoShift: false
+      };
+
+      try {
+        var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          Object.keys(state).forEach(function (k) {
+            if (saved[k] !== undefined) state[k] = saved[k];
+          });
+        }
+      } catch (e) {}
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      /* DOM references */
+      var themeToggleBtn = document.getElementById("themeToggleBtn");
+      var themeToggleLabel = document.getElementById("themeToggleLabel");
+      var bossPrivacyBtn = document.getElementById("bossPrivacyBtn");
+      var bossPrivacyLabel = document.getElementById("bossPrivacyLabel");
+      var modeMonthlyBtn = document.getElementById("modeMonthlyBtn");
+      var modeHourlyBtn = document.getElementById("modeHourlyBtn");
+      var monthlySalaryField = document.getElementById("monthlySalaryField");
+      var hourlyRateField = document.getElementById("hourlyRateField");
+      var workdaysField = document.getElementById("workdaysField");
+      var monthlySalaryInput = document.getElementById("monthlySalaryInput");
+      var hourlyRateInput = document.getElementById("hourlyRateInput");
+      var workdaysInput = document.getElementById("workdaysInput");
+      var paydayInput = document.getElementById("paydayInput");
+      var shiftStartInput = document.getElementById("shiftStartInput");
+      var shiftEndInput = document.getElementById("shiftEndInput");
+      var deskTitleInput = document.getElementById("deskTitleInput");
+      var demoShiftCheckbox = document.getElementById("demoShiftCheckbox");
+
+      var liveClockStr = document.getElementById("liveClockStr");
+      var stateLed = document.getElementById("stateLed");
+      var shiftStatePill = document.getElementById("shiftStatePill");
+      var earnedMain = document.getElementById("earnedMain");
+      var earnedMicro = document.getElementById("earnedMicro");
+      var perSecText = document.getElementById("perSecText");
+      var perHourText = document.getElementById("perHourText");
+      var monthEstText = document.getElementById("monthEstText");
+      var shiftWindowLabel = document.getElementById("shiftWindowLabel");
+      var shiftPctText = document.getElementById("shiftPctText");
+      var shiftProgressFill = document.getElementById("shiftProgressFill");
+      var offWorkTag = document.getElementById("offWorkTag");
+      var offWorkCountdown = document.getElementById("offWorkCountdown");
+      var offWorkNote = document.getElementById("offWorkNote");
+      var nextPaydayDate = document.getElementById("nextPaydayDate");
+      var paydayCountdown = document.getElementById("paydayCountdown");
+      var paydayNote = document.getElementById("paydayNote");
+      var todayWeekdayLabel = document.getElementById("todayWeekdayLabel");
+      var weekendCountdown = document.getElementById("weekendCountdown");
+      var weekdayStrip = document.getElementById("weekdayStrip");
+
+      function syncInputsFromState() {
+        document.body.setAttribute("data-theme", state.theme);
+        themeToggleLabel.textContent = state.theme === "light" ? "切换黑曜石暗色" : "切换博朗浅暖灰";
+        bossPrivacyLabel.textContent = state.privacyMask ? "隐私脱敏：开" : "隐私脱敏：关";
+
+        modeMonthlyBtn.classList.toggle("is-active", state.mode === "monthly");
+        modeHourlyBtn.classList.toggle("is-active", state.mode === "hourly");
+        monthlySalaryField.style.display = state.mode === "monthly" ? "grid" : "none";
+        workdaysField.style.display = state.mode === "monthly" ? "grid" : "none";
+        hourlyRateField.style.display = state.mode === "hourly" ? "grid" : "none";
+
+        monthlySalaryInput.value = state.monthlySalary;
+        hourlyRateInput.value = state.hourlyRate;
+        workdaysInput.value = state.workdays;
+        paydayInput.value = state.payday;
+        shiftStartInput.value = state.shiftStart;
+        shiftEndInput.value = state.shiftEnd;
+        deskTitleInput.value = state.deskTitle;
+        demoShiftCheckbox.checked = Boolean(state.demoShift);
+      }
+
+      themeToggleBtn.addEventListener("click", function () {
+        state.theme = state.theme === "light" ? "obsidian" : "light";
+        syncInputsFromState();
+        persist();
+      });
+
+      function togglePrivacy() {
+        state.privacyMask = !state.privacyMask;
+        syncInputsFromState();
+        persist();
+      }
+      bossPrivacyBtn.addEventListener("click", togglePrivacy);
+      window.addEventListener("keydown", function (e) {
+        if (e.key.toLowerCase() === "p" && document.activeElement.tagName !== "INPUT") {
+          togglePrivacy();
+        }
+      });
+
+      modeMonthlyBtn.addEventListener("click", function () {
+        state.mode = "monthly";
+        syncInputsFromState();
+        persist();
+      });
+
+      modeHourlyBtn.addEventListener("click", function () {
+        state.mode = "hourly";
+        syncInputsFromState();
+        persist();
+      });
+
+      monthlySalaryInput.addEventListener("input", function () {
+        state.monthlySalary = Math.max(100, parseFloat(this.value) || 0);
+        persist();
+      });
+      hourlyRateInput.addEventListener("input", function () {
+        state.hourlyRate = Math.max(1, parseFloat(this.value) || 0);
+        persist();
+      });
+      workdaysInput.addEventListener("input", function () {
+        state.workdays = Math.max(1, Math.min(31, parseFloat(this.value) || 21.75));
+        persist();
+      });
+      paydayInput.addEventListener("input", function () {
+        state.payday = Math.max(1, Math.min(31, parseInt(this.value, 10) || 10));
+        persist();
+      });
+      shiftStartInput.addEventListener("input", function () {
+        if (this.value) { state.shiftStart = this.value; persist(); }
+      });
+      shiftEndInput.addEventListener("input", function () {
+        if (this.value) { state.shiftEnd = this.value; persist(); }
+      });
+      deskTitleInput.addEventListener("input", function () {
+        state.deskTitle = this.value;
+        persist();
+      });
+      demoShiftCheckbox.addEventListener("change", function () {
+        state.demoShift = this.checked;
+        persist();
+      });
+
+      /* Weekday strip */
+      var WK_NAMES = ["日", "一", "二", "三", "四", "五", "六"];
+      var WK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+      function buildWeekdayStrip(dayIdx) {
+        weekdayStrip.innerHTML = "";
+        WK_ORDER.forEach(function (d) {
+          var el = document.createElement("span");
+          el.className = "wk-cell" + (d === dayIdx ? " is-today" : "") + ((d === 6 || d === 0) ? " is-weekend" : "");
+          el.textContent = WK_NAMES[d];
+          weekdayStrip.appendChild(el);
+        });
+      }
+
+      function parseHm(str, fallbackH, fallbackM) {
+        var parts = String(str || "").split(":");
+        var h = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        if (isNaN(h) || isNaN(m)) return { h: fallbackH, m: fallbackM };
+        return { h: h, m: m };
+      }
+
+      function fmtHMS(totalSec) {
+        var s = Math.max(0, Math.floor(totalSec));
+        var hh = String(Math.floor(s / 3600)).padStart(2, "0");
+        var mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+        var ss = String(s % 60).padStart(2, "0");
+        return hh + ":" + mm + ":" + ss;
+      }
+
+      var lastDayBuilt = -1;
+      var demoAnchorMs = Date.now();
+      var latestSnapshot = {};
+
+      function computeMetrics() {
+        var now = new Date();
+        var sHm = parseHm(state.shiftStart, 9, 0);
+        var eHm = parseHm(state.shiftEnd, 18, 0);
+
+        var startDt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), sHm.h, sHm.m, 0, 0);
+        var endDt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), eHm.h, eHm.m, 0, 0);
+        if (endDt <= startDt) {
+          endDt = new Date(endDt.getTime() + 86400000);
+        }
+
+        var shiftDurationSec = Math.max(60, (endDt - startDt) / 1000);
+        var shiftHours = shiftDurationSec / 3600;
+        var dailyPay = state.mode === "monthly"
+          ? (state.monthlySalary / Math.max(1, state.workdays))
+          : (state.hourlyRate * shiftHours);
+        var perSec = dailyPay / shiftDurationSec;
+        var perHour = dailyPay / shiftHours;
+
+        var nowMs = now.getTime();
+        var elapsedSec = 0;
+        var status = "in_shift";
+        var statusText = "在岗计费中";
+        var offWorkSec = 0;
+        var offWorkStatusTag = "班次内";
+        var offWorkHint = "稳住节奏，离下班越来越近";
+
+        if (nowMs < startDt.getTime()) {
+          status = "before";
+          statusText = "尚未打卡 · 班前蓄力";
+          elapsedSec = 0;
+          offWorkSec = (startDt.getTime() - nowMs) / 1000;
+          offWorkStatusTag = "距上班";
+          offWorkHint = "距离今日打卡还有片刻";
+        } else if (nowMs > endDt.getTime()) {
+          status = "after";
+          statusText = "今日已收工 · 全额落袋";
+          elapsedSec = shiftDurationSec;
+          offWorkSec = 0;
+          offWorkStatusTag = "已收工";
+          offWorkHint = "今日班次圆满结束，好好休息";
+        } else {
+          elapsedSec = (nowMs - startDt.getTime()) / 1000;
+          offWorkSec = (endDt.getTime() - nowMs) / 1000;
+          status = "in_shift";
+          statusText = "在岗实时计费中";
+        }
+
+        // Optional demo preview when checking outside work hours
+        if (state.demoShift && status !== "in_shift") {
+          var simOffset = ((nowMs - demoAnchorMs) / 1000) % (shiftDurationSec * 0.4);
+          elapsedSec = shiftDurationSec * 0.54 + simOffset;
+          offWorkSec = Math.max(0, shiftDurationSec - elapsedSec);
+          status = "in_shift";
+          statusText = "班中动态预览模式";
+          offWorkStatusTag = "模拟班中";
+          offWorkHint = "演示实时跳动效果（当前非实际班次时段）";
+        }
+
+        var earned = elapsedSec * perSec;
+        var pct = Math.min(100, Math.max(0, (elapsedSec / shiftDurationSec) * 100));
+
+        // Next Payday countdown
+        var targetDay = Math.min(state.payday, new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate());
+        var nextPay = new Date(now.getFullYear(), now.getMonth(), targetDay, 10, 0, 0, 0);
+        if (nextPay <= now) {
+          var nextMonthLastDay = new Date(now.getFullYear(), now.getMonth() + 2, 0).getDate();
+          nextPay = new Date(now.getFullYear(), now.getMonth() + 1, Math.min(state.payday, nextMonthLastDay), 10, 0, 0, 0);
+        }
+        var payDiffMs = Math.max(0, nextPay - now);
+        var payDays = Math.floor(payDiffMs / 86400000);
+        var payHours = Math.floor((payDiffMs % 86400000) / 3600000);
+
+        // Weekend countdown (to Friday shift end)
+        var dow = now.getDay();
+        var weekendText = "正在享受周末";
+        if (dow >= 1 && dow <= 5) {
+          var daysToFri = 5 - dow;
+          var friEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToFri, eHm.h, eHm.m, 0, 0);
+          var wkDiffMs = friEnd - now;
+          if (wkDiffMs <= 0) {
+            weekendText = "已进入周末";
+          } else {
+            var wkD = Math.floor(wkDiffMs / 86400000);
+            var wkH = Math.floor((wkDiffMs % 86400000) / 3600000);
+            var wkM = Math.floor((wkDiffMs % 3600000) / 60000);
+            weekendText = wkD > 0 ? (wkD + " 天 " + String(wkH).padStart(2, "0") + " 时") : (wkH + " 时 " + String(wkM).padStart(2, "0") + " 分");
+          }
+        }
+
+        // Estimated month earned so far (rough weekday accumulation)
+        var workdaysElapsed = 0;
+        for (var d = 1; d < now.getDate(); d++) {
+          var wd = new Date(now.getFullYear(), now.getMonth(), d).getDay();
+          if (wd >= 1 && wd <= 5) workdaysElapsed++;
+        }
+        var monthEst = workdaysElapsed * dailyPay + earned;
+
+        latestSnapshot = {
+          now: now,
+          status: status,
+          statusText: statusText,
+          earned: earned,
+          dailyPay: dailyPay,
+          perSec: perSec,
+          perHour: perHour,
+          monthEst: monthEst,
+          pct: pct,
+          offWorkSec: offWorkSec,
+          offWorkStatusTag: offWorkStatusTag,
+          offWorkHint: offWorkHint,
+          payDays: payDays,
+          payHours: payHours,
+          nextPayStr: String(nextPay.getMonth() + 1).padStart(2, "0") + "." + String(nextPay.getDate()).padStart(2, "0"),
+          weekendText: weekendText,
+          dow: dow
+        };
+
+        return latestSnapshot;
+      }
+
+      function tickFrame() {
+        var m = computeMetrics();
+        var now = m.now;
+
+        liveClockStr.textContent =
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+
+        stateLed.classList.toggle("is-offwork", m.status !== "in_shift");
+        shiftStatePill.textContent = m.statusText;
+
+        if (state.privacyMask) {
+          earnedMain.textContent = "••••.••";
+          earnedMicro.textContent = "••";
+          perSecText.textContent = "¥ •.••••";
+          perHourText.textContent = "¥ •••.••";
+          monthEstText.textContent = "¥ •,•••.••";
+        } else {
+          var fixed4 = m.earned.toFixed(4);
+          var dotIdx = fixed4.indexOf(".");
+          earnedMain.textContent = fixed4.slice(0, dotIdx + 3);
+          earnedMicro.textContent = fixed4.slice(dotIdx + 3);
+          perSecText.textContent = "¥" + m.perSec.toFixed(4);
+          perHourText.textContent = "¥" + m.perHour.toFixed(2);
+          monthEstText.textContent = "¥" + m.monthEst.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        shiftWindowLabel.textContent = "今日班次 " + state.shiftStart + " – " + state.shiftEnd;
+        shiftPctText.textContent = m.pct.toFixed(1) + "%";
+        shiftProgressFill.style.width = m.pct.toFixed(2) + "%";
+
+        offWorkTag.textContent = m.offWorkStatusTag;
+        offWorkCountdown.textContent = m.status === "after" ? "00:00:00" : fmtHMS(m.offWorkSec);
+        offWorkNote.textContent = m.offWorkHint;
+
+        nextPaydayDate.textContent = m.nextPayStr;
+        paydayCountdown.textContent = m.payDays + " 天 " + String(m.payHours).padStart(2, "0") + " 时";
+        paydayNote.textContent = "每月 " + state.payday + " 日发薪日";
+
+        todayWeekdayLabel.textContent = "周" + WK_NAMES[m.dow];
+        weekendCountdown.textContent = m.weekendText;
+        if (lastDayBuilt !== m.dow) {
+          lastDayBuilt = m.dow;
+          buildWeekdayStrip(m.dow);
+        }
+
+        requestAnimationFrame(tickFrame);
+      }
+
+      /* ================================================================
+         Daily Desk Report Thermal Receipt PNG Renderer
+         ================================================================ */
+      var reportModal = document.getElementById("reportModal");
+      var reportPreviewImg = document.getElementById("reportPreviewImg");
+      var maskReceiptMoney = document.getElementById("maskReceiptMoney");
+      var latestReportDataUrl = "";
+
+      function getDeskRemark(pct, status) {
+        if (status === "after" || pct >= 99.5) return "今日班次圆满结束，关机走人，绝不恋战。";
+        if (status === "before") return "工位已就绪，先喝口热饮再开启今天。";
+        if (pct < 30) return "上午场平稳开局，把最硬的骨头先啃掉。";
+        if (pct < 65) return "进度已过半，记得起身喝水活动颈椎。";
+        return "冲刺收尾阶段，准备好准点离开工位。";
+      }
+
+      function renderReportDataUrl() {
+        var m = computeMetrics();
+        var maskMoney = maskReceiptMoney.checked || state.privacyMask;
+        var cw = 760, ch = 1035;
+        var oc = document.createElement("canvas");
+        oc.width = cw;
+        oc.height = ch;
+        var c = oc.getContext("2d");
+
+        // Warm grey drafting backdrop
+        c.fillStyle = "#E5E2DB";
+        c.fillRect(0, 0, cw, ch);
+
+        var px = 54, py = 44, pw = cw - 108, ph = ch - 88;
+        c.save();
+        c.shadowColor = "rgba(24, 22, 19, 0.16)";
+        c.shadowBlur = 30;
+        c.shadowOffsetY = 14;
+        c.fillStyle = "#FAF8F4";
+
+        // Thermal serrated edges
+        var teeth = 26;
+        var step = pw / teeth;
+        c.beginPath();
+        c.moveTo(px, py + 12);
+        for (var i = 0; i < teeth; i++) {
+          c.lineTo(px + i * step + step * 0.5, py);
+          c.lineTo(px + (i + 1) * step, py + 12);
+        }
+        c.lineTo(px + pw, py + ph - 12);
+        for (var j = teeth; j > 0; j--) {
+          c.lineTo(px + j * step - step * 0.5, py + ph);
+          c.lineTo(px + (j - 1) * step, py + ph - 12);
+        }
+        c.closePath();
+        c.fill();
+        c.restore();
+
+        // Braun signal orange top bar inside paper
+        var left = px + 44;
+        var right = px + pw - 44;
+        var innerW = right - left;
+        var y = py + 52;
+
+        c.fillStyle = "#D45526";
+        c.fillRect(left, y, 52, 6);
+        y += 30;
+
+        c.fillStyle = "#7D786F";
+        c.font = '600 13px "SF Mono", Consolas, monospace';
+        c.fillText("PAYDAY PULSE · DAILY DESK CHRONOGRAPH", left, y);
+
+        y += 40;
+        c.fillStyle = "#1B1A18";
+        c.font = '700 32px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("今日工位战报", left, y);
+
+        var now = m.now;
+        var dateStr = now.getFullYear() + "." + String(now.getMonth() + 1).padStart(2, "0") + "." + String(now.getDate()).padStart(2, "0");
+        var timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+        y += 28;
+        c.fillStyle = "#6F6A62";
+        c.font = '14px "SF Mono", Consolas, monospace';
+        c.fillText(dateStr + " " + timeStr + " · " + (state.deskTitle || "工位日常"), left, y);
+
+        // Divider
+        y += 26;
+        c.strokeStyle = "#CFC9BE";
+        c.lineWidth = 1.5;
+        c.setLineDash([6, 5]);
+        c.beginPath();
+        c.moveTo(left, y);
+        c.lineTo(right, y);
+        c.stroke();
+        c.setLineDash([]);
+
+        // Hero Earned Box (Matte Charcoal Braun Inset)
+        y += 28;
+        c.fillStyle = "#1C1D20";
+        c.fillRect(left, y, innerW, 176);
+
+        c.fillStyle = "#91949B";
+        c.font = '12px "SF Mono", Consolas, monospace';
+        c.fillText("TODAY EARNED / 今日落袋", left + 26, y + 36);
+        c.textAlign = "right";
+        c.fillText(m.statusText, right - 26, y + 36);
+        c.textAlign = "left";
+
+        c.fillStyle = "#F7F5F0";
+        c.font = '700 54px "SF Mono", Consolas, monospace';
+        c.fillText(maskMoney ? "¥ ***.**" : ("¥ " + m.earned.toFixed(2)), left + 26, y + 106);
+
+        // Shift bar inside dark inset
+        c.fillStyle = "#32353B";
+        c.fillRect(left + 26, y + 134, innerW - 52, 8);
+        c.fillStyle = "#D45526";
+        c.fillRect(left + 26, y + 134, Math.round(((innerW - 52) * m.pct) / 100), 8);
+
+        c.fillStyle = "#B8B5AD";
+        c.font = '12px "SF Mono", Consolas, monospace';
+        c.fillText("SHIFT " + state.shiftStart + " - " + state.shiftEnd, left + 26, y + 160);
+        c.textAlign = "right";
+        c.fillText(m.pct.toFixed(1) + "% COMPLETED", right - 26, y + 160);
+        c.textAlign = "left";
+
+        // Key metrics table
+        y += 218;
+        var rows = [
+          ["距离下班", m.status === "after" ? "已收工 (00:00:00)" : fmtHMS(m.offWorkSec)],
+          ["距离发薪日", m.payDays + " 天 " + String(m.payHours).padStart(2, "0") + " 时 (" + m.nextPayStr + ")"],
+          ["距离周末", m.weekendText],
+          ["每秒入账速率", maskMoney ? "已开启脱敏保护" : ("¥" + m.perSec.toFixed(4) + " / 秒")],
+          ["计薪方式", state.mode === "monthly" ? ("月薪制 · " + state.workdays + " 天/月") : "时薪兼职制"]
+        ];
+
+        rows.forEach(function (r) {
+          c.fillStyle = "#6F6A62";
+          c.font = '15px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.fillText(r[0], left, y);
+
+          c.fillStyle = "#1B1A18";
+          c.textAlign = "right";
+          c.font = '600 16px "SF Mono", "PingFang SC", monospace';
+          c.fillText(r[1], right, y);
+          c.textAlign = "left";
+
+          y += 14;
+          c.strokeStyle = "#EAE5DC";
+          c.lineWidth = 1;
+          c.beginPath();
+          c.moveTo(left, y);
+          c.lineTo(right, y);
+          c.stroke();
+          y += 34;
+        });
+
+        // Status Remark
+        y += 14;
+        c.fillStyle = "#F0ECE4";
+        c.fillRect(left, y, innerW, 74);
+        c.fillStyle = "#262421";
+        c.font = '500 17px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("「" + getDeskRemark(m.pct, m.status) + "」", left + 20, y + 44);
+
+        // Barcode
+        y += 108;
+        var bx = left;
+        var seed = now.getDate() * 47 + Math.round(m.pct * 13) + state.payday;
+        while (bx < right - 6) {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          var bw = 2 + (seed % 4);
+          var gap = 2 + ((seed >> 4) % 3);
+          c.fillStyle = "#1B1A18";
+          c.fillRect(bx, y, Math.min(bw, right - bx), 40);
+          bx += bw + gap;
+        }
+
+        // Footer watermark
+        var domainLabel = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+        y += 70;
+        c.fillStyle = "#7D776E";
+        c.font = '12px "SF Mono", Consolas, monospace';
+        c.fillText(domainLabel + " · ZERO UPLOAD LOCAL CALCULATION", left, y);
+        c.textAlign = "right";
+        c.fillText("PP-02", right, y);
+        c.textAlign = "left";
+
+        latestReportDataUrl = oc.toDataURL("image/png");
+        return latestReportDataUrl;
+      }
+
+      function openReportModal() {
+        maskReceiptMoney.checked = state.privacyMask;
+        reportPreviewImg.src = renderReportDataUrl();
+        reportModal.classList.add("is-open");
+      }
+
+      document.getElementById("printReportBtn").addEventListener("click", openReportModal);
+      maskReceiptMoney.addEventListener("change", function () {
+        reportPreviewImg.src = renderReportDataUrl();
+      });
+      document.getElementById("closeReportModal").addEventListener("click", function () {
+        reportModal.classList.remove("is-open");
+      });
+      reportModal.addEventListener("click", function (e) {
+        if (e.target === reportModal) reportModal.classList.remove("is-open");
+      });
+
+      document.getElementById("downloadReportPngBtn").addEventListener("click", function () {
+        if (!latestReportDataUrl) renderReportDataUrl();
+        var a = document.createElement("a");
+        a.href = latestReportDataUrl;
+        a.download = "payday-pulse-report-" + new Date().toISOString().slice(0, 10) + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      syncInputsFromState();
+      requestAnimationFrame(tickFrame);
+
+      window.__paydayPulse = {
+        enableDemoTick: function () {
+          state.demoShift = true;
+          syncInputsFromState();
+        },
+        getMetrics: computeMetrics,
+        renderReportDataUrl: renderReportDataUrl
+      };
+    })();
+  </script>
+</body>
+</html>

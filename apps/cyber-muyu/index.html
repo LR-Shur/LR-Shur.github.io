@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>极简电子木鱼与功德账本 · XiaoShu Lab</title>
+  <meta name="description" content="桧木质感交互电子木鱼，内置纯算法 WebAudio 敲击音色、自定义浮字功德标签、自动禅敲与每日功德账本，一键打印极简热敏功德小票 PNG。零广告、离线可用。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --my-paper: #F6F2EA;
+      --my-card: #FCF9F3;
+      --my-inset: #EFE9DD;
+      --my-ink: #1E1B18;
+      --my-ink-soft: #5A534A;
+      --my-ink-muted: #8B8276;
+      --my-hinoki: #9B7548;
+      --my-hinoki-deep: #6C4D2A;
+      --my-vermilion: #B9382C;
+      --my-vermilion-soft: rgba(185, 56, 44, 0.09);
+      --my-sage: #3D6B55;
+      --my-border: rgba(46, 36, 24, 0.12);
+      --my-border-strong: rgba(46, 36, 24, 0.22);
+    }
+
+    body {
+      background-color: var(--my-paper);
+      background-image:
+        radial-gradient(rgba(116, 92, 62, 0.045) 1px, transparent 0),
+        radial-gradient(rgba(116, 92, 62, 0.03) 1px, transparent 0);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      color: var(--my-ink);
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .my-topbar {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .my-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .my-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--my-border-strong);
+      background: var(--my-card);
+      color: var(--my-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 170ms var(--ease-out);
+    }
+
+    .my-pill:hover {
+      border-color: var(--my-ink);
+    }
+
+    .my-pill.is-vermilion {
+      background: var(--my-vermilion);
+      border-color: var(--my-vermilion);
+      color: #FBF7F0;
+    }
+
+    .my-pill.is-vermilion:hover {
+      background: #A22E23;
+    }
+
+    .my-pill.is-active {
+      background: var(--my-ink);
+      border-color: var(--my-ink);
+      color: var(--my-paper);
+    }
+
+    .my-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Main Container */
+    .my-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 8px 24px 56px;
+    }
+
+    .my-hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 0 22px;
+      border-bottom: 1px solid var(--my-border);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .my-title {
+      margin: 8px 0 6px;
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 3.8vw, 38px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .my-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--my-ink-soft);
+    }
+
+    .my-rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--my-border);
+      background: var(--my-card);
+    }
+
+    .my-seal {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: var(--my-vermilion);
+      color: #FAF5EC;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 2px rgba(250, 245, 236, 0.35);
+      flex-shrink: 0;
+    }
+
+    .my-rank-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.3;
+    }
+
+    .my-rank-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--my-ink-muted);
+      text-transform: uppercase;
+    }
+
+    .my-rank-name {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--my-ink);
+    }
+
+    /* Two-column Workspace */
+    .my-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .paper-panel {
+      background: var(--my-card);
+      border: 1px solid var(--my-border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 2px 4px rgba(46, 36, 24, 0.04), 0 16px 38px rgba(46, 36, 24, 0.055);
+    }
+
+    .panel-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--my-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--my-ink-muted);
+      text-transform: uppercase;
+    }
+
+    /* Left: Woodblock Stage */
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stage-panel .panel-meta {
+      width: 100%;
+    }
+
+    .stage-counters {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .stat-cell {
+      background: var(--my-paper);
+      border: 1px solid var(--my-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--my-ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--my-ink);
+      line-height: 1.15;
+    }
+
+    .stat-val.is-accent {
+      color: var(--my-vermilion);
+    }
+
+    .muyu-stage-box {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      margin: 6px auto 10px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    #muyuCanvas {
+      width: 100%;
+      height: 340px;
+      display: block;
+    }
+
+    .stage-hint {
+      font-size: 12.5px;
+      color: var(--my-ink-muted);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .kbd-key {
+      display: inline-block;
+      padding: 1px 7px;
+      margin: 0 3px;
+      border-radius: 5px;
+      border: 1px solid var(--my-border-strong);
+      background: var(--my-paper);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--my-ink-soft);
+    }
+
+    /* Controls under woodblock */
+    .stage-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 16px;
+      border-top: 1px solid var(--my-border);
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--my-inset);
+      border: 1px solid var(--my-border);
+    }
+
+    .seg-btn {
+      height: 30px;
+      padding: 0 13px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--my-ink-soft);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .seg-btn.is-active {
+      background: var(--my-card);
+      color: var(--my-ink);
+      box-shadow: 0 1px 3px rgba(46, 36, 24, 0.14);
+    }
+
+    .auto-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--my-border-strong);
+      background: var(--my-paper);
+      color: var(--my-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .auto-toggle-btn:hover {
+      border-color: var(--my-ink);
+    }
+
+    .auto-toggle-btn.is-running {
+      background: var(--my-sage);
+      border-color: var(--my-sage);
+      color: #F8F6F1;
+    }
+
+    .auto-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--my-ink-muted);
+      transition: background 180ms;
+    }
+
+    .auto-toggle-btn.is-running .auto-dot {
+      background: #DDF3E6;
+      box-shadow: 0 0 0 3px rgba(221, 243, 230, 0.25);
+    }
+
+    /* Right: Merit Tags & Daily Ledger */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-note {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--my-ink-muted);
+    }
+
+    .tag-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .merit-chip {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--my-border-strong);
+      background: var(--my-paper);
+      color: var(--my-ink-soft);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 150ms var(--ease-out);
+    }
+
+    .merit-chip:hover {
+      border-color: var(--my-ink);
+      color: var(--my-ink);
+    }
+
+    .merit-chip.is-active {
+      background: var(--my-ink);
+      border-color: var(--my-ink);
+      color: #FAF6EE;
+    }
+
+    .custom-tag-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .my-input {
+      flex: 1;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--my-border-strong);
+      background: var(--my-paper);
+      color: var(--my-ink);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 160ms;
+    }
+
+    .my-input:focus {
+      border-color: var(--my-hinoki-deep);
+      background: #FFFFFF;
+    }
+
+    .my-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--my-border-strong);
+      background: var(--my-paper);
+      color: var(--my-ink);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 160ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .my-btn:hover {
+      border-color: var(--my-ink);
+      background: var(--my-inset);
+    }
+
+    .my-btn-primary {
+      background: var(--my-ink);
+      border-color: var(--my-ink);
+      color: #FAF6EE;
+    }
+
+    .my-btn-primary:hover {
+      background: #302C28;
+    }
+
+    .my-btn-seal {
+      background: var(--my-vermilion);
+      border-color: var(--my-vermilion);
+      color: #FBF7F0;
+    }
+
+    .my-btn-seal:hover {
+      background: #A22E23;
+    }
+
+    /* Ledger List */
+    .ledger-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 224px;
+      overflow-y: auto;
+    }
+
+    .ledger-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--my-paper);
+      border: 1px solid var(--my-border);
+      font-size: 13px;
+    }
+
+    .ledger-tag-name {
+      color: var(--my-ink);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ledger-tag-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .ledger-bar-wrap {
+      width: 68px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(46, 36, 24, 0.08);
+      overflow: hidden;
+    }
+
+    .ledger-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--my-hinoki);
+    }
+
+    .ledger-count {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--my-ink-soft);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .ledger-empty {
+      padding: 22px 14px;
+      border-radius: 12px;
+      border: 1px dashed var(--my-border-strong);
+      text-align: center;
+      font-size: 13px;
+      color: var(--my-ink-muted);
+    }
+
+    .ledger-foot {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--my-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ledger-quote {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      color: var(--my-ink-soft);
+      margin: 0;
+    }
+
+    .reset-inline {
+      font-size: 12px;
+      color: var(--my-ink-muted);
+      background: transparent;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: all 150ms;
+    }
+
+    .reset-inline:hover {
+      background: rgba(185, 56, 44, 0.08);
+      color: var(--my-vermilion);
+    }
+
+    .reset-inline.is-armed {
+      background: var(--my-vermilion);
+      color: #FAF6EE;
+    }
+
+    @media (max-width: 860px) {
+      .my-topbar {
+        padding: 14px 16px 8px;
+      }
+      .my-wrap {
+        padding: 8px 16px 40px;
+      }
+      .my-grid {
+        grid-template-columns: 1fr;
+      }
+      .paper-panel {
+        padding: 18px;
+      }
+      #muyuCanvas {
+        height: 290px;
+      }
+      .stat-val {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="my-topbar">
+    <div class="my-bar-group">
+      <a class="my-pill" href="../../index.html">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回实验室</span>
+      </a>
+      <button id="muteToggleBtn" class="my-pill" type="button">
+        <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="muteToggleLabel">木鱼音色：开</span>
+      </button>
+    </div>
+
+    <div class="my-bar-group">
+      <button id="topReceiptBtn" class="my-pill is-vermilion" type="button">
+        <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+        <span>打印今日功德小票 PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="my-wrap">
+    <section class="my-hero">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-bar"></span>
+          <span>HINOKI WOODBLOCK · MERIT LEDGER</span>
+        </div>
+        <h1 class="my-title">极简电子木鱼与功德账本</h1>
+        <p class="my-sub">原木声学合成、自定义减压浮字与热敏账单打印。敲走浮躁，攒点安静。</p>
+      </div>
+
+      <div class="my-rank-badge" aria-live="polite">
+        <span id="rankSeal" class="my-seal">静</span>
+        <div class="my-rank-info">
+          <span class="my-rank-kicker">TODAY STATE</span>
+          <span id="rankName" class="my-rank-name">初入清静</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="my-grid">
+      <!-- Left: Tactile Hinoki Woodblock Stage -->
+      <section class="paper-panel stage-panel">
+        <div class="panel-meta">
+          <span>CARVED HINOKI · PURE WEBAUDIO</span>
+          <span id="todayDateLabel">--.--.--</span>
+        </div>
+
+        <div class="stage-counters">
+          <div class="stat-cell">
+            <div class="stat-label">今日功德</div>
+            <div id="todayCountVal" class="stat-val is-accent num">0</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">累计功德</div>
+            <div id="totalCountVal" class="stat-val num">0</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">本次连敲</div>
+            <div id="sessionCountVal" class="stat-val num">0</div>
+          </div>
+        </div>
+
+        <div id="muyuTapZone" class="muyu-stage-box" role="button" tabindex="0" aria-label="敲击电子木鱼">
+          <canvas id="muyuCanvas" width="440" height="340"></canvas>
+        </div>
+
+        <div class="stage-hint">
+          轻触木鱼或按下 <span class="kbd-key">Space</span> 敲击 · 当前浮字：<strong id="activeTagReadout">功德 +1</strong>
+        </div>
+
+        <div class="stage-controls">
+          <div class="segmented" role="radiogroup" aria-label="音色切换">
+            <button class="seg-btn is-active" type="button" data-timbre="deep" aria-checked="true">沉稳低音</button>
+            <button class="seg-btn" type="button" data-timbre="crisp" aria-checked="false">清脆中音</button>
+            <button class="seg-btn" type="button" data-timbre="bowl" aria-checked="false">空灵钵声</button>
+          </div>
+
+          <button id="autoTapBtn" class="auto-toggle-btn" type="button" aria-pressed="false">
+            <span class="auto-dot"></span>
+            <span id="autoTapLabel">手动敲击</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Custom Floating Merit Tag + Daily Ledger -->
+      <div class="right-stack">
+        <section class="paper-panel">
+          <div class="panel-meta">
+            <span>FLOATING MERIT TAG</span>
+            <span>PRESETS &amp; CUSTOM</span>
+          </div>
+
+          <div class="section-title">
+            <span>选择或定制敲击浮字</span>
+            <span class="section-note">点击即切换</span>
+          </div>
+
+          <div id="presetTagsWrap" class="tag-grid">
+            <button class="merit-chip is-active" type="button" data-tag="功德 +1">功德 +1</button>
+            <button class="merit-chip" type="button" data-tag="BUG -1">BUG -1</button>
+            <button class="merit-chip" type="button" data-tag="焦虑 -1">焦虑 -1</button>
+            <button class="merit-chip" type="button" data-tag="早八退散">早八退散</button>
+            <button class="merit-chip" type="button" data-tag="上分 +1">上分 +1</button>
+            <button class="merit-chip" type="button" data-tag="DDL 退散">DDL 退散</button>
+          </div>
+
+          <div class="custom-tag-row">
+            <input id="customTagInput" class="my-input" type="text" maxlength="16" placeholder="输入自定义浮字，如：财运 +1 / 烦恼退散">
+            <button id="applyCustomTagBtn" class="my-btn my-btn-primary" type="button">应用</button>
+          </div>
+        </section>
+
+        <section class="paper-panel">
+          <div class="panel-meta">
+            <span>DAILY MERIT LEDGER</span>
+            <span id="ledgerItemCount">0 项记录</span>
+          </div>
+
+          <div class="section-title">
+            <span>今日功德明细账本</span>
+            <button id="resetTodayBtn" class="reset-inline" type="button">清零今日</button>
+          </div>
+
+          <div id="ledgerContainer">
+            <div class="ledger-empty">轻敲第一下木鱼，开始记录今日功德明细。</div>
+          </div>
+
+          <div class="ledger-foot">
+            <p id="ledgerQuote" class="ledger-quote">一念静心，烦恼减半。</p>
+            <button id="panelReceiptBtn" class="my-btn my-btn-seal" type="button">打印今日功德小票 PNG</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Export Thermal Receipt Modal -->
+  <div id="receiptModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+    <div class="export-dialog">
+      <div class="export-dialog-head">
+        <h2 id="receiptModalTitle" class="export-dialog-title">今日功德热敏小票预览</h2>
+        <button id="closeReceiptModal" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="receiptPreviewImg" class="export-preview-img" alt="今日功德热敏小票 PNG">
+      </div>
+      <div class="export-dialog-foot">
+        <span class="export-hint">移动端可长按图片直接保存分享</span>
+        <button id="downloadReceiptBtn" class="btn btn-primary btn-sm" type="button">下载 PNG 小票</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================================================================
+         1. Date Helpers & LocalStorage Persistence
+         ================================================================ */
+      var STORAGE_KEY = "xiaoshu_cyber_muyu_v1";
+      var WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+      var TIMBRE_LABELS = {
+        deep: "沉稳低音",
+        crisp: "清脆中音",
+        bowl: "空灵钵声"
+      };
+
+      function getTodayKey() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      var todayKey = getTodayKey();
+      var nowInit = new Date();
+      document.getElementById("todayDateLabel").textContent =
+        todayKey.replace(/-/g, ".") + " " + WEEKDAYS[nowInit.getDay()];
+
+      var state = {
+        date: todayKey,
+        todayCount: 0,
+        totalCount: 0,
+        tagCounts: {},
+        activeTag: "功德 +1",
+        timbre: "deep",
+        muted: false
+      };
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (typeof parsed.totalCount === "number" && parsed.totalCount >= 0) {
+            state.totalCount = Math.floor(parsed.totalCount);
+          }
+          if (typeof parsed.activeTag === "string" && parsed.activeTag.trim()) {
+            state.activeTag = parsed.activeTag.trim().slice(0, 16);
+          }
+          if (parsed.timbre && TIMBRE_LABELS[parsed.timbre]) {
+            state.timbre = parsed.timbre;
+          }
+          if (typeof parsed.muted === "boolean") {
+            state.muted = parsed.muted;
+          }
+          if (parsed.date === todayKey) {
+            state.todayCount = Math.max(0, Math.floor(parsed.todayCount || 0));
+            if (parsed.tagCounts && typeof parsed.tagCounts === "object") {
+              state.tagCounts = parsed.tagCounts;
+            }
+          } else {
+            state.date = todayKey;
+            state.todayCount = 0;
+            state.tagCounts = {};
+          }
+        } catch (e) {
+          // Ignore storage read errors in restricted environments
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore quota errors
+        }
+      }
+
+      loadState();
+      var sessionCount = 0;
+
+      /* ================================================================
+         2. Pure Procedural WebAudio Hinoki Percussion & Bowl Synth
+         ================================================================ */
+      var audioCtx = null;
+      var noiseBuffer = null;
+
+      function ensureAudio() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) {
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        if (!noiseBuffer && audioCtx) {
+          var len = Math.floor(audioCtx.sampleRate * 0.12);
+          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          var data = noiseBuffer.getChannelData(0);
+          for (var i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.16));
+          }
+        }
+        return audioCtx;
+      }
+
+      function playWoodblockSound(timbre) {
+        if (state.muted) return;
+        try {
+          var ctx = ensureAudio();
+          if (!ctx) return;
+          var t = ctx.currentTime;
+          var master = ctx.createGain();
+          master.gain.setValueAtTime(0.88, t);
+          master.connect(ctx.destination);
+
+          if (timbre === "bowl") {
+            // Ethereal Singing Bowl: warm fundamental + gentle beat detune + soft harmonic
+            var partials = [
+              { freq: 396, gain: 0.34, dur: 1.55 },
+              { freq: 398.4, gain: 0.24, dur: 1.45 },
+              { freq: 792, gain: 0.11, dur: 0.95 },
+              { freq: 1185, gain: 0.045, dur: 0.55 }
+            ];
+            partials.forEach(function (p) {
+              var osc = ctx.createOscillator();
+              var g = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(p.freq, t);
+              g.gain.setValueAtTime(0.0001, t);
+              g.gain.linearRampToValueAtTime(p.gain, t + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + p.dur);
+              osc.connect(g);
+              g.connect(master);
+              osc.start(t);
+              osc.stop(t + p.dur + 0.04);
+            });
+            return;
+          }
+
+          var isCrisp = timbre === "crisp";
+          var fBase = isCrisp ? 470 : 285;
+          var fDrop = isCrisp ? 315 : 182;
+          var fRim = isCrisp ? 945 : 590;
+          var decay = isCrisp ? 0.155 : 0.21;
+
+          // Layer 1: Hollow wooden cavity resonant body
+          var oscBody = ctx.createOscillator();
+          var bodyFilter = ctx.createBiquadFilter();
+          var bodyGain = ctx.createGain();
+          oscBody.type = "triangle";
+          oscBody.frequency.setValueAtTime(fBase * 1.18, t);
+          oscBody.frequency.exponentialRampToValueAtTime(fDrop, t + 0.042);
+
+          bodyFilter.type = "bandpass";
+          bodyFilter.frequency.setValueAtTime(fBase, t);
+          bodyFilter.Q.setValueAtTime(5.2, t);
+
+          bodyGain.gain.setValueAtTime(0.001, t);
+          bodyGain.gain.linearRampToValueAtTime(0.95, t + 0.003);
+          bodyGain.gain.exponentialRampToValueAtTime(0.001, t + decay);
+
+          oscBody.connect(bodyFilter);
+          bodyFilter.connect(bodyGain);
+          bodyGain.connect(master);
+          oscBody.start(t);
+          oscBody.stop(t + decay + 0.03);
+
+          // Layer 2: Upper carved wood harmonic ping
+          var oscRim = ctx.createOscillator();
+          var rimGain = ctx.createGain();
+          oscRim.type = "sine";
+          oscRim.frequency.setValueAtTime(fRim, t);
+          oscRim.frequency.exponentialRampToValueAtTime(fRim * 0.88, t + 0.06);
+          rimGain.gain.setValueAtTime(0.001, t);
+          rimGain.gain.linearRampToValueAtTime(isCrisp ? 0.36 : 0.26, t + 0.002);
+          rimGain.gain.exponentialRampToValueAtTime(0.001, t + decay * 0.68);
+          oscRim.connect(rimGain);
+          rimGain.connect(master);
+          oscRim.start(t);
+          oscRim.stop(t + decay);
+
+          // Layer 3: Bandpassed mallet strike transient
+          if (noiseBuffer) {
+            var noise = ctx.createBufferSource();
+            noise.buffer = noiseBuffer;
+            var nFilter = ctx.createBiquadFilter();
+            nFilter.type = "bandpass";
+            nFilter.frequency.setValueAtTime(isCrisp ? 1750 : 1120, t);
+            nFilter.Q.setValueAtTime(2.6, t);
+            var nGain = ctx.createGain();
+            nGain.gain.setValueAtTime(0.42, t);
+            nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+            noise.connect(nFilter);
+            nFilter.connect(nGain);
+            nGain.connect(master);
+            noise.start(t);
+            noise.stop(t + 0.04);
+          }
+        } catch (e) {
+          // Graceful silence if WebAudio unavailable
+        }
+      }
+
+      /* ================================================================
+         3. Interactive Hinoki Woodblock Canvas2D + Spring Physics
+         ================================================================ */
+      var canvas = document.getElementById("muyuCanvas");
+      var ctx2d = canvas.getContext("2d");
+      var logicalW = 440;
+      var logicalH = 340;
+
+      function resizeCanvas() {
+        var rect = canvas.getBoundingClientRect();
+        logicalW = Math.max(260, Math.round(rect.width || 440));
+        logicalH = Math.max(240, Math.round(rect.height || 340));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(logicalW * dpr);
+        canvas.height = Math.round(logicalH * dpr);
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      var phys = {
+        squash: 0,
+        squashVel: 0,
+        malletSwing: 0, // 0 = poised, 1 = hitting wood
+        malletVel: 0,
+        glow: 0
+      };
+
+      var ripples = [];
+      var floaters = [];
+
+      function spawnStrikeVisuals(tagText) {
+        phys.squashVel = -16.5;
+        phys.malletSwing = 1.0;
+        phys.malletVel = -6.2;
+        phys.glow = 1.0;
+
+        var cx = logicalW * 0.48;
+        var cy = logicalH * 0.57;
+
+        ripples.push({
+          x: cx,
+          y: cy - 6,
+          r: 58,
+          maxR: Math.min(logicalW, logicalH) * 0.48,
+          alpha: 0.46
+        });
+
+        floaters.push({
+          text: tagText,
+          x: cx + (Math.random() - 0.5) * 76,
+          y: cy - 58 + (Math.random() - 0.5) * 14,
+          vy: -1.18 - Math.random() * 0.35,
+          life: 1.0,
+          scale: 0.92 + Math.random() * 0.14
+        });
+        if (floaters.length > 22) floaters.shift();
+        if (ripples.length > 10) ripples.shift();
+      }
+
+      function drawWoodblockScene(dt) {
+        // Spring integration for woodblock squish
+        var stiffness = 240;
+        var damping = 16;
+        var acc = -stiffness * phys.squash - damping * phys.squashVel;
+        phys.squashVel += acc * dt;
+        phys.squash += phys.squashVel * dt;
+        if (Math.abs(phys.squash) < 0.0005 && Math.abs(phys.squashVel) < 0.001) {
+          phys.squash = 0;
+          phys.squashVel = 0;
+        }
+
+        // Mallet return spring
+        phys.malletSwing += (0 - phys.malletSwing) * Math.min(1, dt * 11.5);
+        phys.glow *= Math.pow(0.06, dt);
+
+        ctx2d.clearRect(0, 0, logicalW, logicalH);
+
+        var cx = logicalW * 0.48;
+        var cy = logicalH * 0.58;
+        var unit = Math.min(logicalW / 440, logicalH / 340);
+
+        // Subtle warm sanctuary halo behind woodblock
+        var haloR = 138 * unit;
+        var haloGrad = ctx2d.createRadialGradient(cx, cy - 8 * unit, 16 * unit, cx, cy, haloR);
+        haloGrad.addColorStop(0, "rgba(176, 132, 76, " + (0.11 + phys.glow * 0.12).toFixed(3) + ")");
+        haloGrad.addColorStop(1, "rgba(176, 132, 76, 0)");
+        ctx2d.fillStyle = haloGrad;
+        ctx2d.beginPath();
+        ctx2d.arc(cx, cy - 4 * unit, haloR, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        // Acoustic ripples
+        for (var i = ripples.length - 1; i >= 0; i--) {
+          var rp = ripples[i];
+          rp.r += 165 * dt * unit;
+          rp.alpha -= 0.72 * dt;
+          if (rp.alpha <= 0 || rp.r >= rp.maxR) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx2d.save();
+          ctx2d.strokeStyle = "rgba(155, 117, 72, " + rp.alpha.toFixed(3) + ")";
+          ctx2d.lineWidth = 1.5;
+          ctx2d.beginPath();
+          ctx2d.ellipse(rp.x, rp.y, rp.r, rp.r * 0.78, 0, 0, Math.PI * 2);
+          ctx2d.stroke();
+          ctx2d.restore();
+        }
+
+        // Woven temple cushion (zabuton) underneath
+        ctx2d.save();
+        ctx2d.translate(cx, cy + 56 * unit);
+        // Floor contact shadow
+        ctx2d.fillStyle = "rgba(38, 28, 18, 0.14)";
+        ctx2d.beginPath();
+        ctx2d.ellipse(0, 22 * unit, 118 * unit, 22 * unit, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        // Cushion body (muted temple indigo-charcoal linen)
+        var cushGrad = ctx2d.createLinearGradient(0, -14 * unit, 0, 26 * unit);
+        cushGrad.addColorStop(0, "#4B453F");
+        cushGrad.addColorStop(1, "#2A2622");
+        ctx2d.fillStyle = cushGrad;
+        ctx2d.beginPath();
+        ctx2d.ellipse(0, 6 * unit, 108 * unit, 24 * unit, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        // Cushion vermilion cord trim
+        ctx2d.strokeStyle = "rgba(185, 56, 44, 0.75)";
+        ctx2d.lineWidth = 2 * unit;
+        ctx2d.beginPath();
+        ctx2d.ellipse(0, 6 * unit, 102 * unit, 20 * unit, 0, 0.12 * Math.PI, 0.88 * Math.PI);
+        ctx2d.stroke();
+
+        // Cushion top depression
+        ctx2d.fillStyle = "#3A3530";
+        ctx2d.beginPath();
+        ctx2d.ellipse(0, 1 * unit, 84 * unit, 14 * unit, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+        ctx2d.restore();
+
+        // Hinoki Woodblock body with spring squash-and-stretch
+        var sx = 1 - phys.squash * 0.085;
+        var sy = 1 + phys.squash * 0.105;
+        var dropY = -phys.squash * 8 * unit;
+
+        ctx2d.save();
+        ctx2d.translate(cx, cy + dropY);
+        ctx2d.scale(sx * unit, sy * unit);
+
+        // Main rounded carved woodblock silhouette
+        ctx2d.beginPath();
+        ctx2d.moveTo(-98, 12);
+        ctx2d.bezierCurveTo(-102, -52, -48, -84, 8, -80);
+        ctx2d.bezierCurveTo(64, -76, 102, -38, 100, 16);
+        ctx2d.bezierCurveTo(98, 56, 56, 66, 0, 66);
+        ctx2d.bezierCurveTo(-60, 66, -96, 52, -98, 12);
+        ctx2d.closePath();
+
+        var woodGrad = ctx2d.createRadialGradient(-30, -40, 12, 0, -6, 125);
+        woodGrad.addColorStop(0, "#E7C99C");
+        woodGrad.addColorStop(0.38, "#C79A63");
+        woodGrad.addColorStop(0.78, "#93673A");
+        woodGrad.addColorStop(1, "#624120");
+        ctx2d.fillStyle = woodGrad;
+        ctx2d.fill();
+
+        // Crisp subtle rim border
+        ctx2d.strokeStyle = "rgba(68, 43, 18, 0.55)";
+        ctx2d.lineWidth = 1.6;
+        ctx2d.stroke();
+
+        // Subtle curved hinoki wood grain lines clipped inside woodblock
+        ctx2d.save();
+        ctx2d.clip();
+        ctx2d.strokeStyle = "rgba(74, 46, 20, 0.13)";
+        ctx2d.lineWidth = 1.3;
+        for (var g = -4; g <= 4; g++) {
+          ctx2d.beginPath();
+          ctx2d.moveTo(-110, g * 16 - 10);
+          ctx2d.bezierCurveTo(-38, g * 15 - 24, 38, g * 17 + 8, 112, g * 15 - 4);
+          ctx2d.stroke();
+        }
+        // Soft top specular light
+        var spec = ctx2d.createRadialGradient(-34, -46, 4, -24, -42, 62);
+        spec.addColorStop(0, "rgba(255, 248, 232, 0.42)");
+        spec.addColorStop(1, "rgba(255, 248, 232, 0)");
+        ctx2d.fillStyle = spec;
+        ctx2d.fillRect(-110, -90, 220, 160);
+        ctx2d.restore();
+
+        // Carved decorative scales / temple ridge motif on upper flank
+        ctx2d.strokeStyle = "rgba(86, 54, 24, 0.38)";
+        ctx2d.lineWidth = 1.6;
+        ctx2d.beginPath();
+        ctx2d.arc(-44, -20, 18, -0.55 * Math.PI, 0.25 * Math.PI);
+        ctx2d.stroke();
+        ctx2d.beginPath();
+        ctx2d.arc(-20, -24, 20, -0.6 * Math.PI, 0.2 * Math.PI);
+        ctx2d.stroke();
+
+        // Deep acoustic hollow mouth slit (classic mokugyo signature)
+        ctx2d.fillStyle = "#2E1C0D";
+        ctx2d.beginPath();
+        ctx2d.moveTo(-54, 15);
+        ctx2d.quadraticCurveTo(10, 4, 82, 16);
+        ctx2d.quadraticCurveTo(88, 21, 80, 26);
+        ctx2d.quadraticCurveTo(10, 19, -54, 24);
+        ctx2d.quadraticCurveTo(-60, 19, -54, 15);
+        ctx2d.closePath();
+        ctx2d.fill();
+
+        // Circular acoustic sound hole on the left end of the slit
+        ctx2d.fillStyle = "#241509";
+        ctx2d.beginPath();
+        ctx2d.arc(-56, 19, 13, 0, Math.PI * 2);
+        ctx2d.fill();
+        ctx2d.strokeStyle = "rgba(235, 206, 164, 0.28)";
+        ctx2d.lineWidth = 1.4;
+        ctx2d.stroke();
+
+        // Small strike highlight spot on top crown
+        if (phys.glow > 0.02) {
+          ctx2d.fillStyle = "rgba(255, 244, 218, " + (phys.glow * 0.45).toFixed(3) + ")";
+          ctx2d.beginPath();
+          ctx2d.ellipse(16, -68, 22, 8, 0.1, 0, Math.PI * 2);
+          ctx2d.fill();
+        }
+        ctx2d.restore();
+
+        // Wooden Striker Mallet (right side, pivots inward on hit)
+        var pivotX = cx + 148 * unit;
+        var pivotY = cy - 4 * unit;
+        var restAngle = -0.34;
+        var hitAngle = -0.82;
+        var angle = restAngle + (hitAngle - restAngle) * phys.malletSwing;
+
+        ctx2d.save();
+        ctx2d.translate(pivotX, pivotY);
+        ctx2d.rotate(angle);
+        ctx2d.scale(unit, unit);
+
+        // Handle shadow
+        ctx2d.strokeStyle = "rgba(38, 26, 14, 0.15)";
+        ctx2d.lineWidth = 11;
+        ctx2d.lineCap = "round";
+        ctx2d.beginPath();
+        ctx2d.moveTo(22, 14);
+        ctx2d.lineTo(-104, -56);
+        ctx2d.stroke();
+
+        // Tapered wooden handle
+        var handleGrad = ctx2d.createLinearGradient(16, 8, -104, -64);
+        handleGrad.addColorStop(0, "#7A5530");
+        handleGrad.addColorStop(0.5, "#B08452");
+        handleGrad.addColorStop(1, "#8A6238");
+        ctx2d.strokeStyle = handleGrad;
+        ctx2d.lineWidth = 9;
+        ctx2d.beginPath();
+        ctx2d.moveTo(20, 10);
+        ctx2d.lineTo(-104, -60);
+        ctx2d.stroke();
+
+        // Felt-wrapped rounded mallet head
+        var headGrad = ctx2d.createRadialGradient(-112, -67, 3, -106, -61, 20);
+        headGrad.addColorStop(0, "#F5EBDC");
+        headGrad.addColorStop(0.65, "#DECBB0");
+        headGrad.addColorStop(1, "#A89070");
+        ctx2d.fillStyle = headGrad;
+        ctx2d.beginPath();
+        ctx2d.arc(-106, -61, 16, 0, Math.PI * 2);
+        ctx2d.fill();
+        ctx2d.strokeStyle = "rgba(88, 62, 34, 0.35)";
+        ctx2d.lineWidth = 1.4;
+        ctx2d.stroke();
+
+        // Vermilion cord wrap collar on handle
+        ctx2d.strokeStyle = "#B9382C";
+        ctx2d.lineWidth = 4;
+        ctx2d.beginPath();
+        ctx2d.moveTo(-84, -49);
+        ctx2d.lineTo(-76, -44);
+        ctx2d.stroke();
+        ctx2d.restore();
+
+        // Floating Merit Tags
+        for (var j = floaters.length - 1; j >= 0; j--) {
+          var fl = floaters[j];
+          fl.y += fl.vy * 60 * dt;
+          fl.life -= 0.92 * dt;
+          if (fl.life <= 0) {
+            floaters.splice(j, 1);
+            continue;
+          }
+          var alpha = fl.life > 0.78 ? (1 - fl.life) / 0.22 : Math.min(1, fl.life / 0.65);
+          ctx2d.save();
+          ctx2d.globalAlpha = Math.max(0, Math.min(1, alpha));
+          ctx2d.font = '700 ' + Math.round(18 * fl.scale) + 'px "Songti SC", "PingFang SC", "Microsoft YaHei", serif';
+          ctx2d.textAlign = "center";
+          ctx2d.fillStyle = "#1E1B18";
+          ctx2d.fillText(fl.text, fl.x, fl.y);
+          ctx2d.restore();
+        }
+      }
+
+      var lastTs = performance.now();
+      function loop(ts) {
+        var dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        drawWoodblockScene(dt);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      /* ================================================================
+         4. UI State & Ledger Sync
+         ================================================================ */
+      var todayCountEl = document.getElementById("todayCountVal");
+      var totalCountEl = document.getElementById("totalCountVal");
+      var sessionCountEl = document.getElementById("sessionCountVal");
+      var activeTagReadout = document.getElementById("activeTagReadout");
+      var rankSealEl = document.getElementById("rankSeal");
+      var rankNameEl = document.getElementById("rankName");
+      var ledgerContainer = document.getElementById("ledgerContainer");
+      var ledgerItemCount = document.getElementById("ledgerItemCount");
+      var ledgerQuote = document.getElementById("ledgerQuote");
+      var muteToggleLabel = document.getElementById("muteToggleLabel");
+      var customTagInput = document.getElementById("customTagInput");
+
+      function getRankInfo(count) {
+        if (count >= 300) return { seal: "圆", name: "功德圆满", quote: "三百余声入耳，此刻万物皆顺。" };
+        if (count >= 108) return { seal: "禅", name: "百八清净", quote: "满一百零八声，烦恼已逐一放下。" };
+        if (count >= 50) return { seal: "定", name: "情绪稳定", quote: "不争不抢，保持自己的呼吸与节奏。" };
+        if (count >= 15) return { seal: "和", name: "心平气和", quote: "慢慢来，很多急事过半小时就不急了。" };
+        return { seal: "静", name: "初入清静", quote: "一念静心，烦恼减半。" };
+      }
+
+      function renderUI() {
+        todayCountEl.textContent = String(state.todayCount);
+        totalCountEl.textContent = String(state.totalCount);
+        sessionCountEl.textContent = String(sessionCount);
+        activeTagReadout.textContent = state.activeTag;
+        muteToggleLabel.textContent = state.muted ? "木鱼音色：静音" : "木鱼音色：开";
+
+        var rank = getRankInfo(state.todayCount);
+        rankSealEl.textContent = rank.seal;
+        rankNameEl.textContent = rank.name;
+        ledgerQuote.textContent = rank.quote;
+
+        // Sync preset chips active state
+        document.querySelectorAll("#presetTagsWrap .merit-chip").forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-tag") === state.activeTag);
+        });
+
+        // Sync timbre segmented buttons
+        document.querySelectorAll(".seg-btn").forEach(function (btn) {
+          var isAct = btn.getAttribute("data-timbre") === state.timbre;
+          btn.classList.toggle("is-active", isAct);
+          btn.setAttribute("aria-checked", String(isAct));
+        });
+
+        // Render Ledger breakdown
+        var entries = Object.keys(state.tagCounts)
+          .map(function (k) { return { tag: k, count: state.tagCounts[k] }; })
+          .filter(function (item) { return item.count > 0; })
+          .sort(function (a, b) { return b.count - a.count; });
+
+        ledgerItemCount.textContent = entries.length + " 项记录";
+
+        if (entries.length === 0) {
+          ledgerContainer.innerHTML = '<div class="ledger-empty">轻敲第一下木鱼，开始记录今日功德明细。</div>';
+          return;
+        }
+
+        var maxVal = entries[0].count || 1;
+        var ul = document.createElement("ul");
+        ul.className = "ledger-list";
+
+        entries.forEach(function (item) {
+          var li = document.createElement("li");
+          li.className = "ledger-item";
+
+          var nameSpan = document.createElement("span");
+          nameSpan.className = "ledger-tag-name";
+          nameSpan.textContent = item.tag;
+
+          var rightDiv = document.createElement("div");
+          rightDiv.className = "ledger-tag-right";
+
+          var barWrap = document.createElement("div");
+          barWrap.className = "ledger-bar-wrap";
+          var barFill = document.createElement("div");
+          barFill.className = "ledger-bar-fill";
+          barFill.style.width = Math.max(8, Math.round((item.count / maxVal) * 100)) + "%";
+          barWrap.appendChild(barFill);
+
+          var cntSpan = document.createElement("span");
+          cntSpan.className = "ledger-count num";
+          cntSpan.textContent = "× " + item.count;
+
+          rightDiv.appendChild(barWrap);
+          rightDiv.appendChild(cntSpan);
+          li.appendChild(nameSpan);
+          li.appendChild(rightDiv);
+          ul.appendChild(li);
+        });
+
+        ledgerContainer.innerHTML = "";
+        ledgerContainer.appendChild(ul);
+      }
+
+      function strikeMuyu() {
+        // Handle date rollover seamlessly
+        var currentDay = getTodayKey();
+        if (state.date !== currentDay) {
+          state.date = currentDay;
+          todayKey = currentDay;
+          state.todayCount = 0;
+          state.tagCounts = {};
+        }
+
+        state.todayCount += 1;
+        state.totalCount += 1;
+        sessionCount += 1;
+        state.tagCounts[state.activeTag] = (state.tagCounts[state.activeTag] || 0) + 1;
+
+        playWoodblockSound(state.timbre);
+        spawnStrikeVisuals(state.activeTag);
+        saveState();
+        renderUI();
+      }
+
+      /* ================================================================
+         5. Interactions: Click, Spacebar, Auto-Tap, Tags, Timbre, Reset
+         ================================================================ */
+      var muyuTapZone = document.getElementById("muyuTapZone");
+      muyuTapZone.addEventListener("pointerdown", function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        strikeMuyu();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.code === "Space" || e.key === " ") {
+          var activeEl = document.activeElement;
+          if (activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA")) {
+            return;
+          }
+          if (document.getElementById("receiptModal").classList.contains("is-open")) {
+            return;
+          }
+          e.preventDefault();
+          if (!e.repeat) {
+            strikeMuyu();
+          }
+        }
+      });
+
+      document.getElementById("muteToggleBtn").addEventListener("click", function () {
+        state.muted = !state.muted;
+        saveState();
+        renderUI();
+      });
+
+      document.querySelectorAll(".seg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var timbre = this.getAttribute("data-timbre");
+          if (!TIMBRE_LABELS[timbre]) return;
+          state.timbre = timbre;
+          saveState();
+          renderUI();
+          playWoodblockSound(timbre);
+        });
+      });
+
+      document.querySelectorAll("#presetTagsWrap .merit-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          state.activeTag = this.getAttribute("data-tag") || "功德 +1";
+          customTagInput.value = "";
+          saveState();
+          renderUI();
+        });
+      });
+
+      function applyCustomTag() {
+        var val = (customTagInput.value || "").trim().slice(0, 16);
+        if (!val) return;
+        state.activeTag = val;
+        saveState();
+        renderUI();
+      }
+
+      document.getElementById("applyCustomTagBtn").addEventListener("click", applyCustomTag);
+      customTagInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyCustomTag();
+          customTagInput.blur();
+        }
+      });
+
+      // Auto-tap toggle (every 1.2s)
+      var autoTimer = null;
+      var autoTapBtn = document.getElementById("autoTapBtn");
+      var autoTapLabel = document.getElementById("autoTapLabel");
+
+      function stopAutoTap() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+        }
+        autoTapBtn.classList.remove("is-running");
+        autoTapBtn.setAttribute("aria-pressed", "false");
+        autoTapLabel.textContent = "手动敲击";
+      }
+
+      autoTapBtn.addEventListener("click", function () {
+        if (autoTimer) {
+          stopAutoTap();
+        } else {
+          strikeMuyu();
+          autoTimer = setInterval(strikeMuyu, 1200);
+          autoTapBtn.classList.add("is-running");
+          autoTapBtn.setAttribute("aria-pressed", "true");
+          autoTapLabel.textContent = "自动禅敲 · 1.2s";
+        }
+      });
+
+      // Safe 2-click inline reset for today's count
+      var resetTodayBtn = document.getElementById("resetTodayBtn");
+      var resetArmTimer = null;
+      resetTodayBtn.addEventListener("click", function () {
+        if (!resetTodayBtn.classList.contains("is-armed")) {
+          resetTodayBtn.classList.add("is-armed");
+          resetTodayBtn.textContent = "再点确认清零";
+          resetArmTimer = setTimeout(function () {
+            resetTodayBtn.classList.remove("is-armed");
+            resetTodayBtn.textContent = "清零今日";
+          }, 3000);
+          return;
+        }
+        clearTimeout(resetArmTimer);
+        resetTodayBtn.classList.remove("is-armed");
+        resetTodayBtn.textContent = "清零今日";
+        state.todayCount = 0;
+        state.tagCounts = {};
+        sessionCount = 0;
+        saveState();
+        renderUI();
+      });
+
+      /* ================================================================
+         6. Minimalist Thermal Merit Receipt PNG Generator
+         ================================================================ */
+      var receiptModal = document.getElementById("receiptModal");
+      var receiptPreviewImg = document.getElementById("receiptPreviewImg");
+      var latestReceiptUrl = "";
+
+      function drawSerratedEdge(c, y, width, toothW, toothH, isTop) {
+        c.beginPath();
+        c.moveTo(0, y);
+        var steps = Math.ceil(width / toothW);
+        for (var i = 0; i < steps; i++) {
+          var xMid = i * toothW + toothW * 0.5;
+          var xEnd = (i + 1) * toothW;
+          c.lineTo(xMid, isTop ? y + toothH : y - toothH);
+          c.lineTo(xEnd, y);
+        }
+        c.lineTo(width, isTop ? 0 : y + toothH + 40);
+        c.lineTo(0, isTop ? 0 : y + toothH + 40);
+        c.closePath();
+        c.fill();
+      }
+
+      function renderMeritReceiptPng() {
+        var entries = Object.keys(state.tagCounts)
+          .map(function (k) { return { tag: k, count: state.tagCounts[k] }; })
+          .filter(function (item) { return item.count > 0; })
+          .sort(function (a, b) { return b.count - a.count; })
+          .slice(0, 8);
+
+        var rowCount = Math.max(1, entries.length);
+        var w = 720;
+        var h = 920 + rowCount * 42;
+        var oc = document.createElement("canvas");
+        oc.width = w;
+        oc.height = h;
+        var c = oc.getContext("2d");
+
+        // Backdrop shadow pad
+        c.fillStyle = "#E6E1D7";
+        c.fillRect(0, 0, w, h);
+
+        var padX = 48;
+        var paperX = padX;
+        var paperW = w - padX * 2;
+        var paperY = 34;
+        var paperH = h - 68;
+
+        // Thermal paper body
+        c.fillStyle = "#FCFBF7";
+        c.fillRect(paperX, paperY, paperW, paperH);
+
+        // Subtle paper speckles
+        c.fillStyle = "rgba(78, 66, 50, 0.035)";
+        for (var i = 0; i < 420; i++) {
+          c.fillRect(paperX + ((i * 89) % paperW), paperY + ((i * 173) % paperH), 2, 2);
+        }
+
+        // Top & bottom serrated receipt edges
+        c.save();
+        c.translate(paperX, 0);
+        c.fillStyle = "#E6E1D7";
+        drawSerratedEdge(c, paperY, paperW, 18, 9, true);
+        drawSerratedEdge(c, paperY + paperH, paperW, 18, 9, false);
+        c.restore();
+
+        var left = paperX + 46;
+        var right = paperX + paperW - 46;
+        var centerX = w / 2;
+        var y = paperY + 64;
+
+        var now = new Date();
+        var timeStr =
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0") + ":" +
+          String(now.getSeconds()).padStart(2, "0");
+        var serial = "MY-" + todayKey.replace(/-/g, "") + "-" + String(state.todayCount).padStart(4, "0");
+        var rank = getRankInfo(state.todayCount);
+        var domainLabel = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+
+        // Receipt Top Header
+        c.fillStyle = "#8C8275";
+        c.font = '600 16px "SF Mono", Consolas, monospace';
+        c.textAlign = "center";
+        c.fillText("MERIT LEDGER RECEIPT · 电子木鱼功德单", centerX, y);
+        y += 38;
+
+        c.fillStyle = "#1E1B18";
+        c.font = '700 34px "Songti SC", "STSong", "Microsoft YaHei", serif';
+        c.fillText("今日功德账本", centerX, y);
+        y += 30;
+
+        c.fillStyle = "#6F675C";
+        c.font = '15px "SF Mono", Consolas, monospace';
+        c.fillText(todayKey.replace(/-/g, ".") + "  " + timeStr + "  " + WEEKDAYS[now.getDay()], centerX, y);
+        y += 28;
+
+        // Dashed divider
+        c.strokeStyle = "#CFC7B8";
+        c.lineWidth = 1.5;
+        c.setLineDash([6, 6]);
+        c.beginPath();
+        c.moveTo(left, y);
+        c.lineTo(right, y);
+        c.stroke();
+        c.setLineDash([]);
+        y += 46;
+
+        // Hero Merit Number + Vermilion Stamp
+        c.textAlign = "left";
+        c.fillStyle = "#8C8275";
+        c.font = '600 15px "SF Mono", Consolas, monospace';
+        c.fillText("TODAY MERIT / 今日功德", left, y);
+
+        // Vermilion Stamp on right
+        var sx = right - 74;
+        var sy = y - 16;
+        c.fillStyle = "#B9382C";
+        c.fillRect(sx, sy, 74, 74);
+        c.strokeStyle = "rgba(252, 251, 247, 0.45)";
+        c.lineWidth = 2;
+        c.strokeRect(sx + 5, sy + 5, 64, 64);
+        c.fillStyle = "#FCFBF7";
+        c.font = '700 38px "Songti SC", "STSong", serif';
+        c.textAlign = "center";
+        c.fillText(rank.seal, sx + 37, sy + 51);
+        c.textAlign = "left";
+
+        y += 62;
+        c.fillStyle = "#1E1B18";
+        c.font = '700 68px "SF Mono", Consolas, monospace';
+        c.fillText("+" + state.todayCount, left, y);
+        y += 34;
+
+        c.fillStyle = "#5A534A";
+        c.font = '500 17px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("状态：" + rank.name + "   ·   累计功德：" + state.totalCount + "   ·   音色：" + TIMBRE_LABELS[state.timbre], left, y);
+        y += 30;
+
+        c.strokeStyle = "#CFC7B8";
+        c.setLineDash([6, 6]);
+        c.beginPath();
+        c.moveTo(left, y);
+        c.lineTo(right, y);
+        c.stroke();
+        c.setLineDash([]);
+        y += 36;
+
+        // Itemized Breakdown
+        c.fillStyle = "#8C8275";
+        c.font = '600 14px "SF Mono", Consolas, monospace';
+        c.fillText("ITEMIZED TAGS", left, y);
+        c.textAlign = "right";
+        c.fillText("COUNT", right, y);
+        c.textAlign = "left";
+        y += 34;
+
+        if (entries.length === 0) {
+          c.fillStyle = "#7D756A";
+          c.font = '18px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.fillText("今日暂未落槌（空白亦是清静）", left, y);
+          c.textAlign = "right";
+          c.font = '600 18px "SF Mono", Consolas, monospace';
+          c.fillText("× 0", right, y);
+          c.textAlign = "left";
+          y += 42;
+        } else {
+          entries.forEach(function (item) {
+            c.fillStyle = "#1E1B18";
+            c.font = '500 19px "PingFang SC", "Microsoft YaHei", sans-serif';
+            c.fillText(item.tag, left, y);
+
+            // Subtle dotted leader
+            var tagW = c.measureText(item.tag).width;
+            c.font = '600 19px "SF Mono", Consolas, monospace';
+            var cntStr = "× " + item.count;
+            var cntW = c.measureText(cntStr).width;
+            var dotStart = left + tagW + 14;
+            var dotEnd = right - cntW - 14;
+            if (dotEnd > dotStart + 12) {
+              c.strokeStyle = "#D5CEC0";
+              c.lineWidth = 1.5;
+              c.setLineDash([2, 6]);
+              c.beginPath();
+              c.moveTo(dotStart, y - 5);
+              c.lineTo(dotEnd, y - 5);
+              c.stroke();
+              c.setLineDash([]);
+            }
+
+            c.textAlign = "right";
+            c.fillStyle = "#1E1B18";
+            c.fillText(cntStr, right, y);
+            c.textAlign = "left";
+            y += 42;
+          });
+        }
+
+        y += 10;
+        c.strokeStyle = "#CFC7B8";
+        c.setLineDash([6, 6]);
+        c.beginPath();
+        c.moveTo(left, y);
+        c.lineTo(right, y);
+        c.stroke();
+        c.setLineDash([]);
+        y += 44;
+
+        // Calm Quote Box
+        c.fillStyle = "#F4EFE5";
+        c.fillRect(left, y - 24, right - left, 76);
+        c.strokeStyle = "#DFD6C5";
+        c.lineWidth = 1;
+        c.strokeRect(left, y - 24, right - left, 76);
+
+        c.fillStyle = "#3A342E";
+        c.font = '600 20px "Songti SC", "STSong", "Microsoft YaHei", serif';
+        c.textAlign = "center";
+        c.fillText("「 " + rank.quote + " 」", centerX, y + 22);
+        y += 96;
+
+        // Decorative Crisp Thermal Barcode
+        var barX = left + 36;
+        var barW = (right - left) - 72;
+        var seed = state.todayCount * 17 + state.totalCount * 7 + 31;
+        var cursor = barX;
+        c.fillStyle = "#2A2622";
+        while (cursor < barX + barW - 4) {
+          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+          var bw = (seed % 3) === 0 ? 4 : ((seed % 2) === 0 ? 2 : 1.5);
+          var gap = (seed % 4) === 0 ? 4 : 2.5;
+          c.fillRect(cursor, y, bw, 46);
+          cursor += bw + gap;
+        }
+        y += 70;
+
+        c.fillStyle = "#8C8275";
+        c.font = '14px "SF Mono", Consolas, monospace';
+        c.textAlign = "center";
+        c.fillText(serial + "  ·  " + domainLabel, centerX, y);
+
+        latestReceiptUrl = oc.toDataURL("image/png");
+        return latestReceiptUrl;
+      }
+
+      function openReceiptModal() {
+        receiptPreviewImg.src = renderMeritReceiptPng();
+        receiptModal.classList.add("is-open");
+      }
+
+      document.getElementById("topReceiptBtn").addEventListener("click", openReceiptModal);
+      document.getElementById("panelReceiptBtn").addEventListener("click", openReceiptModal);
+      document.getElementById("closeReceiptModal").addEventListener("click", function () {
+        receiptModal.classList.remove("is-open");
+      });
+      receiptModal.addEventListener("click", function (e) {
+        if (e.target === receiptModal) receiptModal.classList.remove("is-open");
+      });
+      document.getElementById("downloadReceiptBtn").addEventListener("click", function () {
+        if (!latestReceiptUrl) renderMeritReceiptPng();
+        var a = document.createElement("a");
+        a.href = latestReceiptUrl;
+        a.download = "merit-receipt-" + todayKey + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      renderUI();
+    })();
+  </script>
+</body>
+</html>

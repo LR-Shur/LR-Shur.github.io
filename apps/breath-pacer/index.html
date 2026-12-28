@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>深夜 4-7-8 助眠呼吸灯 · 零广告失眠治愈空间 · XiaoShu Lab</title>
+  <meta name="description" content="暖烛微光极简失眠助眠呼吸空间，内置 4-7-8 助眠、4-4-4-4 方块稳心、5.5-5.5 心率共振与自定义节拍，搭配纯算法 WebAudio 颂钵相位提示与暖风粉红底噪，支持暗灯沉浸与今晚助眠记录卡 PNG。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --bp-bg: #121110;
+      --bp-surface: #1A1816;
+      --bp-surface-elev: #221F1C;
+      --bp-border: rgba(242, 232, 218, 0.1);
+      --bp-border-strong: rgba(242, 232, 218, 0.2);
+      --bp-ink: #F2EAE0;
+      --bp-ink-soft: rgba(242, 234, 224, 0.72);
+      --bp-ink-muted: rgba(242, 234, 224, 0.45);
+      --bp-amber: #D99B66;
+      --bp-amber-bright: #EAC298;
+      --bp-amber-soft: rgba(217, 155, 102, 0.15);
+      --bp-bronze: #8E6A49;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bp-bg);
+      color: var(--bp-ink);
+      overflow-x: hidden;
+    }
+
+    /* Subtle warm bedside candle ambient glow */
+    .candle-ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(217, 155, 102, 0.09) 0%, rgba(142, 106, 73, 0.03) 34%, transparent 66%),
+        radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(6, 5, 4, 0.72) 100%);
+    }
+
+    .bp-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .bp-topbar {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: opacity 360ms var(--ease-out);
+    }
+
+    .bp-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--bp-border);
+      background: rgba(26, 24, 22, 0.8);
+      color: var(--bp-ink-soft);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .bp-pill:hover {
+      border-color: var(--bp-border-strong);
+      color: var(--bp-ink);
+    }
+
+    .bp-pill.is-active {
+      border-color: rgba(217, 155, 102, 0.52);
+      background: var(--bp-amber-soft);
+      color: var(--bp-amber-bright);
+    }
+
+    .bp-pill.is-amber {
+      border-color: rgba(217, 155, 102, 0.65);
+      background: var(--bp-amber);
+      color: #161310;
+      font-weight: 600;
+    }
+
+    .bp-pill.is-amber:hover {
+      background: #E4AA77;
+    }
+
+    .bp-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Main Layout */
+    .bp-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 24px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: center;
+    }
+
+    /* Left: Candlelight Breathing Stage */
+    .orb-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 0;
+      transition: transform 420ms var(--ease-out);
+    }
+
+    .orb-canvas-wrap {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    #breathCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .phase-guidance {
+      margin: 6px 0 18px;
+      font-size: 14px;
+      color: var(--bp-ink-soft);
+      min-height: 22px;
+      letter-spacing: 0.03em;
+    }
+
+    .stage-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bp-primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 28px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(234, 194, 152, 0.45);
+      background: var(--bp-amber);
+      color: #161310;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: 0 8px 26px rgba(217, 155, 102, 0.22);
+      transition: all 180ms var(--ease-out);
+    }
+
+    .bp-primary-btn:hover {
+      background: #E5AC7A;
+    }
+
+    .bp-primary-btn.is-running {
+      background: transparent;
+      border-color: rgba(217, 155, 102, 0.55);
+      color: var(--bp-amber-bright);
+      box-shadow: none;
+    }
+
+    .bp-ghost-btn {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--bp-border);
+      background: rgba(26, 24, 22, 0.72);
+      color: var(--bp-ink-soft);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 160ms;
+    }
+
+    .bp-ghost-btn:hover {
+      border-color: var(--bp-border-strong);
+      color: var(--bp-ink);
+    }
+
+    /* Right: Sanctuary Control Panel */
+    .sanctuary-panel {
+      background: rgba(26, 24, 22, 0.82);
+      border: 1px solid var(--bp-border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out);
+    }
+
+    .bp-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--bp-amber);
+      text-transform: uppercase;
+    }
+
+    .bp-eyebrow-bar {
+      width: 14px;
+      height: 1.5px;
+      background: var(--bp-amber);
+    }
+
+    .bp-panel-title {
+      margin: 6px 0 4px;
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--bp-ink);
+    }
+
+    .bp-panel-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--bp-ink-muted);
+      line-height: 1.6;
+    }
+
+    /* Session Stats Row */
+    .session-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .bp-stat {
+      background: rgba(18, 17, 16, 0.65);
+      border: 1px solid var(--bp-border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .bp-stat-label {
+      font-size: 11px;
+      color: var(--bp-ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .bp-stat-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--bp-ink);
+    }
+
+    .bp-stat-val.is-amber {
+      color: var(--bp-amber-bright);
+    }
+
+    /* Mode Selector Cards */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .mode-card {
+      text-align: left;
+      padding: 12px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--bp-border);
+      background: rgba(18, 17, 16, 0.55);
+      color: var(--bp-ink-soft);
+      transition: all 170ms var(--ease-out);
+    }
+
+    .mode-card:hover {
+      border-color: var(--bp-border-strong);
+      color: var(--bp-ink);
+    }
+
+    .mode-card.is-active {
+      border-color: rgba(217, 155, 102, 0.55);
+      background: var(--bp-amber-soft);
+      color: var(--bp-ink);
+    }
+
+    .mode-ratio {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--bp-amber-bright);
+      margin-bottom: 3px;
+    }
+
+    .mode-name {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .mode-desc {
+      font-size: 11px;
+      color: var(--bp-ink-muted);
+      line-height: 1.4;
+    }
+
+    /* Custom Cadence Editor (visible in custom mode) */
+    .custom-box {
+      display: none;
+      background: rgba(18, 17, 16, 0.65);
+      border: 1px solid var(--bp-border);
+      border-radius: 13px;
+      padding: 14px;
+      gap: 10px;
+    }
+
+    .custom-box.is-open {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cadence-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cadence-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--bp-ink-soft);
+    }
+
+    .cadence-val {
+      font-family: var(--font-mono);
+      color: var(--bp-amber-bright);
+    }
+
+    /* Audio Controls */
+    .audio-section {
+      border-top: 1px solid var(--bp-border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .audio-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .audio-label {
+      font-size: 12.5px;
+      color: var(--bp-ink-soft);
+    }
+
+    .audio-toggles {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--bp-ink-muted);
+    }
+
+    /* Dim Sanctuary Mode */
+    body.is-dim-mode .bp-topbar,
+    body.is-dim-mode .sanctuary-panel {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.is-dim-mode .bp-main {
+      grid-template-columns: 1fr;
+    }
+
+    body.is-dim-mode .sanctuary-panel {
+      display: none;
+    }
+
+    body.is-dim-mode .orb-stage {
+      min-height: calc(100vh - 130px);
+    }
+
+    .dim-dock {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 280ms var(--ease-out);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    body.is-dim-mode .dim-dock {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 880px) {
+      .bp-topbar {
+        padding: 14px 16px 8px;
+      }
+      .bp-main {
+        grid-template-columns: 1fr;
+        padding: 8px 16px 40px;
+      }
+      .orb-canvas-wrap {
+        max-width: 340px;
+      }
+      .sanctuary-panel {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="candle-ambient" aria-hidden="true"></div>
+
+  <div class="bp-shell">
+    <header class="bp-topbar">
+      <div class="bp-bar-group">
+        <a class="bp-pill" href="../../index.html">
+          <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>返回实验室</span>
+        </a>
+        <button id="masterMuteBtn" class="bp-pill is-active" type="button">
+          <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span id="masterMuteLabel">声音：开</span>
+        </button>
+      </div>
+
+      <div class="bp-bar-group">
+        <button id="dimToggleBtn" class="bp-pill" type="button">
+          <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span>暗灯沉浸</span>
+        </button>
+        <button id="fullscreenBtn" class="bp-pill" type="button">
+          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span>全屏</span>
+        </button>
+        <button id="topCardBtn" class="bp-pill is-amber" type="button">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>保存今晚助眠记录卡 PNG</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="bp-main">
+      <!-- Left: 60fps Warm-Candlelight Concentric Breathing Rings -->
+      <section class="orb-stage">
+        <div id="orbTapZone" class="orb-canvas-wrap" role="button" tabindex="0" aria-label="开始或暂停呼吸引导">
+          <canvas id="breathCanvas" width="440" height="440"></canvas>
+        </div>
+
+        <div id="phaseGuidance" class="phase-guidance" aria-live="polite">
+          轻触呼吸灯或按下空格键，跟随暖烛光晕放慢今晚的节拍
+        </div>
+
+        <div class="stage-actions">
+          <button id="toggleRunBtn" class="bp-primary-btn" type="button">开始呼吸引导</button>
+          <button id="resetSessionBtn" class="bp-ghost-btn" type="button">重新计数</button>
+        </div>
+      </section>
+
+      <!-- Right: Protocols, Soundscape & Session Stats -->
+      <aside class="sanctuary-panel">
+        <div>
+          <div class="bp-eyebrow">
+            <span class="bp-eyebrow-bar"></span>
+            <span>MIDNIGHT BREATHING SANCTUARY</span>
+          </div>
+          <h1 class="bp-panel-title">深夜 4-7-8 助眠呼吸灯</h1>
+          <p class="bp-panel-sub">无弹窗、无广告、无刺眼蓝光。用放缓的呼吸把交感神经轻轻拉回平静。</p>
+        </div>
+
+        <div class="session-stats">
+          <div class="bp-stat">
+            <div class="bp-stat-label">本次已完成</div>
+            <div id="sessionCyclesEl" class="bp-stat-val is-amber num">0 轮</div>
+          </div>
+          <div class="bp-stat">
+            <div class="bp-stat-label">静心时长</div>
+            <div id="sessionTimerEl" class="bp-stat-val num">00:00</div>
+          </div>
+          <div class="bp-stat">
+            <div class="bp-stat-label">今日累计</div>
+            <div id="todayCyclesEl" class="bp-stat-val num">0 轮</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="audio-label" style="margin-bottom:10px;">选择科学呼吸节拍</div>
+          <div id="modeGrid" class="mode-grid" role="radiogroup" aria-label="呼吸模式">
+            <button class="mode-card is-active" type="button" data-mode="478">
+              <div class="mode-ratio">4 · 7 · 8 s</div>
+              <div class="mode-name">4-7-8 深夜助眠</div>
+              <div class="mode-desc">延长呼气，快速安抚深夜思绪</div>
+            </button>
+            <button class="mode-card" type="button" data-mode="box">
+              <div class="mode-ratio">4 · 4 · 4 · 4 s</div>
+              <div class="mode-name">方块稳心呼吸</div>
+              <div class="mode-desc">考前、演讲或工位高压稳态</div>
+            </button>
+            <button class="mode-card" type="button" data-mode="hrv">
+              <div class="mode-ratio">5.5 · 5.5 s</div>
+              <div class="mode-name">心率共振放松</div>
+              <div class="mode-desc">每分钟 5.5 次均衡节律放松</div>
+            </button>
+            <button class="mode-card" type="button" data-mode="custom">
+              <div class="mode-ratio" id="customRatioText">4 · 4 · 6 · 0 s</div>
+              <div class="mode-name">自定义节拍</div>
+              <div class="mode-desc">按自己最舒适的肺活量微调</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Cadence Sliders -->
+        <div id="customBox" class="custom-box">
+          <div class="cadence-item">
+            <div class="cadence-head"><span>吸气</span><span id="valInhale" class="cadence-val">4.0s</span></div>
+            <input id="slInhale" class="tactile-range" type="range" min="2" max="10" step="0.5" value="4">
+          </div>
+          <div class="cadence-item">
+            <div class="cadence-head"><span>屏息</span><span id="valHold" class="cadence-val">4.0s</span></div>
+            <input id="slHold" class="tactile-range" type="range" min="0" max="10" step="0.5" value="4">
+          </div>
+          <div class="cadence-item">
+            <div class="cadence-head"><span>呼气</span><span id="valExhale" class="cadence-val">6.0s</span></div>
+            <input id="slExhale" class="tactile-range" type="range" min="2" max="12" step="0.5" value="6">
+          </div>
+          <div class="cadence-item">
+            <div class="cadence-head"><span>停顿</span><span id="valRest" class="cadence-val">0.0s</span></div>
+            <input id="slRest" class="tactile-range" type="range" min="0" max="8" step="0.5" value="0">
+          </div>
+        </div>
+
+        <!-- Procedural Soundscape Controls -->
+        <div class="audio-section">
+          <div class="audio-row">
+            <span class="audio-label">纯算法助眠声景</span>
+            <div class="audio-toggles">
+              <button id="chimeToggleBtn" class="bp-pill is-active" type="button">颂钵换气提示：开</button>
+              <button id="breezeToggleBtn" class="bp-pill" type="button">暖风粉噪：关</button>
+            </div>
+          </div>
+
+          <div class="vol-row">
+            <span>声景音量</span>
+            <input id="volumeSlider" class="tactile-range" type="range" min="0" max="100" value="58" style="flex:1;">
+            <span id="volumeReadout" class="mono" style="min-width:34px;text-align:right;">58%</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Minimal floating dock in Dim Mode -->
+  <div class="dim-dock">
+    <button id="dimCyclePill" class="bp-pill" type="button" style="pointer-events:none;">已完成 0 轮</button>
+    <button id="exitDimBtn" class="bp-pill is-active" type="button">退出暗灯沉浸</button>
+  </div>
+
+  <!-- Tonight's Sleep Journal Card Modal -->
+  <div id="cardModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+    <div class="export-dialog">
+      <div class="export-dialog-head">
+        <h2 id="cardModalTitle" class="export-dialog-title">今晚助眠记录卡预览 (3:4 PNG)</h2>
+        <button id="closeCardModal" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="cardPreviewImg" class="export-preview-img" alt="今晚助眠记录卡 PNG">
+      </div>
+      <div class="export-dialog-foot">
+        <span class="export-hint">移动端可长按图片保存记录</span>
+        <button id="downloadCardBtn" class="btn btn-primary btn-sm" type="button">下载 PNG 卡片</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================================================================
+         1. Protocols, State & LocalStorage
+         ================================================================ */
+      var STORAGE_KEY = "xiaoshu_breath_pacer_v1";
+
+      var MODES = {
+        "478": {
+          name: "4-7-8 深夜助眠",
+          en: "4-7-8 SLEEP PROTOCOL",
+          phases: [
+            { key: "inhale", label: "吸气", en: "INHALE", dur: 4, hint: "轻闭双唇，经鼻缓慢深吸气" },
+            { key: "hold",   label: "屏息", en: "HOLD",   dur: 7, hint: "柔和停留，放松下颌与双肩" },
+            { key: "exhale", label: "呼气", en: "EXHALE", dur: 8, hint: "经口缓缓吐尽空气，让思绪降落" }
+          ]
+        },
+        "box": {
+          name: "4-4-4-4 方块稳心",
+          en: "BOX BREATHING",
+          phases: [
+            { key: "inhale", label: "吸气", en: "INHALE", dur: 4, hint: "均匀吸气四秒，感受胸腹微隆" },
+            { key: "hold",   label: "屏息", en: "HOLD",   dur: 4, hint: "平稳停留四秒，保持身体松弛" },
+            { key: "exhale", label: "呼气", en: "EXHALE", dur: 4, hint: "柔和吐气四秒，放下紧绷感" },
+            { key: "rest",   label: "停顿", en: "REST",   dur: 4, hint: "空肺静待四秒，准备下一轮" }
+          ]
+        },
+        "hrv": {
+          name: "5.5-5.5 心率共振",
+          en: "COHERENT RESONANCE",
+          phases: [
+            { key: "inhale", label: "吸气", en: "INHALE", dur: 5.5, hint: "缓慢而柔顺地吸满五秒半" },
+            { key: "exhale", label: "呼气", en: "EXHALE", dur: 5.5, hint: "无缝衔接，柔和呼气五秒半" }
+          ]
+        },
+        "custom": {
+          name: "自定义节拍",
+          en: "CUSTOM CADENCE",
+          phases: []
+        }
+      };
+
+      var NIGHT_AFFIRMATIONS = [
+        "今晚不用再想明天的事，让呼吸带你慢慢降落。",
+        "白天的喧闹已经收尾，此刻只需要照顾好这一口气。",
+        "允许自己把未完成的清单留在明天清晨。",
+        "慢下来，黑夜本就是用来安心休息的容器。"
+      ];
+
+      function getTodayKey() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      var todayKey = getTodayKey();
+
+      var state = {
+        mode: "478",
+        custom: { inhale: 4, hold: 4, exhale: 6, rest: 0 },
+        chimeOn: true,
+        breezeOn: false,
+        muted: false,
+        volume: 0.58,
+        todayDate: todayKey,
+        todayCycles: 0
+      };
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var p = JSON.parse(raw);
+          if (p.mode && MODES[p.mode]) state.mode = p.mode;
+          if (p.custom && typeof p.custom === "object") {
+            state.custom.inhale = Math.max(2, Math.min(10, Number(p.custom.inhale) || 4));
+            state.custom.hold = Math.max(0, Math.min(10, Number(p.custom.hold) || 0));
+            state.custom.exhale = Math.max(2, Math.min(12, Number(p.custom.exhale) || 6));
+            state.custom.rest = Math.max(0, Math.min(8, Number(p.custom.rest) || 0));
+          }
+          if (typeof p.chimeOn === "boolean") state.chimeOn = p.chimeOn;
+          if (typeof p.muted === "boolean") state.muted = p.muted;
+          if (typeof p.volume === "number") state.volume = Math.max(0, Math.min(1, p.volume));
+          if (p.todayDate === todayKey && typeof p.todayCycles === "number") {
+            state.todayCycles = Math.max(0, Math.floor(p.todayCycles));
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      loadState();
+
+      function getActivePhases() {
+        if (state.mode !== "custom") return MODES[state.mode].phases;
+        var list = [
+          { key: "inhale", label: "吸气", en: "INHALE", dur: state.custom.inhale, hint: "缓慢吸气，感受暖光向四周舒展" }
+        ];
+        if (state.custom.hold > 0) {
+          list.push({ key: "hold", label: "屏息", en: "HOLD", dur: state.custom.hold, hint: "柔和停留，放松眉心与肩颈" });
+        }
+        list.push({ key: "exhale", label: "呼气", en: "EXHALE", dur: state.custom.exhale, hint: "缓慢呼气，让身体沉入夜色" });
+        if (state.custom.rest > 0) {
+          list.push({ key: "rest", label: "停顿", en: "REST", dur: state.custom.rest, hint: "片刻安静留白，等待下一次吸气" });
+        }
+        return list;
+      }
+
+      /* ================================================================
+         2. Pure WebAudio Singing-Bowl Chime & Warm Pink-Noise Breeze
+         ================================================================ */
+      var audioCtx = null;
+      var masterGain = null;
+      var breezeNodes = null;
+
+      function ensureAudio() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) {
+          audioCtx = new Ctx();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = state.muted ? 0 : state.volume;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function syncMasterVolume() {
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(state.muted ? 0 : state.volume, audioCtx.currentTime, 0.08);
+        }
+      }
+
+      function playPhaseBowlChime(phaseKey) {
+        if (state.muted || !state.chimeOn) return;
+        try {
+          var ctx = ensureAudio();
+          if (!ctx || !masterGain) return;
+          var t = ctx.currentTime;
+          var freqMap = {
+            inhale: 261.63, // C4 warm glow
+            hold: 329.63,   // E4 gentle shimmer
+            exhale: 196.00, // G3 grounding release
+            rest: 220.00    // A3 quiet settle
+          };
+          var base = freqMap[phaseKey] || 261.63;
+          var partials = [
+            { f: base, g: 0.22, dur: 1.9 },
+            { f: base * 1.004, g: 0.14, dur: 1.8 },
+            { f: base * 2.0, g: 0.055, dur: 1.1 }
+          ];
+          partials.forEach(function (pt) {
+            var osc = ctx.createOscillator();
+            var g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(pt.f, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(pt.g, t + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + pt.dur);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(t);
+            osc.stop(t + pt.dur + 0.05);
+          });
+        } catch (e) {}
+      }
+
+      function startPinkBreeze() {
+        if (breezeNodes) return;
+        try {
+          var ctx = ensureAudio();
+          if (!ctx || !masterGain) return;
+          // Paul Kellet pink noise filter buffer (3 seconds seamless loop)
+          var len = ctx.sampleRate * 3;
+          var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          var out = buf.getChannelData(0);
+          var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (var i = 0; i < len; i++) {
+            var white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+            b6 = white * 0.115926;
+          }
+
+          var src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+
+          var lp = ctx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.value = 360;
+          lp.Q.value = 0.7;
+
+          // Slow gentle night-air LFO modulation
+          var lfo = ctx.createOscillator();
+          var lfoGain = ctx.createGain();
+          lfo.type = "sine";
+          lfo.frequency.value = 0.11;
+          lfoGain.gain.value = 90;
+          lfo.connect(lfoGain);
+          lfoGain.connect(lp.frequency);
+
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, ctx.currentTime);
+          g.gain.linearRampToValueAtTime(0.32, ctx.currentTime + 0.9);
+
+          src.connect(lp);
+          lp.connect(g);
+          g.connect(masterGain);
+
+          src.start();
+          lfo.start();
+          breezeNodes = { src: src, lfo: lfo, gain: g };
+        } catch (e) {}
+      }
+
+      function stopPinkBreeze() {
+        if (!breezeNodes) return;
+        try {
+          var nodes = breezeNodes;
+          breezeNodes = null;
+          if (audioCtx) {
+            nodes.gain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
+          }
+          setTimeout(function () {
+            try { nodes.src.stop(); } catch (e) {}
+            try { nodes.lfo.stop(); } catch (e) {}
+          }, 420);
+        } catch (e) {}
+      }
+
+      /* ================================================================
+         3. Silky 60fps Warm-Candlelight Concentric Rings Animation
+         ================================================================ */
+      var canvas = document.getElementById("breathCanvas");
+      var ctx = canvas.getContext("2d");
+      var size = 440;
+
+      function resizeCanvas() {
+        var rect = canvas.getBoundingClientRect();
+        size = Math.max(260, Math.round(rect.width || 440));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(size * dpr);
+        canvas.height = Math.round(size * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      var isRunning = false;
+      var phaseIndex = 0;
+      var phaseElapsed = 0;
+      var sessionCycles = 0;
+      var sessionSeconds = 0;
+      var visualExpansion = 0.18; // 0 (rest/exhaled) .. 1 (fully inhaled)
+      var idleClock = 0;
+
+      var phaseGuidanceEl = document.getElementById("phaseGuidance");
+      var sessionCyclesEl = document.getElementById("sessionCyclesEl");
+      var sessionTimerEl = document.getElementById("sessionTimerEl");
+      var todayCyclesEl = document.getElementById("todayCyclesEl");
+      var dimCyclePill = document.getElementById("dimCyclePill");
+      var toggleRunBtn = document.getElementById("toggleRunBtn");
+
+      function easeSineInOut(t) {
+        return 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, t)));
+      }
+
+      function formatMMSS(sec) {
+        var s = Math.floor(sec);
+        var mm = Math.floor(s / 60);
+        var ss = s % 60;
+        return String(mm).padStart(2, "0") + ":" + String(ss).padStart(2, "0");
+      }
+
+      function updateSessionReadouts() {
+        sessionCyclesEl.textContent = sessionCycles + " 轮";
+        todayCyclesEl.textContent = state.todayCycles + " 轮";
+        dimCyclePill.textContent = "已完成 " + sessionCycles + " 轮";
+        sessionTimerEl.textContent = formatMMSS(sessionSeconds);
+      }
+
+      function startBreathing() {
+        if (isRunning) return;
+        isRunning = true;
+        phaseIndex = 0;
+        phaseElapsed = 0;
+        var phases = getActivePhases();
+        phaseGuidanceEl.textContent = phases[0].hint;
+        toggleRunBtn.textContent = "暂停引导";
+        toggleRunBtn.classList.add("is-running");
+        playPhaseBowlChime(phases[0].key);
+        if (state.breezeOn) startPinkBreeze();
+      }
+
+      function pauseBreathing() {
+        if (!isRunning) return;
+        isRunning = false;
+        toggleRunBtn.textContent = "继续呼吸引导";
+        toggleRunBtn.classList.remove("is-running");
+        phaseGuidanceEl.textContent = "已暂停 · 随时轻触呼吸灯继续今晚的节拍";
+      }
+
+      function toggleBreathing() {
+        if (isRunning) pauseBreathing();
+        else startBreathing();
+      }
+
+      function drawBreathOrb(dt) {
+        idleClock += dt;
+        var phases = getActivePhases();
+        var currentPhase = phases[phaseIndex % phases.length];
+        var phaseProg = 0;
+        var targetExp = 0.22 + 0.08 * Math.sin(idleClock * 1.1);
+
+        if (isRunning && currentPhase) {
+          phaseElapsed += dt;
+          sessionSeconds += dt;
+          if (phaseElapsed >= currentPhase.dur) {
+            phaseElapsed -= currentPhase.dur;
+            phaseIndex += 1;
+            if (phaseIndex >= phases.length) {
+              phaseIndex = 0;
+              sessionCycles += 1;
+              var curDay = getTodayKey();
+              if (state.todayDate !== curDay) {
+                state.todayDate = curDay;
+                todayKey = curDay;
+                state.todayCycles = 0;
+              }
+              state.todayCycles += 1;
+              saveState();
+            }
+            currentPhase = phases[phaseIndex];
+            phaseGuidanceEl.textContent = currentPhase.hint;
+            playPhaseBowlChime(currentPhase.key);
+          }
+          phaseProg = Math.min(1, phaseElapsed / Math.max(0.1, currentPhase.dur));
+
+          if (currentPhase.key === "inhale") {
+            targetExp = easeSineInOut(phaseProg);
+          } else if (currentPhase.key === "hold") {
+            targetExp = 1.0 + 0.015 * Math.sin(phaseProg * Math.PI * 2);
+          } else if (currentPhase.key === "exhale") {
+            targetExp = 1.0 - easeSineInOut(phaseProg);
+          } else {
+            targetExp = 0.0;
+          }
+          updateSessionReadouts();
+        }
+
+        // Smooth interpolation for liquid-silk ring expansion
+        visualExpansion += (targetExp - visualExpansion) * Math.min(1, dt * 10);
+
+        ctx.clearRect(0, 0, size, size);
+        var cx = size / 2;
+        var cy = size / 2;
+        var maxR = size * 0.44;
+        var minR = size * 0.16;
+        var coreR = minR + (maxR - minR) * (0.24 + visualExpansion * 0.72);
+
+        // Outer fine architectural clock-dial ring
+        var dialR = maxR + 10;
+        ctx.save();
+        ctx.strokeStyle = "rgba(217, 155, 102, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, dialR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 48 subtle minute ticks on outer ring
+        for (var tk = 0; tk < 48; tk++) {
+          var a = (tk / 48) * Math.PI * 2 - Math.PI / 2;
+          var major = tk % 12 === 0;
+          ctx.strokeStyle = major ? "rgba(217, 155, 102, 0.34)" : "rgba(242, 234, 224, 0.1)";
+          ctx.lineWidth = major ? 1.4 : 0.9;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * (dialR - (major ? 7 : 3.5)), cy + Math.sin(a) * (dialR - (major ? 7 : 3.5)));
+          ctx.lineTo(cx + Math.cos(a) * dialR, cy + Math.sin(a) * dialR);
+          ctx.stroke();
+        }
+
+        // Active phase progress arc on outer dial
+        if (isRunning) {
+          ctx.strokeStyle = "#D99B66";
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(cx, cy, dialR, -Math.PI / 2, -Math.PI / 2 + phaseProg * Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Deep warm candlelight radial halo
+        var haloGrad = ctx.createRadialGradient(cx, cy, coreR * 0.12, cx, cy, coreR * 1.25);
+        haloGrad.addColorStop(0, "rgba(234, 194, 152, " + (0.24 + visualExpansion * 0.16).toFixed(3) + ")");
+        haloGrad.addColorStop(0.55, "rgba(217, 155, 102, " + (0.11 + visualExpansion * 0.08).toFixed(3) + ")");
+        haloGrad.addColorStop(1, "rgba(217, 155, 102, 0)");
+        ctx.fillStyle = haloGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * 1.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 5 Harmonious Concentric Breathing Rings
+        var ringScales = [1.0, 0.84, 0.69, 0.54, 0.39];
+        for (var rIdx = 0; rIdx < ringScales.length; rIdx++) {
+          var rr = coreR * ringScales[rIdx];
+          var alpha = 0.12 + (rIdx / ringScales.length) * 0.22 + visualExpansion * 0.1;
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(217, 155, 102, " + (0.045 + rIdx * 0.018).toFixed(3) + ")";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(234, 194, 152, " + Math.min(0.75, alpha).toFixed(3) + ")";
+          ctx.lineWidth = rIdx === 0 ? 1.5 : 1.0;
+          ctx.stroke();
+        }
+
+        // Center Typography Readout inside the Warm Orb
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        if (isRunning && currentPhase) {
+          var remSec = Math.max(0, currentPhase.dur - phaseElapsed);
+          ctx.fillStyle = "rgba(242, 234, 224, 0.58)";
+          ctx.font = '600 11px "SF Mono", Consolas, monospace';
+          ctx.fillText(currentPhase.en, cx, cy - 32);
+
+          ctx.fillStyle = "#F5EDE3";
+          ctx.font = '700 32px "Songti SC", "STSong", "Microsoft YaHei", serif';
+          ctx.fillText(currentPhase.label, cx, cy - 2);
+
+          ctx.fillStyle = "#EAC298";
+          ctx.font = '600 20px "SF Mono", Consolas, monospace';
+          ctx.fillText(remSec.toFixed(1) + "s", cx, cy + 32);
+        } else {
+          ctx.fillStyle = "rgba(234, 194, 152, 0.72)";
+          ctx.font = '600 11px "SF Mono", Consolas, monospace';
+          ctx.fillText("BREATH PACER", cx, cy - 26);
+
+          ctx.fillStyle = "#F5EDE3";
+          ctx.font = '700 28px "Songti SC", "STSong", "Microsoft YaHei", serif';
+          ctx.fillText("轻触开始", cx, cy + 6);
+
+          ctx.fillStyle = "rgba(242, 234, 224, 0.48)";
+          ctx.font = '12px "SF Mono", Consolas, monospace';
+          ctx.fillText(MODES[state.mode].name, cx, cy + 36);
+        }
+        ctx.restore();
+      }
+
+      var lastTs = performance.now();
+      function animLoop(ts) {
+        var dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        drawBreathOrb(dt);
+        requestAnimationFrame(animLoop);
+      }
+      requestAnimationFrame(animLoop);
+
+      /* ================================================================
+         4. Controls Wiring: Modes, Custom Sliders, Audio, Dim, Fullscreen
+         ================================================================ */
+      var customBox = document.getElementById("customBox");
+      var customRatioText = document.getElementById("customRatioText");
+      var slInhale = document.getElementById("slInhale");
+      var slHold = document.getElementById("slHold");
+      var slExhale = document.getElementById("slExhale");
+      var slRest = document.getElementById("slRest");
+
+      function syncCustomUI() {
+        slInhale.value = String(state.custom.inhale);
+        slHold.value = String(state.custom.hold);
+        slExhale.value = String(state.custom.exhale);
+        slRest.value = String(state.custom.rest);
+        document.getElementById("valInhale").textContent = state.custom.inhale.toFixed(1) + "s";
+        document.getElementById("valHold").textContent = state.custom.hold.toFixed(1) + "s";
+        document.getElementById("valExhale").textContent = state.custom.exhale.toFixed(1) + "s";
+        document.getElementById("valRest").textContent = state.custom.rest.toFixed(1) + "s";
+        customRatioText.textContent =
+          state.custom.inhale + " · " + state.custom.hold + " · " + state.custom.exhale + " · " + state.custom.rest + " s";
+      }
+
+      function syncModeUI() {
+        document.querySelectorAll("#modeGrid .mode-card").forEach(function (card) {
+          card.classList.toggle("is-active", card.getAttribute("data-mode") === state.mode);
+        });
+        customBox.classList.toggle("is-open", state.mode === "custom");
+      }
+
+      function syncAudioUI() {
+        var mBtn = document.getElementById("masterMuteBtn");
+        mBtn.classList.toggle("is-active", !state.muted);
+        document.getElementById("masterMuteLabel").textContent = state.muted ? "声音：静音" : "声音：开";
+
+        var cBtn = document.getElementById("chimeToggleBtn");
+        cBtn.classList.toggle("is-active", state.chimeOn);
+        cBtn.textContent = state.chimeOn ? "颂钵换气提示：开" : "颂钵换气提示：关";
+
+        var bBtn = document.getElementById("breezeToggleBtn");
+        bBtn.classList.toggle("is-active", state.breezeOn);
+        bBtn.textContent = state.breezeOn ? "暖风粉噪：开" : "暖风粉噪：关";
+
+        var pct = Math.round(state.volume * 100);
+        document.getElementById("volumeSlider").value = String(pct);
+        document.getElementById("volumeReadout").textContent = pct + "%";
+      }
+
+      document.querySelectorAll("#modeGrid .mode-card").forEach(function (card) {
+        card.addEventListener("click", function () {
+          var m = this.getAttribute("data-mode");
+          if (!MODES[m]) return;
+          state.mode = m;
+          phaseIndex = 0;
+          phaseElapsed = 0;
+          saveState();
+          syncModeUI();
+          if (isRunning) {
+            var ph = getActivePhases();
+            phaseGuidanceEl.textContent = ph[0].hint;
+            playPhaseBowlChime(ph[0].key);
+          }
+        });
+      });
+
+      function onCustomSlider() {
+        state.custom.inhale = parseFloat(slInhale.value) || 4;
+        state.custom.hold = parseFloat(slHold.value) || 0;
+        state.custom.exhale = parseFloat(slExhale.value) || 6;
+        state.custom.rest = parseFloat(slRest.value) || 0;
+        phaseIndex = 0;
+        phaseElapsed = 0;
+        saveState();
+        syncCustomUI();
+      }
+      [slInhale, slHold, slExhale, slRest].forEach(function (el) {
+        el.addEventListener("input", onCustomSlider);
+      });
+
+      document.getElementById("orbTapZone").addEventListener("click", toggleBreathing);
+      toggleRunBtn.addEventListener("click", toggleBreathing);
+      document.getElementById("resetSessionBtn").addEventListener("click", function () {
+        sessionCycles = 0;
+        sessionSeconds = 0;
+        phaseIndex = 0;
+        phaseElapsed = 0;
+        updateSessionReadouts();
+      });
+
+      document.getElementById("masterMuteBtn").addEventListener("click", function () {
+        state.muted = !state.muted;
+        syncMasterVolume();
+        saveState();
+        syncAudioUI();
+      });
+
+      document.getElementById("chimeToggleBtn").addEventListener("click", function () {
+        state.chimeOn = !state.chimeOn;
+        saveState();
+        syncAudioUI();
+        if (state.chimeOn && !state.muted) playPhaseBowlChime("inhale");
+      });
+
+      document.getElementById("breezeToggleBtn").addEventListener("click", function () {
+        state.breezeOn = !state.breezeOn;
+        if (state.breezeOn) startPinkBreeze();
+        else stopPinkBreeze();
+        syncAudioUI();
+      });
+
+      document.getElementById("volumeSlider").addEventListener("input", function () {
+        state.volume = Math.max(0, Math.min(1, parseInt(this.value, 10) / 100));
+        syncMasterVolume();
+        saveState();
+        syncAudioUI();
+      });
+
+      // Dim mode & Fullscreen
+      document.getElementById("dimToggleBtn").addEventListener("click", function () {
+        document.body.classList.toggle("is-dim-mode");
+        setTimeout(resizeCanvas, 80);
+      });
+      document.getElementById("exitDimBtn").addEventListener("click", function () {
+        document.body.classList.remove("is-dim-mode");
+        setTimeout(resizeCanvas, 80);
+      });
+
+      document.getElementById("fullscreenBtn").addEventListener("click", function () {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        } catch (e) {}
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.code === "Space" || e.key === " ") {
+          if (document.getElementById("cardModal").classList.contains("is-open")) return;
+          e.preventDefault();
+          toggleBreathing();
+        } else if (e.key === "Escape" && document.body.classList.contains("is-dim-mode")) {
+          document.body.classList.remove("is-dim-mode");
+          setTimeout(resizeCanvas, 80);
+        }
+      });
+
+      /* ================================================================
+         5. Tonight's Sleep Journal Card PNG Exporter (900 x 1200, 3:4)
+         ================================================================ */
+      var cardModal = document.getElementById("cardModal");
+      var cardPreviewImg = document.getElementById("cardPreviewImg");
+      var latestCardUrl = "";
+
+      function wrapLines(c, text, maxW) {
+        var chars = String(text || "").split("");
+        var lines = [];
+        var line = "";
+        for (var i = 0; i < chars.length; i++) {
+          var test = line + chars[i];
+          if (c.measureText(test).width > maxW && line.length > 0) {
+            lines.push(line);
+            line = chars[i];
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function renderSleepCardPng() {
+        var w = 900;
+        var h = 1200;
+        var oc = document.createElement("canvas");
+        oc.width = w;
+        oc.height = h;
+        var c = oc.getContext("2d");
+
+        // Deep matte charcoal night canvas
+        c.fillStyle = "#121110";
+        c.fillRect(0, 0, w, h);
+
+        // Warm candlelight upper radial glow
+        var glow = c.createRadialGradient(w / 2, 410, 20, w / 2, 410, 340);
+        glow.addColorStop(0, "rgba(217, 155, 102, 0.24)");
+        glow.addColorStop(0.55, "rgba(142, 106, 73, 0.08)");
+        glow.addColorStop(1, "rgba(18, 17, 16, 0)");
+        c.fillStyle = glow;
+        c.fillRect(0, 0, w, h);
+
+        // Delicate matte texture dots
+        c.fillStyle = "rgba(242, 234, 224, 0.024)";
+        for (var i = 0; i < 480; i++) {
+          c.fillRect((i * 79) % w, (i * 193) % h, 2, 2);
+        }
+
+        // Hairline bronze sanctuary frame
+        c.strokeStyle = "rgba(217, 155, 102, 0.24)";
+        c.lineWidth = 1.5;
+        c.strokeRect(46, 46, w - 92, h - 92);
+
+        var left = 96;
+        var right = w - 96;
+        var innerW = right - left;
+        var now = new Date();
+        var dateStamp =
+          now.getFullYear() + "." +
+          String(now.getMonth() + 1).padStart(2, "0") + "." +
+          String(now.getDate()).padStart(2, "0") + "  " +
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0");
+
+        // Header
+        c.fillStyle = "#D99B66";
+        c.fillRect(left, 98, 26, 3);
+        c.font = '600 16px "SF Mono", Consolas, monospace';
+        c.fillStyle = "rgba(242, 234, 224, 0.56)";
+        c.fillText("MIDNIGHT BREATH JOURNAL", left + 38, 105);
+
+        c.textAlign = "right";
+        c.fillText(dateStamp, right, 105);
+        c.textAlign = "left";
+
+        // Concentric Candlelight Rings Emblem
+        var rcx = w / 2;
+        var rcy = 395;
+        var radii = [178, 146, 114, 82, 50];
+        radii.forEach(function (rr, idx) {
+          c.beginPath();
+          c.arc(rcx, rcy, rr, 0, Math.PI * 2);
+          c.fillStyle = "rgba(217, 155, 102, " + (0.045 + idx * 0.02).toFixed(3) + ")";
+          c.fill();
+          c.strokeStyle = "rgba(234, 194, 152, " + (0.16 + idx * 0.08).toFixed(3) + ")";
+          c.lineWidth = idx === 0 ? 1.5 : 1.1;
+          c.stroke();
+        });
+
+        c.textAlign = "center";
+        c.fillStyle = "#EAC298";
+        c.font = '600 16px "SF Mono", Consolas, monospace';
+        c.fillText(MODES[state.mode].en, rcx, rcy - 18);
+
+        c.fillStyle = "#F5EDE3";
+        c.font = '700 34px "Songti SC", "STSong", "Microsoft YaHei", serif';
+        c.fillText("今夜安眠记录", rcx, rcy + 24);
+        c.textAlign = "left";
+
+        // Three Metric Columns
+        var statY = 648;
+        var colW = (innerW - 32) / 3;
+        var cards = [
+          { k: "本次完成", v: sessionCycles + " 轮" },
+          { k: "静心时长", v: formatMMSS(sessionSeconds) },
+          { k: "今日累计", v: state.todayCycles + " 轮" }
+        ];
+        cards.forEach(function (item, idx) {
+          var bx = left + idx * (colW + 16);
+          c.fillStyle = "rgba(255, 248, 240, 0.04)";
+          c.fillRect(bx, statY, colW, 122);
+          c.strokeStyle = "rgba(217, 155, 102, 0.22)";
+          c.lineWidth = 1;
+          c.strokeRect(bx, statY, colW, 122);
+
+          c.fillStyle = "rgba(242, 234, 224, 0.5)";
+          c.font = '500 17px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.textAlign = "center";
+          c.fillText(item.k, bx + colW / 2, statY + 42);
+
+          c.fillStyle = idx === 0 ? "#EAC298" : "#F5EDE3";
+          c.font = '700 32px "SF Mono", Consolas, monospace';
+          c.fillText(item.v, bx + colW / 2, statY + 90);
+        });
+        c.textAlign = "left";
+
+        // Protocol Detail Line
+        c.fillStyle = "rgba(242, 234, 224, 0.58)";
+        c.font = '500 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("使用节拍：" + MODES[state.mode].name, left, 834);
+
+        // Bedtime Affirmation Quote
+        var aff = NIGHT_AFFIRMATIONS[(now.getDate() + sessionCycles) % NIGHT_AFFIRMATIONS.length];
+        c.fillStyle = "#D99B66";
+        c.fillRect(left, 882, 5, 80);
+        c.fillStyle = "#F2EAE0";
+        c.font = '600 27px "Songti SC", "STSong", "Microsoft YaHei", serif';
+        var qLines = wrapLines(c, aff, innerW - 30);
+        var qy = 916;
+        qLines.slice(0, 2).forEach(function (ln) {
+          c.fillText(ln, left + 24, qy);
+          qy += 42;
+        });
+
+        // Footer Colophon
+        c.strokeStyle = "rgba(217, 155, 102, 0.2)";
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(left, 1066);
+        c.lineTo(right, 1066);
+        c.stroke();
+
+        var domainLabel = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+        c.fillStyle = "rgba(242, 234, 224, 0.65)";
+        c.font = '600 19px "Songti SC", "STSong", "Microsoft YaHei", serif';
+        c.fillText("深夜 4-7-8 助眠呼吸灯 · 零广告失眠治愈空间", left, 1112);
+
+        c.textAlign = "right";
+        c.fillStyle = "rgba(242, 234, 224, 0.44)";
+        c.font = '16px "SF Mono", Consolas, monospace';
+        c.fillText(domainLabel + " · NIGHT CARD", right, 1112);
+        c.textAlign = "left";
+
+        latestCardUrl = oc.toDataURL("image/png");
+        return latestCardUrl;
+      }
+
+      function openCardModal() {
+        cardPreviewImg.src = renderSleepCardPng();
+        cardModal.classList.add("is-open");
+      }
+
+      document.getElementById("topCardBtn").addEventListener("click", openCardModal);
+      document.getElementById("closeCardModal").addEventListener("click", function () {
+        cardModal.classList.remove("is-open");
+      });
+      cardModal.addEventListener("click", function (e) {
+        if (e.target === cardModal) cardModal.classList.remove("is-open");
+      });
+      document.getElementById("downloadCardBtn").addEventListener("click", function () {
+        if (!latestCardUrl) renderSleepCardPng();
+        var a = document.createElement("a");
+        a.href = latestCardUrl;
+        a.download = "sleep-breath-card-" + todayKey + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      syncCustomUI();
+      syncModeUI();
+      syncAudioUI();
+      updateSessionReadouts();
+    })();
+  </script>
+</body>
+</html>

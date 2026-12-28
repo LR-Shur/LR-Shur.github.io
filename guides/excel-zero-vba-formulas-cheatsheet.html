@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Excel 零 VBA 常用统计函数速查：SUMIFS / COUNTIFS / INDEX-MATCH / XLOOKUP · 小沭实用速查库</title>
+  <meta name="description" content="办公财务与运营最常用的 8 个免 VBA Excel 核心函数实战速查：多条件求和 SUMIFS、多条件计数 COUNTIFS、双向查找 INDEX-MATCH、XLOOKUP、IFERROR 与防错规范。">
+  <meta name="keywords" content="SUMIFS多条件求和公式,INDEX MATCH教程,XLOOKUP替代VLOOKUP,Excel零VBA常用函数,COUNTIFS用法">
+  <link rel="canonical" href="https://lr-shur.github.io/guides/excel-zero-vba-formulas-cheatsheet.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="小沭工具工坊 · XiaoShu Studio">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Excel 零 VBA 常用统计函数速查：SUMIFS / COUNTIFS / INDEX-MATCH / XLOOKUP">
+  <meta property="og:description" content="办公财务与运营最常用的 8 个免 VBA Excel 核心函数实战速查：多条件求和 SUMIFS、多条件计数 COUNTIFS、双向查找 INDEX-MATCH、XLOOKUP、IFERROR 与防错规范。">
+  <meta property="og:url" content="https://lr-shur.github.io/guides/excel-zero-vba-formulas-cheatsheet.html">
+  <link rel="stylesheet" href="./guides.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Excel 零 VBA 常用统计函数速查：SUMIFS / COUNTIFS / INDEX-MATCH / XLOOKUP",
+  "description": "办公财务与运营最常用的 8 个免 VBA Excel 核心函数实战速查：多条件求和 SUMIFS、多条件计数 COUNTIFS、双向查找 INDEX-MATCH、XLOOKUP、IFERROR 与防错规范。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "author": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lr-shur.github.io/guides/excel-zero-vba-formulas-cheatsheet.html"
+  },
+  "articleSection": "办公表格与编码排坑",
+  "keywords": "SUMIFS多条件求和公式,INDEX MATCH教程,XLOOKUP替代VLOOKUP,Excel零VBA常用函数,COUNTIFS用法"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "为什么我写的 SUMIFS 核对明细完全一样，结果却返回 0？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "最常见的三大原因：（1）文本型数字与数值型数字不匹配（比如导出的订单号带左上角绿色小三角）；（2）条件文本前后隐藏了看不见的空格（用 TRIM 清洗）；（3）日期列其实是文本“2026.12.01”而不是标准日期序列值。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么推荐用 INDEX-MATCH 而不是 VLOOKUP？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "VLOOKUP 有三大硬伤：无法向左查找、中间插入一列就会导致第 N 列索引错乱、查找列必须在最左侧。INDEX-MATCH 可以任意方向查找，且插入列时公式自动跟随引用不出错。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "怎么快速发现表格里潜伏的前后空格和重复脏行？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "写公式前先做数据清洗是老手习惯：将原始 CSV/表格先拖入本地清洗工具一键去前后空格、删完全重复行并标准化日期与数字，能省去 90% 的公式排错时间。"
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://lr-shur.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "实用速查百科",
+      "item": "https://lr-shur.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Excel 零 VBA 统计函数速查",
+      "item": "https://lr-shur.github.io/guides/excel-zero-vba-formulas-cheatsheet.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2.2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">GUIDES · 实用速查库</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/">治愈实验室</a>
+        <a class="nav-link is-active" href="./index.html">速查百科 (25)</a>
+        <a class="nav-link" href="/studio/#web-tools">零上传工具 (7)</a>
+        <a class="nav-link" href="/studio/#software">离线桌面软件</a>
+        <a class="nav-link" href="/studio/#b2b-services">定制交付</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html">实用速查百科</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html#office-data">办公表格与编码排坑</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>Excel 零 VBA 统计函数速查</span>
+      </nav>
+
+      <header class="guide-hero">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>GUIDE 12 · 办公表格与编码排坑</span>
+        </div>
+        <h1>Excel 零 VBA 常用统计函数速查：SUMIFS / COUNTIFS / INDEX-MATCH / XLOOKUP</h1>
+        <p class="guide-lead">日常财务对账、电商销售复盘与人效统计，80% 的场景根本不需要写容易被杀毒软件拦截的 VBA 宏。熟练组合 SUMIFS、COUNTIFS、INDEX-MATCH 与 XLOOKUP 这 4 组纯公式，就能在 Excel、WPS 与飞书表格之间 100% 通用兼容。</p>
+        <div class="meta-row">
+          <span class="badge badge--emerald">已核验 2026 标准</span>
+          <span class="badge">5 分钟速查</span>
+          <span>更新日期：2026-12-22</span>
+          <span>整理：小沭工具工坊编辑部</span>
+        </div>
+        <div class="facts-strip">
+          <div class="fact-cell">
+            <div class="fact-label">多条件统计首选</div>
+            <div class="fact-value">SUMIFS / COUNTIFS</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">经典反向查找</div>
+            <div class="fact-value">INDEX + MATCH（全版本兼容）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">现代一键查找</div>
+            <div class="fact-value">XLOOKUP（内置未找到容错）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">锁区域快捷键</div>
+            <div class="fact-value">F4（绝对引用 $A$2:$A$500）</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="article-layout">
+        <article class="article-body">
+          <section id="formula-table" class="content-section">
+            <h2>一、8 大高频零 VBA 函数语法与场景对照表</h2>
+            <p>所有公式均采用标准英文逗号分隔，复制时注意把列范围（如 A2:A500）替换为自己的实际数据行，避免引用整列 A:A 导致超大表格卡顿。</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>函数名称</th><th>核心用途</th><th>标准写法模板</th><th>常见踩坑提醒</th></tr></thead>
+                <tbody>
+                  <tr><td>SUMIFS</td><td>多条件汇总求和（如某月某部门费用）</td><td>=SUMIFS(金额列, 部门列, &quot;财务部&quot;, 日期列, &quot;&gt;=2026-01-01&quot;)</td><td>注意参数顺序：求和列在第 1 位（与 SUMIF 相反），且所有列行数必须完全一致</td></tr>
+                  <tr><td>COUNTIFS</td><td>多条件统计笔数/人数</td><td>=COUNTIFS(状态列, &quot;已核销&quot;, 金额列, &quot;&gt;500&quot;)</td><td>文本条件与比较符如 &quot;&gt;500&quot; 必须加英文双引号；引用单元格写 &quot;&gt;&quot;&amp;E2</td></tr>
+                  <tr><td>INDEX+MATCH</td><td>突破 VLOOKUP 只能向右查的限制</td><td>=INDEX(返回列, MATCH(查找值, 查找列, 0))</td><td>第 3 参数必须写 0 表示精确匹配，否则返回错误邻近行</td></tr>
+                  <tr><td>XLOOKUP</td><td>新一代全能查找（支持从下往上查与默认报错值）</td><td>=XLOOKUP(E2, A2:A500, C2:C500, &quot;未找到&quot;)</td><td>支持 Office 365 / Excel 2021+ / 新版 WPS；发给老版本 Excel 2016 同事请用 INDEX+MATCH</td></tr>
+                  <tr><td>IFERROR</td><td>把 #N/A / #DIV/0! 替换为 0 或空值</td><td>=IFERROR(原公式, 0)</td><td>求和列如果存在一个 #N/A 会导致整列 SUM 报错，务必外包 IFERROR</td></tr>
+                  <tr><td>TEXT</td><td>提取年月（如 2026-12）用于按月分组</td><td>=TEXT(A2, &quot;yyyy-mm&quot;)</td><td>比手动截字符串更稳定，前提是 A2 必须是真正的日期格式而非纯文本</td></tr>
+                  <tr><td>UNIQUE</td><td>一键提取不重复客户/SKU 清单（动态数组）</td><td>=UNIQUE(B2:B500)</td><td>仅新版 Excel/WPS 支持；导出后复制粘贴为数值即可兼容老版本</td></tr>
+                  <tr><td>SUBTOTAL</td><td>仅对筛选后可见行求和（忽略隐藏行）</td><td>=SUBTOTAL(9, D2:D500)</td><td>用普通 SUM 在筛选状态下会把隐藏行也算进去，报表合计行应改用 SUBTOTAL(9, ...)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="real-snippets" class="content-section">
+            <h2>二、财务与运营可直接套用的 4 组实战组合公式</h2>
+            <p>将下列模板复制到报表里，改掉列号即可立即运转：</p>
+            <div class="code-box">
+              <div class="code-head">
+                <span>Excel 实战公式组</span>
+                <button class="copy-btn" type="button">复制内容</button>
+              </div>
+              <pre><code>1. 按月份区间统计某渠道销售额（左闭右开最稳）：
+   =SUMIFS($D$2:$D$1000, $B$2:$B$1000, &quot;小红书&quot;, $A$2:$A$1000, &quot;&gt;=2026-12-01&quot;, $A$2:$A$1000, &quot;&lt;2027-01-01&quot;)
+
+2. 发票号/订单号全局查重提示（出现 &gt;1 次标“重复”）：
+   =IF(COUNTIF($A$2:$A$1000, A2)&gt;1, &quot;重复&quot;, &quot;正常&quot;)
+
+3. 兼容全版本的防报错反向查找（查不到返回 0）：
+   =IFERROR(INDEX($A$2:$A$1000, MATCH(G2, $C$2:$C$1000, 0)), 0)
+
+4. 多条件加权平均单价（防止总数量为 0 报 #DIV/0!）：
+   =IFERROR(SUMPRODUCT(($B$2:$B$500=&quot;华东&quot;)*$C$2:$C$500*$D$2:$D$500)/SUMIFS($C$2:$C$500, $B$2:$B$500, &quot;华东&quot;), 0)</code></pre>
+            </div>
+          </section>
+          <section id="faq" class="content-section">
+            <h2>高频问答与实操排坑 (FAQ)</h2>
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>为什么我写的 SUMIFS 核对明细完全一样，结果却返回 0？</summary>
+                <div class="faq-answer">最常见的三大原因：（1）文本型数字与数值型数字不匹配（比如导出的订单号带左上角绿色小三角）；（2）条件文本前后隐藏了看不见的空格（用 TRIM 清洗）；（3）日期列其实是文本“2026.12.01”而不是标准日期序列值。</div>
+              </details>
+              <details class="faq-item">
+                <summary>为什么推荐用 INDEX-MATCH 而不是 VLOOKUP？</summary>
+                <div class="faq-answer">VLOOKUP 有三大硬伤：无法向左查找、中间插入一列就会导致第 N 列索引错乱、查找列必须在最左侧。INDEX-MATCH 可以任意方向查找，且插入列时公式自动跟随引用不出错。</div>
+              </details>
+              <details class="faq-item">
+                <summary>怎么快速发现表格里潜伏的前后空格和重复脏行？</summary>
+                <div class="faq-answer">写公式前先做数据清洗是老手习惯：将原始 CSV/表格先拖入本地清洗工具一键去前后空格、删完全重复行并标准化日期与数字，能省去 90% 的公式排错时间。</div>
+              </details>
+            </div>
+          </section>
+          <section id="recommended-tools" class="cta-panel">
+            <h2>配套零上传在线工具与离线桌面软件</h2>
+            <p class="cta-sub">上述规格与排坑步骤可直接搭配小沭工具工坊同源工具使用：数据均在本地处理，零云端上传，免费工具即开即用。</p>
+            <div class="cta-grid">
+              <a class="cta-card" href="/tools/excel-csv-cleaner.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">CSV 脏表清洗与去重工具</div>
+                  <p class="cta-card-desc">写公式前一键去空格、去重复行、统一日期/金额格式并修复乱码。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/studio/#billcraft">
+                <div>
+                  <span class="badge badge--accent">¥19.9 一次买断</span>
+                  <div class="cta-card-title">BillCraft 票据工坊（自动生成 4 表公式 Excel）</div>
+                  <p class="cta-card-desc">发票直接输出带 SUMIFS 分类统计与合计公式的现成财务工作簿。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/studio/#b2b-services">
+                <div>
+                  <span class="badge badge--blue">按结果交付</span>
+                  <div class="cta-card-title">企业定制无 VBA 自动报表与办公助手</div>
+                  <p class="cta-card-desc">把每月手工拼表流程做成免维护模板或一键桌面小工具。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+            </div>
+          </section>
+          <section class="related-section" aria-label="同专题延伸速查">
+            <h2>延伸速查指南</h2>
+            <div class="related-grid">
+              <a class="related-card" href="./excel-utf8-csv-garbled-fix.html">
+                <div class="related-code">GUIDE 11 · 办公表格与编码排坑</div>
+                <div class="related-title">中文 Excel 打开 UTF-8 CSV 乱码原因分析与 UTF-8-BOM 根治方案</div>
+              </a>
+              <a class="related-card" href="./inventory-safety-stock-formulas.html">
+                <div class="related-code">GUIDE 13 · 办公表格与编码排坑</div>
+                <div class="related-title">仓库进销存安全库存、再订货点（ROP）与库存周转率预警公式</div>
+              </a>
+              <a class="related-card" href="./vat-rates-formulas.html">
+                <div class="related-code">GUIDE 01 · 财税与票据速查</div>
+                <div class="related-title">2026 增值税常见税率（13%/9%/6%/0%）与小规模 1% 计算公式速查</div>
+              </a>
+              <a class="related-card" href="./iit-2026-brackets-bonus.html">
+                <div class="related-code">GUIDE 05 · 财税与票据速查</div>
+                <div class="related-title">2026 个人所得税 7 级税率表与年终奖单独计税临界点速查（延续至 2027）</div>
+              </a>
+            </div>
+          </section>
+        </article>
+
+        <aside class="sidebar" aria-label="页内导航与快捷工具">
+          <div class="side-box">
+            <h2 class="side-title">本页目录</h2>
+            <ul class="toc-list">
+            <li><a href="#formula-table">一、8 大高频零 VBA 函数语法与场景对照表</a></li>
+            <li><a href="#real-snippets">二、财务与运营可直接套用的 4 组实战组合公式</a></li>
+            <li><a href="#faq">高频问答 (FAQ)</a></li>
+            <li><a href="#recommended-tools">配套零上传工具</a></li>
+            </ul>
+          </div>
+          <div class="side-box side-cta">
+            <h2 class="side-title">直接动手处理</h2>
+            <p>写公式前一键去空格、去重复行、统一日期/金额格式并修复乱码。</p>
+            <a class="side-btn" href="/tools/excel-csv-cleaner.html">打开：CSV 脏表清洗与去重工具</a>
+          </div>
+          <div class="side-box">
+            <h2 class="side-title">全站速查分类</h2>
+            <ul class="toc-list">
+              <li><a href="./index.html#tax-invoice">01 · 财税与票据速查 (5)</a></li>
+              <li><a href="./index.html#photo-privacy">02 · 证件照与图片隐私 (5)</a></li>
+              <li><a href="./index.html#office-data">03 · 办公表格与编码排坑 (5)</a></li>
+              <li><a href="./index.html#media-creator">04 · 音视频与自媒体规格 (5)</a></li>
+              <li><a href="./index.html#dev-2027">05 · 程序员与 2027 效率 (5)</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>小沭工具工坊 · XiaoShu Studio</strong> — 纯本地离线软件、零上传浏览器工具与常青效率速查库 · 零外部 CDN · 零追踪广告
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">全部 25 篇速查指南</a>
+        <a href="/studio/#web-tools">7 款免费工具</a>
+        <a href="/studio/#software">桌面软件买断</a>
+        <a href="./sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.copy-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          var btn = this;
+          var pre = btn.closest('.code-box').querySelector('pre');
+          if (!pre) return;
+          var text = pre.innerText || pre.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

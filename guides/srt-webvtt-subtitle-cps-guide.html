@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SRT 与 WebVTT 字幕时间轴格式差异解析及广播级 CPS 语速标准 · 小沭实用速查库</title>
+  <meta name="description" content="一文掌握 SRT（SubRip）与 WebVTT（HTML5 网页字幕）的语法区别（逗号 vs 点号、WEBVTT 文件头）、时间轴重叠排错，以及 Netflix/BBC 广播级中英文 CPS 语速与单行字数标准。">
+  <meta name="keywords" content="SRT和VTT格式区别,WebVTT时间轴语法,字幕CPS语速标准,SRT转VTT在线工具,中文字幕每行几个字">
+  <link rel="canonical" href="https://lr-shur.github.io/guides/srt-webvtt-subtitle-cps-guide.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="小沭工具工坊 · XiaoShu Studio">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="SRT 与 WebVTT 字幕时间轴格式差异解析及广播级 CPS 语速标准">
+  <meta property="og:description" content="一文掌握 SRT（SubRip）与 WebVTT（HTML5 网页字幕）的语法区别（逗号 vs 点号、WEBVTT 文件头）、时间轴重叠排错，以及 Netflix/BBC 广播级中英文 CPS 语速与单行字数标准。">
+  <meta property="og:url" content="https://lr-shur.github.io/guides/srt-webvtt-subtitle-cps-guide.html">
+  <link rel="stylesheet" href="./guides.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "SRT 与 WebVTT 字幕时间轴格式差异解析及广播级 CPS 语速标准",
+  "description": "一文掌握 SRT（SubRip）与 WebVTT（HTML5 网页字幕）的语法区别（逗号 vs 点号、WEBVTT 文件头）、时间轴重叠排错，以及 Netflix/BBC 广播级中英文 CPS 语速与单行字数标准。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "author": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lr-shur.github.io/guides/srt-webvtt-subtitle-cps-guide.html"
+  },
+  "articleSection": "音视频与自媒体规格",
+  "keywords": "SRT和VTT格式区别,WebVTT时间轴语法,字幕CPS语速标准,SRT转VTT在线工具,中文字幕每行几个字"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "为什么 HTML5 <video> 加载 .vtt 字幕完全不显示？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "排查三点：（1）文件第一行是否漏写 WEBVTT；（2）时间轴毫秒是否误用了 SRT 的逗号而非点号；（3）服务器是否未返回 text/vtt MIME 类型，或本地双击 file:// 打开触发了浏览器同源 CORS 限制。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "剪辑删掉了片头 3.5 秒，整份字幕全错位了怎么办？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不要逐条改时间！使用支持全局时间轴毫秒平移的工具，输入 -3500 ms 一键平移所有时间戳（自动拦截负时间归零），3 秒即可全部重新对齐。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "双语 SRT 里中英文混在同一个时间块，怎么快速提取出纯中文稿做文章？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "使用字幕双语拆分工具按行号（上轨/下轨）或字符集（中文/拉丁字母）一键拆分成独立单语 SRT，或直接导出无时间戳的纯文本 TXT / Markdown 讲稿。"
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://lr-shur.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "实用速查百科",
+      "item": "https://lr-shur.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "SRT/WebVTT 差异与 CPS 标准",
+      "item": "https://lr-shur.github.io/guides/srt-webvtt-subtitle-cps-guide.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2.2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">GUIDES · 实用速查库</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/">治愈实验室</a>
+        <a class="nav-link is-active" href="./index.html">速查百科 (25)</a>
+        <a class="nav-link" href="/studio/#web-tools">零上传工具 (7)</a>
+        <a class="nav-link" href="/studio/#software">离线桌面软件</a>
+        <a class="nav-link" href="/studio/#b2b-services">定制交付</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html">实用速查百科</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html#media-creator">音视频与自媒体规格</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>SRT/WebVTT 差异与 CPS 标准</span>
+      </nav>
+
+      <header class="guide-hero">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>GUIDE 18 · 音视频与自媒体规格</span>
+        </div>
+        <h1>SRT 与 WebVTT 字幕时间轴格式差异解析及广播级 CPS 语速标准</h1>
+        <p class="guide-lead">做网课上传网站、剪辑双语视频或开发 HTML5 播放器时，常遇到 SRT 与 WebVTT (.vtt) 格式不兼容，或者 AI 自动生成的字幕一秒闪过 30 个字让观众根本看不清。本页给出完整的格式对照与专业 CPS 语速红线。</p>
+        <div class="meta-row">
+          <span class="badge badge--emerald">已核验 2026 标准</span>
+          <span class="badge">4 分钟速查</span>
+          <span>更新日期：2026-12-22</span>
+          <span>整理：小沭工具工坊编辑部</span>
+        </div>
+        <div class="facts-strip">
+          <div class="fact-cell">
+            <div class="fact-label">SRT 毫秒分隔符</div>
+            <div class="fact-value">英文逗号 ,（00:01:02,500）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">WebVTT 毫秒分隔符</div>
+            <div class="fact-value">英文点号 .（00:01:02.500）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">中文舒适阅读语速</div>
+            <div class="fact-value">CPS &lt;= 11–13 字/秒</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">英文舒适阅读语速</div>
+            <div class="fact-value">CPS &lt;= 17–20 字符/秒</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="article-layout">
+        <article class="article-body">
+          <section id="srt-vs-vtt" class="content-section">
+            <h2>一、SRT 与 WebVTT (.vtt) 语法差异逐项对比</h2>
+            <p>两者都是纯文本 UTF-8 字幕，但 HTML5 原生 `&lt;track&gt;` 标签只认 WebVTT，而绝大多数桌面剪辑软件（剪映、Premiere、达芬奇、PotPlayer）以 SRT 为最通用标准。</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>语法要素</th><th>SRT (.srt / SubRip)</th><th>WebVTT (.vtt / W3C 标准)</th></tr></thead>
+                <tbody>
+                  <tr><td>文件首行头</td><td>无文件头，直接从序号 1 开始</td><td>第一行必须严格为 WEBVTT（后接空行），否则浏览器直接静默丢弃</td></tr>
+                  <tr><td>毫秒分隔符号</td><td>逗号：00:00:05,250 --&gt; 00:00:08,800</td><td>点号：00:00:05.250 --&gt; 00:00:08.800</td></tr>
+                  <tr><td>小时位是否可省</td><td>必须保留两位小时 00:mm:ss,ms</td><td>小于 1 小时时可简写为 mm:ss.ms（建议仍保留 00: 提升兼容）</td></tr>
+                  <tr><td>字幕块序号</td><td>必须连续递增整数（1, 2, 3...）</td><td>序号可选，也支持字符串 Cue ID</td></tr>
+                  <tr><td>样式与定位支持</td><td>仅有限支持 &lt;b&gt; &lt;i&gt; &lt;font&gt;，样式能力弱</td><td>原生支持 CSS ::cue、行内位置 line:/align:、注释 NOTE</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="cps-standards" class="content-section">
+            <h2>二、广播级字幕语速（CPS）与断行排版红线标准</h2>
+            <p>CPS（Characters Per Second，每秒字符数）是衡量字幕可读性的核心工程指标。超标的字幕会让观众来不及看完就切换，产生极强视觉疲劳：</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>语言 / 场景</th><th>单行建议字数上限</th><th>单条最长/最短停留</th><th>CPS 舒适阈值</th><th>CPS 超标红线</th></tr></thead>
+                <tbody>
+                  <tr><td>中文横屏视频（16:9）</td><td>16 — 20 个汉字</td><td>最短 1.0 秒 / 最长 6.0 秒</td><td>8 — 12 字/秒</td><td>&gt; 14 字/秒（建议精简或拆分）</td></tr>
+                  <tr><td>中文竖屏视频（9:16）</td><td>10 — 14 个汉字</td><td>最短 0.8 秒 / 最长 5.0 秒</td><td>8 — 12 字/秒</td><td>&gt; 14 字/秒</td></tr>
+                  <tr><td>英文专业字幕（Netflix 标准）</td><td>42 个字符（含空格）</td><td>最短 0.83 秒 / 最长 7.0 秒</td><td>14 — 17 字符/秒</td><td>&gt; 20 字符/秒</td></tr>
+                  <tr><td>中英双语字幕</td><td>中文 1 行 + 英文 1 行（总计 &lt;= 2 行）</td><td>避免 3 行遮挡画面主体</td><td>以中文 &lt;= 12 为主基准</td><td>禁止将标点符号留在行首</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="format-demo" class="content-section">
+            <h2>三、合法 SRT 与 WebVTT 示例对照</h2>
+            <p>开发调试或手工排错时可直接对照如下最小合法样例：</p>
+            <div class="code-box">
+              <div class="code-head">
+                <span>SRT vs WebVTT 示例</span>
+                <button class="copy-btn" type="button">复制内容</button>
+              </div>
+              <pre><code>--- 标准 SRT ---
+1
+00:00:01,200 --&gt; 00:00:04,000
+纯本地离线处理，数据零上传云端。
+
+--- 标准 WebVTT ---
+WEBVTT
+
+00:00:01.200 --&gt; 00:00:04.000
+纯本地离线处理，数据零上传云端。</code></pre>
+            </div>
+          </section>
+          <section id="faq" class="content-section">
+            <h2>高频问答与实操排坑 (FAQ)</h2>
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>为什么 HTML5 &lt;video&gt; 加载 .vtt 字幕完全不显示？</summary>
+                <div class="faq-answer">排查三点：（1）文件第一行是否漏写 WEBVTT；（2）时间轴毫秒是否误用了 SRT 的逗号而非点号；（3）服务器是否未返回 text/vtt MIME 类型，或本地双击 file:// 打开触发了浏览器同源 CORS 限制。</div>
+              </details>
+              <details class="faq-item">
+                <summary>剪辑删掉了片头 3.5 秒，整份字幕全错位了怎么办？</summary>
+                <div class="faq-answer">不要逐条改时间！使用支持全局时间轴毫秒平移的工具，输入 -3500 ms 一键平移所有时间戳（自动拦截负时间归零），3 秒即可全部重新对齐。</div>
+              </details>
+              <details class="faq-item">
+                <summary>双语 SRT 里中英文混在同一个时间块，怎么快速提取出纯中文稿做文章？</summary>
+                <div class="faq-answer">使用字幕双语拆分工具按行号（上轨/下轨）或字符集（中文/拉丁字母）一键拆分成独立单语 SRT，或直接导出无时间戳的纯文本 TXT / Markdown 讲稿。</div>
+              </details>
+            </div>
+          </section>
+          <section id="recommended-tools" class="cta-panel">
+            <h2>配套零上传在线工具与离线桌面软件</h2>
+            <p class="cta-sub">上述规格与排坑步骤可直接搭配小沭工具工坊同源工具使用：数据均在本地处理，零云端上传，免费工具即开即用。</p>
+            <div class="cta-grid">
+              <a class="cta-card" href="/tools/subtitle-toolkit.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">SRT / VTT / TXT 字幕互转、平移与 CPS 质检器</div>
+                  <p class="cta-card-desc">纯浏览器完成 SRT/VTT 互转、毫秒偏移校准、双语轨拆分与 CPS 超标标红。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/studio/#subcraft">
+                <div>
+                  <span class="badge badge--accent">¥19.9 一次买断</span>
+                  <div class="cta-card-title">SubCraft 离线字幕工坊（声波时间轴精校）</div>
+                  <p class="cta-card-desc">离线语音识别直出时间轴，波形级精校并一键生成 Word 课程纪要。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/studio/#b2b-services">
+                <div>
+                  <span class="badge badge--emerald">免费试做 1 分钟</span>
+                  <div class="cta-card-title">出海视频与课程双语字幕精校交付</div>
+                  <p class="cta-card-desc">按广播级 CPS 与术语规范精校双语字幕，交付成片与全套源文件。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+            </div>
+          </section>
+          <section class="related-section" aria-label="同专题延伸速查">
+            <h2>延伸速查指南</h2>
+            <div class="related-grid">
+              <a class="related-card" href="./ffmpeg-offline-audio-subtitle-commands.html">
+                <div class="related-code">GUIDE 19 · 音视频与自媒体规格</div>
+                <div class="related-title">FFmpeg 本地离线抽音频、烧录硬字幕与无损剪辑常用命令速查</div>
+              </a>
+              <a class="related-card" href="./bilibili-1080p-4k-encoding-spec.html">
+                <div class="related-code">GUIDE 17 · 音视频与自媒体规格</div>
+                <div class="related-title">B 站 1080P / 4K 投稿码率、防二压触发条件与压制参数速查</div>
+              </a>
+              <a class="related-card" href="./xiaohongshu-3x4-9x16-safezone.html">
+                <div class="related-code">GUIDE 16 · 音视频与自媒体规格</div>
+                <div class="related-title">小红书 3:4 图文封面与 9:16 竖屏视频最佳分辨率及 UI 安全区规范</div>
+              </a>
+              <a class="related-card" href="./free-commercial-chinese-fonts-2026.html">
+                <div class="related-code">GUIDE 20 · 音视频与自媒体规格</div>
+                <div class="related-title">2026 无版权免费可商用中文字体白名单与授权避坑对照表</div>
+              </a>
+            </div>
+          </section>
+        </article>
+
+        <aside class="sidebar" aria-label="页内导航与快捷工具">
+          <div class="side-box">
+            <h2 class="side-title">本页目录</h2>
+            <ul class="toc-list">
+            <li><a href="#srt-vs-vtt">一、SRT 与 WebVTT (.vtt) 语法差异逐项对比</a></li>
+            <li><a href="#cps-standards">二、广播级字幕语速（CPS）与断行排版红线标准</a></li>
+            <li><a href="#format-demo">三、合法 SRT 与 WebVTT 示例对照</a></li>
+            <li><a href="#faq">高频问答 (FAQ)</a></li>
+            <li><a href="#recommended-tools">配套零上传工具</a></li>
+            </ul>
+          </div>
+          <div class="side-box side-cta">
+            <h2 class="side-title">直接动手处理</h2>
+            <p>纯浏览器完成 SRT/VTT 互转、毫秒偏移校准、双语轨拆分与 CPS 超标标红。</p>
+            <a class="side-btn" href="/tools/subtitle-toolkit.html">打开：SRT / VTT / TXT 字幕互转、平移与 CPS 质检器</a>
+          </div>
+          <div class="side-box">
+            <h2 class="side-title">全站速查分类</h2>
+            <ul class="toc-list">
+              <li><a href="./index.html#tax-invoice">01 · 财税与票据速查 (5)</a></li>
+              <li><a href="./index.html#photo-privacy">02 · 证件照与图片隐私 (5)</a></li>
+              <li><a href="./index.html#office-data">03 · 办公表格与编码排坑 (5)</a></li>
+              <li><a href="./index.html#media-creator">04 · 音视频与自媒体规格 (5)</a></li>
+              <li><a href="./index.html#dev-2027">05 · 程序员与 2027 效率 (5)</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>小沭工具工坊 · XiaoShu Studio</strong> — 纯本地离线软件、零上传浏览器工具与常青效率速查库 · 零外部 CDN · 零追踪广告
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">全部 25 篇速查指南</a>
+        <a href="/studio/#web-tools">7 款免费工具</a>
+        <a href="/studio/#software">桌面软件买断</a>
+        <a href="./sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.copy-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          var btn = this;
+          var pre = btn.closest('.code-box').querySelector('pre');
+          if (!pre) return;
+          var text = pre.innerText || pre.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

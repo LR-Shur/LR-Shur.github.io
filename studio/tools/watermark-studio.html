@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>身份证 / 营业执照 / 合同防盗平铺水印器（纯本地零上传） · 小沭工具工坊</title>
+  <meta name="description" content="免费纯本地浏览器证件防盗水印工具：零上传服务器，支持身份证、营业执照、合同照片自定义斜向平铺水印文字、透明度、旋转角度、字号与间距，本地 HTML5 Canvas 高清无损导出并自动剥离 EXIF。">
+  <meta name="keywords" content="身份证加水印,营业执照水印,证件防盗水印,纯本地水印工具,零上传图片水印,合同平铺水印">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/studio.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "身份证与证照防盗平铺水印器",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+    "description": "纯浏览器本地运行的身份证、营业执照与合同防盗平铺水印工具，零文件上传，支持自定义文案、旋转角度、透明度与高清无损导出。"
+  }
+  </script>
+  <style>
+    .wm-grid {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .wm-grid > * {
+      min-width: 0;
+    }
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-secondary);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: left;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .preset-chip:hover,
+    .preset-chip.is-active {
+      border-color: var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      padding: 2px;
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .swatch-btn.is-active {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(17, 17, 19, 0.14);
+    }
+    .swatch-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      border: 1px solid rgba(17, 17, 19, 0.08);
+    }
+    .color-native {
+      width: 34px;
+      height: 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--surface);
+      padding: 2px;
+      cursor: pointer;
+    }
+    .canvas-stage {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background-color: var(--surface-subtle);
+      background-image:
+        linear-gradient(45deg, rgba(17, 17, 19, 0.03) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(17, 17, 19, 0.03) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(17, 17, 19, 0.03) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(17, 17, 19, 0.03) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      padding: 18px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-stage canvas {
+      max-width: 100%;
+      max-height: 540px;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 10px 28px -12px rgba(17, 17, 19, 0.22);
+      border: 1px solid rgba(17, 17, 19, 0.08);
+      display: none;
+    }
+    .canvas-stage.has-image canvas {
+      display: block;
+    }
+    .canvas-stage.has-image .stage-placeholder {
+      display: none;
+    }
+    .stage-placeholder {
+      text-align: center;
+      max-width: 420px;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+    .stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .toggle-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .check-inline input {
+      accent-color: var(--ink);
+    }
+    .dual-sliders {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 1024px) {
+      .wm-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .dual-sliders {
+        grid-template-columns: 1fr;
+      }
+      .canvas-stage {
+        min-height: 240px;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">XiaoShu Studio</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="../index.html#software">桌面软件</a>
+        <a class="nav-link is-active" href="watermark-studio.html">在线免费工具</a>
+        <a class="nav-link" href="../index.html#b2b-services">定制交付</a>
+        <a class="nav-link" href="../openclaw-guide.html">云端部署指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-sm btn-secondary btn-desktop-only" href="id-photo-maker.html">
+          切换 · 证件照换底排版
+        </a>
+        <button id="navToggle" class="nav-toggle" type="button" aria-label="切换导航菜单" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileNav" class="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-list">
+        <a class="nav-link" href="../index.html">返回工坊首页</a>
+        <a class="nav-link is-active" href="watermark-studio.html">证件防盗水印器</a>
+        <a class="nav-link" href="id-photo-maker.html">证件照裁剪换底排版</a>
+        <a class="nav-link" href="excel-csv-cleaner.html">CSV 乱码修复清洗器</a>
+        <a class="nav-link" href="subtitle-toolkit.html">SRT/VTT 字幕工具箱</a>
+        <a class="nav-link" href="qrcode-studio.html">永久二维码生成器</a>
+        <a class="nav-link" href="image-privacy.html">图片去 EXIF 压缩</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="tool-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="../index.html">小沭工具工坊</a>
+          <span>/</span>
+          <span>在线免费工具</span>
+          <span>/</span>
+          <span style="color: var(--ink);">证件与合同防盗平铺水印器</span>
+        </nav>
+
+        <div class="tool-head-row">
+          <div class="tool-head-title">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              HTML5 CANVAS LOCAL ENGINE · 断网可用 · 零上传
+            </div>
+            <h1>身份证 / 营业执照 / 合同防盗平铺水印器</h1>
+            <p class="section-desc">
+              发送身份证、营业执照或签章合同时，直接在浏览器本地绘制全图斜向防盗平铺水印并无损导出。原图与水印均不经过任何云端服务器，同时自动剥离拍摄设备的 EXIF / GPS 元数据。
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="badge badge--emerald">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              0 字节上传服务器
+            </span>
+            <span class="badge">高清无损 PNG 导出</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--first" style="padding-top: 0;">
+      <div class="container">
+        <div class="wm-grid">
+          <!-- Left Controls -->
+          <aside class="tool-panel">
+            <h3 style="font-size: 16px; margin-bottom: 16px;">水印样式与防盗参数</h3>
+
+            <div class="control-group">
+              <label class="control-label" for="wmText">
+                <span>水印文案</span>
+                <span class="mono" style="font-size: 11.5px; color: var(--ink-muted);">实时绘制</span>
+              </label>
+              <input id="wmText" class="input" type="text" value="仅供办理 XX 业务使用，他用无效" maxlength="80" style="width: 100%;" placeholder="输入用途限定文案...">
+              <div class="preset-chips" id="presetChips">
+                <button type="button" class="preset-chip is-active" data-preset="仅供办理 XX 业务使用，他用无效">办理 XX 业务专用</button>
+                <button type="button" class="preset-chip" data-preset="仅供租房签约核验使用，他用无效">租房签约核验</button>
+                <button type="button" class="preset-chip" data-preset="仅供入职背景核验使用，复印无效">入职背景核验</button>
+                <button type="button" class="preset-chip" data-preset="仅供银行开户身份核验，严禁他用">银行开户核验</button>
+                <button type="button" class="preset-chip" data-preset="内部保密合同 · 严禁外传复印">合同保密防外传</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">
+                <span>水印颜色</span>
+                <span id="wmColorLabel" class="mono num" style="font-size: 12px; color: var(--ink-muted);">#111113</span>
+              </label>
+              <div class="swatch-row">
+                <button type="button" class="swatch-btn is-active" data-color="#111113" aria-label="石墨黑"><span class="swatch-fill" style="background:#111113;"></span></button>
+                <button type="button" class="swatch-btn" data-color="#475569" aria-label="石板灰"><span class="swatch-fill" style="background:#475569;"></span></button>
+                <button type="button" class="swatch-btn" data-color="#B91C1C" aria-label="防伪暗红"><span class="swatch-fill" style="background:#B91C1C;"></span></button>
+                <button type="button" class="swatch-btn" data-color="#1D4ED8" aria-label="核验深蓝"><span class="swatch-fill" style="background:#1D4ED8;"></span></button>
+                <button type="button" class="swatch-btn" data-color="#FFFFFF" aria-label="浅色纯白"><span class="swatch-fill" style="background:#FFFFFF;"></span></button>
+                <input id="wmColor" class="color-native" type="color" value="#111113" aria-label="自定义水印颜色">
+              </div>
+            </div>
+
+            <div class="dual-sliders">
+              <div class="control-group">
+                <label class="control-label" for="wmOpacity">
+                  <span>不透明度</span>
+                  <span id="wmOpacityVal" class="mono num">26%</span>
+                </label>
+                <input id="wmOpacity" class="range-input" type="range" min="6" max="85" step="1" value="26">
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="wmAngle">
+                  <span>旋转角度</span>
+                  <span id="wmAngleVal" class="mono num">-30°</span>
+                </label>
+                <input id="wmAngle" class="range-input" type="range" min="-60" max="60" step="2" value="-30">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="wmFontSize">
+                <span>相对字号（自适应原图分辨率）</span>
+                <span id="wmFontSizeVal" class="mono num">28</span>
+              </label>
+              <input id="wmFontSize" class="range-input" type="range" min="14" max="64" step="1" value="28">
+            </div>
+
+            <div class="dual-sliders">
+              <div class="control-group">
+                <label class="control-label" for="wmGapX">
+                  <span>水平间距</span>
+                  <span id="wmGapXVal" class="mono num">120</span>
+                </label>
+                <input id="wmGapX" class="range-input" type="range" min="30" max="320" step="10" value="120">
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="wmGapY">
+                  <span>垂直行距</span>
+                  <span id="wmGapYVal" class="mono num">115</span>
+                </label>
+                <input id="wmGapY" class="range-input" type="range" min="45" max="300" step="5" value="115">
+              </div>
+            </div>
+
+            <div class="control-group toggle-row">
+              <label class="check-inline">
+                <input id="chkStagger" type="checkbox" checked>
+                <span>交错砖墙平铺（更难被裁切抹除）</span>
+              </label>
+              <label class="check-inline">
+                <input id="chkStroke" type="checkbox" checked>
+                <span>自适应反色微描边（深浅背景均清晰）</span>
+              </label>
+              <label class="check-inline">
+                <input id="chkAppendDate" type="checkbox">
+                <span>自动追加今日日期印记（防过期复用）</span>
+              </label>
+            </div>
+
+            <div class="control-group" style="padding-top: 12px; border-top: 1px solid var(--border);">
+              <label class="control-label" for="wmFormat">
+                <span>导出格式</span>
+              </label>
+              <select id="wmFormat" class="select" style="width: 100%;">
+                <option value="image/png" selected>PNG（无损清晰 · 推荐证件照/扫描件）</option>
+                <option value="image/jpeg">JPEG 92%（体积小 · 适合微信/表单上传）</option>
+                <option value="image/webp">WebP 92%（高压缩高清）</option>
+              </select>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
+              <button id="btnDownloadWm" class="btn btn-primary" type="button" disabled>
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                下载高清带水印图片
+              </button>
+              <button id="btnResetWm" class="btn btn-secondary btn-sm" type="button">
+                恢复默认水印参数
+              </button>
+            </div>
+          </aside>
+
+          <!-- Right Preview Workspace -->
+          <div>
+            <div class="tool-panel">
+              <div id="wmDropzone" class="dropzone" tabindex="0" role="button" aria-label="点击或拖拽证照或合同图片到此区域">
+                <input id="wmFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+                <div class="dropzone-icon">
+                  <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 9h3"/><path d="M15 13h3"/><path d="M6 16c0-1.7 1.3-3 3-3s3 1.3 3 3"/></svg>
+                </div>
+                <div class="dropzone-title">将身份证、营业执照或合同图片拖拽到此处，或点击选择</div>
+                <div class="dropzone-sub">支持 JPG / PNG / WebP / BMP，纯本机 Canvas 实时渲染，不消耗网络流量</div>
+                <div class="dropzone-actions">
+                  <button id="btnSelectWmFile" class="btn btn-primary btn-sm" type="button">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    选择本地图片
+                  </button>
+                  <button id="btnLoadDemoId" class="btn btn-secondary btn-sm" type="button">
+                    <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    载入模拟身份证样张一键体验
+                  </button>
+                  <button id="btnLoadDemoBiz" class="btn btn-ghost btn-sm" type="button">
+                    模拟营业执照样张
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Canvas Stage -->
+              <div id="wmStage" class="canvas-stage">
+                <div class="stage-placeholder">
+                  <div style="font-weight: 600; color: var(--ink); margin-bottom: 6px;">实时水印画布预览区</div>
+                  拖入您的证照照片，或点击上方「载入模拟身份证样张一键体验」，即可实时调节防盗平铺密度、旋转角度与透明度。
+                </div>
+                <canvas id="wmPreviewCanvas" aria-label="带水印预览画布"></canvas>
+              </div>
+
+              <div class="stage-bar">
+                <div id="wmMetaInfo" class="mono" style="font-size: 12.5px; color: var(--ink-muted);">
+                  尚未载入图片
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <button id="btnCompareOriginal" class="btn btn-secondary btn-sm" type="button" disabled>
+                    切换原图对比
+                  </button>
+                  <button id="btnClearWm" class="btn btn-ghost btn-sm" type="button" disabled>
+                    清空画布
+                  </button>
+                </div>
+              </div>
+
+              <!-- KPI Summary -->
+              <div class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>输出画布分辨率</span></div>
+                  <div id="kpiResolution" class="kpi-value num" style="font-size: 20px;">—</div>
+                  <div class="kpi-sub">1:1 保持原始像素不降清晰度</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>平铺水印单元</span></div>
+                  <div id="kpiTileCount" class="kpi-value num" style="font-size: 20px;">0 处</div>
+                  <div id="kpiTileSub" class="kpi-sub">交错满幅覆盖，防局部裁剪盗用</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>隐私安全状态</span></div>
+                  <div class="kpi-value" style="font-size: 18px; color: var(--emerald);">纯本地零上传</div>
+                  <div class="kpi-sub">导出自动剥离原图 EXIF / 定位信息</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Restrained Desktop Funnel -->
+        <div class="funnel-callout">
+          <div class="funnel-callout-text">
+            <strong>需要批量处理几百页 PDF 加中文水印、合并拆分或一键压缩？</strong>
+            Windows 离线桌面版 DocForge 纸墨工坊支持多份 PDF 批量中文防盗水印、缩略图页面重排、图片批量去 EXIF 与可撤销批量重命名（3 文件免费试跑，¥14.9 一次买断）。
+          </div>
+          <a class="btn btn-secondary" href="../index.html#docforge">
+            查看 DocForge 纸墨工坊
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16"/>
+              <path d="M4 12h10"/>
+              <path d="M4 17h16"/>
+              <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+            </svg>
+          </span>
+          <span>小沭工具工坊</span>
+        </a>
+        <div class="footer-links">
+          <a href="../index.html">返回首页</a>
+          <a href="watermark-studio.html">证件防盗水印器</a>
+          <a href="id-photo-maker.html">证件照换底排版</a>
+          <a href="excel-csv-cleaner.html">CSV 乱码修复清洗</a>
+          <a href="subtitle-toolkit.html">SRT/VTT 字幕工具</a>
+          <a href="qrcode-studio.html">永久二维码生成</a>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>本页全部水印绘制在 HTML5 Canvas 本地完成，不上传任何证照文件</span>
+        <span>小沭工具工坊 · XiaoShu Studio</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/site.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var el = function (id) { return document.getElementById(id); };
+      var wmText = el("wmText");
+      var wmColor = el("wmColor");
+      var wmColorLabel = el("wmColorLabel");
+      var wmOpacity = el("wmOpacity");
+      var wmOpacityVal = el("wmOpacityVal");
+      var wmAngle = el("wmAngle");
+      var wmAngleVal = el("wmAngleVal");
+      var wmFontSize = el("wmFontSize");
+      var wmFontSizeVal = el("wmFontSizeVal");
+      var wmGapX = el("wmGapX");
+      var wmGapXVal = el("wmGapXVal");
+      var wmGapY = el("wmGapY");
+      var wmGapYVal = el("wmGapYVal");
+      var chkStagger = el("chkStagger");
+      var chkStroke = el("chkStroke");
+      var chkAppendDate = el("chkAppendDate");
+      var wmFormat = el("wmFormat");
+
+      var dropzone = el("wmDropzone");
+      var fileInput = el("wmFileInput");
+      var btnSelectFile = el("btnSelectWmFile");
+      var btnLoadDemoId = el("btnLoadDemoId");
+      var btnLoadDemoBiz = el("btnLoadDemoBiz");
+      var btnDownload = el("btnDownloadWm");
+      var btnReset = el("btnResetWm");
+      var btnCompare = el("btnCompareOriginal");
+      var btnClear = el("btnClearWm");
+
+      var stage = el("wmStage");
+      var canvas = el("wmPreviewCanvas");
+      var ctx = canvas.getContext("2d");
+      var wmMetaInfo = el("wmMetaInfo");
+      var kpiResolution = el("kpiResolution");
+      var kpiTileCount = el("kpiTileCount");
+      var kpiTileSub = el("kpiTileSub");
+
+      var sourceImage = null;
+      var sourceName = "document";
+      var showingOriginal = false;
+
+      function hexToRgb(hex) {
+        var clean = hex.replace("#", "");
+        if (clean.length === 3) {
+          clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+        }
+        var num = parseInt(clean, 16);
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255
+        };
+      }
+
+      function todayStamp() {
+        var d = new Date();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return d.getFullYear() + "-" + m + "-" + day;
+      }
+
+      function getEffectiveText() {
+        var base = (wmText.value || "").trim() || "仅供指定业务核验使用，他用无效";
+        if (chkAppendDate.checked) {
+          return base + " · " + todayStamp();
+        }
+        return base;
+      }
+
+      function syncReadouts() {
+        wmOpacityVal.textContent = wmOpacity.value + "%";
+        wmAngleVal.textContent = wmAngle.value + "°";
+        wmFontSizeVal.textContent = wmFontSize.value;
+        wmGapXVal.textContent = wmGapX.value;
+        wmGapYVal.textContent = wmGapY.value;
+        wmColorLabel.textContent = wmColor.value.toUpperCase();
+      }
+
+      function renderCanvas() {
+        syncReadouts();
+        if (!sourceImage) return;
+
+        var w = sourceImage.naturalWidth || sourceImage.width;
+        var h = sourceImage.naturalHeight || sourceImage.height;
+        canvas.width = w;
+        canvas.height = h;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(sourceImage, 0, 0, w, h);
+
+        if (showingOriginal) {
+          wmMetaInfo.textContent = sourceName + " · " + w + " × " + h + " px（当前显示原图）";
+          kpiTileCount.textContent = "已隐藏";
+          kpiTileSub.textContent = "松开或再次点击切换回防盗水印视图";
+          return;
+        }
+
+        var text = getEffectiveText();
+        var scale = Math.max(w, h) / 1000;
+        var fontSizePx = Math.max(12, Math.round(Number(wmFontSize.value) * scale));
+        var gapX = Math.max(24, Math.round(Number(wmGapX.value) * scale));
+        var gapY = Math.max(36, Math.round(Number(wmGapY.value) * scale));
+        var alpha = Number(wmOpacity.value) / 100;
+        var angleRad = (Number(wmAngle.value) * Math.PI) / 180;
+        var rgb = hexToRgb(wmColor.value);
+        var luminance = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+        var strokeRgb = luminance > 0.6 ? "17, 17, 19" : "255, 255, 255";
+
+        ctx.save();
+        ctx.font = '600 ' + fontSizePx + 'px "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        var textWidth = ctx.measureText(text).width;
+        var stepX = Math.max(textWidth + gapX, fontSizePx * 4);
+        var stepY = Math.max(fontSizePx + gapY, fontSizePx * 2.2);
+
+        var diag = Math.ceil(Math.sqrt(w * w + h * h)) + Math.max(stepX, stepY);
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(angleRad);
+
+        ctx.fillStyle = "rgba(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ", " + alpha.toFixed(2) + ")";
+        ctx.strokeStyle = "rgba(" + strokeRgb + ", " + (alpha * 0.48).toFixed(2) + ")";
+        ctx.lineWidth = Math.max(1, fontSizePx * 0.06);
+        ctx.lineJoin = "round";
+
+        var tileCount = 0;
+        var rowIndex = 0;
+        for (var y = -diag; y <= diag; y += stepY) {
+          var staggerOffset = chkStagger.checked && rowIndex % 2 === 1 ? stepX / 2 : 0;
+          for (var x = -diag - stepX; x <= diag + stepX; x += stepX) {
+            var px = x + staggerOffset;
+            if (chkStroke.checked) {
+              ctx.strokeText(text, px, y);
+            }
+            ctx.fillText(text, px, y);
+            tileCount++;
+          }
+          rowIndex++;
+        }
+        ctx.restore();
+
+        stage.classList.add("has-image");
+        btnDownload.disabled = false;
+        btnCompare.disabled = false;
+        btnClear.disabled = false;
+
+        wmMetaInfo.textContent = sourceName + " · " + w + " × " + h + " px · 水印已实时合成";
+        kpiResolution.textContent = w + " × " + h;
+        kpiTileCount.textContent = tileCount + " 处";
+        kpiTileSub.textContent = chkStagger.checked ? "交错砖墙满幅平铺 · 角度 " + wmAngle.value + "°" : "矩形对齐满幅平铺 · 角度 " + wmAngle.value + "°";
+      }
+
+      function loadImageFromCanvas(offscreen, label) {
+        showingOriginal = false;
+        btnCompare.textContent = "切换原图对比";
+        sourceImage = offscreen;
+        sourceName = label;
+        renderCanvas();
+        if (window.showStudioToast) {
+          window.showStudioToast("已载入 " + label + "，可直接调节参数或下载");
+        }
+      }
+
+      function createDemoIdCard() {
+        var c = document.createElement("canvas");
+        c.width = 1080;
+        c.height = 680;
+        var g = c.getContext("2d");
+
+        // Card outer matte
+        g.fillStyle = "#E8EEF2";
+        g.fillRect(0, 0, 1080, 680);
+
+        // Rounded ID card base
+        var x = 44, y = 38, cw = 992, ch = 604, r = 28;
+        g.save();
+        g.beginPath();
+        g.moveTo(x + r, y);
+        g.arcTo(x + cw, y, x + cw, y + ch, r);
+        g.arcTo(x + cw, y + ch, x, y + ch, r);
+        g.arcTo(x, y + ch, x, y, r);
+        g.arcTo(x, y, x + cw, y, r);
+        g.closePath();
+        var grad = g.createLinearGradient(x, y, x + cw, y + ch);
+        grad.addColorStop(0, "#F5FAFC");
+        grad.addColorStop(0.55, "#EDF6F8");
+        grad.addColorStop(1, "#F6F2EE");
+        g.fillStyle = grad;
+        g.fill();
+        g.lineWidth = 2;
+        g.strokeStyle = "#CBD5E1";
+        g.stroke();
+        g.clip();
+
+        // Subtle security wave lines
+        g.strokeStyle = "rgba(56, 130, 180, 0.12)";
+        g.lineWidth = 1.5;
+        for (var i = 0; i < 18; i++) {
+          g.beginPath();
+          for (var px = x; px <= x + cw; px += 20) {
+            var py = y + 60 + i * 32 + Math.sin(px * 0.015 + i * 0.4) * 14;
+            if (px === x) g.moveTo(px, py);
+            else g.lineTo(px, py);
+          }
+          g.stroke();
+        }
+
+        // Top-left header badge
+        g.fillStyle = "#1E3A5F";
+        g.font = '600 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+        g.fillText("模拟居民身份信息样张（仅作前端水印测试 · 非真实证件）", x + 48, y + 64);
+
+        g.strokeStyle = "rgba(30, 58, 95, 0.18)";
+        g.beginPath();
+        g.moveTo(x + 48, y + 84);
+        g.lineTo(x + cw - 48, y + 84);
+        g.stroke();
+
+        // Fields
+        var fields = [
+          ["姓    名", "林知秋"],
+          ["性    别", "女      民 族   汉"],
+          ["出    生", "1995 年 08 月 16 日"],
+          ["住    址", "上海市静安区示例路 888 号 12 室"]
+        ];
+        var fy = y + 150;
+        fields.forEach(function (pair) {
+          g.fillStyle = "#2563EB";
+          g.font = '600 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+          g.fillText(pair[0], x + 52, fy);
+          g.fillStyle = "#111827";
+          g.font = '500 28px "PingFang SC", "Microsoft YaHei", sans-serif';
+          g.fillText(pair[1], x + 186, fy);
+          fy += 74;
+        });
+
+        // ID Number row
+        g.fillStyle = "#2563EB";
+        g.font = '600 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+        g.fillText("公民身份号码", x + 52, y + 528);
+        g.fillStyle = "#111827";
+        g.font = '600 32px "JetBrains Mono", Consolas, monospace';
+        g.fillText("31010119950816002X", x + 232, y + 528);
+
+        // Portrait silhouette box
+        var pxBox = x + 690, pyBox = y + 126, pw = 240, ph = 310;
+        g.fillStyle = "#FFFFFF";
+        g.fillRect(pxBox, pyBox, pw, ph);
+        g.strokeStyle = "#CBD5E1";
+        g.strokeRect(pxBox, pyBox, pw, ph);
+
+        // Clean geometric portrait silhouette
+        g.fillStyle = "#475569";
+        g.beginPath();
+        g.arc(pxBox + pw / 2, pyBox + 114, 52, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.moveTo(pxBox + 34, pyBox + ph);
+        g.quadraticCurveTo(pxBox + 46, pyBox + 196, pxBox + pw / 2, pyBox + 190);
+        g.quadraticCurveTo(pxBox + pw - 46, pyBox + 196, pxBox + pw - 34, pyBox + ph);
+        g.closePath();
+        g.fill();
+
+        // Collar detail
+        g.fillStyle = "#E2E8F0";
+        g.beginPath();
+        g.moveTo(pxBox + pw / 2 - 24, pyBox + 192);
+        g.lineTo(pxBox + pw / 2, pyBox + 236);
+        g.lineTo(pxBox + pw / 2 + 24, pyBox + 192);
+        g.closePath();
+        g.fill();
+
+        g.fillStyle = "#94A3B8";
+        g.font = '500 16px "PingFang SC", "Microsoft YaHei", sans-serif';
+        g.textAlign = "center";
+        g.fillText("SAMPLE PORTRAIT", pxBox + pw / 2, pyBox + ph - 14);
+        g.textAlign = "left";
+        g.restore();
+
+        return c;
+      }
+
+      function createDemoBizLicense() {
+        var c = document.createElement("canvas");
+        c.width = 1120;
+        c.height = 780;
+        var g = c.getContext("2d");
+
+        g.fillStyle = "#F7F3E9";
+        g.fillRect(0, 0, 1120, 780);
+
+        // Double border frame
+        g.strokeStyle = "#B48A4E";
+        g.lineWidth = 6;
+        g.strokeRect(28, 28, 1064, 724);
+        g.lineWidth = 1.5;
+        g.strokeRect(42, 42, 1036, 696);
+
+        g.textAlign = "center";
+        g.fillStyle = "#8B5E2A";
+        g.font = '700 44px "PingFang SC", "Microsoft YaHei", serif';
+        g.fillText("营 业 执 照（模拟测试样张）", 560, 126);
+        g.font = '500 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+        g.fillStyle = "#78716C";
+        g.fillText("仅用于纯本地水印工具效果演示 · 非真实登记证照", 560, 166);
+
+        g.textAlign = "left";
+        var rows = [
+          ["统一社会信用代码", "91310106MA1SAMPLE88"],
+          ["名          称", "小沭数字工坊技术咨询中心（示例）"],
+          ["类          型", "有限责任公司（自然人独资）"],
+          ["法 定 代 表 人", "林知秋"],
+          ["成 立 日 期", "2026 年 01 月 15 日"],
+          ["经 营 范 围", "软件开发；数据处理和存储支持服务；信息技术咨询服务（样本演示）"]
+        ];
+        var ry = 250;
+        rows.forEach(function (pair) {
+          g.fillStyle = "#8B5E2A";
+          g.font = '600 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+          g.fillText(pair[0], 92, ry);
+          g.fillStyle = "#1C1917";
+          g.font = '500 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+          g.fillText(pair[1], 318, ry);
+          ry += 68;
+        });
+
+        // Faux seal ring
+        g.strokeStyle = "rgba(185, 28, 28, 0.55)";
+        g.lineWidth = 4;
+        g.beginPath();
+        g.arc(920, 610, 66, 0, Math.PI * 2);
+        g.stroke();
+        g.fillStyle = "rgba(185, 28, 28, 0.65)";
+        g.font = '600 18px "PingFang SC", "Microsoft YaHei", sans-serif';
+        g.textAlign = "center";
+        g.fillText("示例印章", 920, 616);
+        g.textAlign = "left";
+        return c;
+      }
+
+      function handleFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+          if (window.showStudioToast) window.showStudioToast("请选择 JPG / PNG / WebP / BMP 图片文件");
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            showingOriginal = false;
+            btnCompare.textContent = "切换原图对比";
+            sourceImage = img;
+            sourceName = file.name.replace(/\.[^.]+$/, "");
+            renderCanvas();
+            if (window.showStudioToast) window.showStudioToast("已载入图片，水印已在本地实时生成");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Wire file selection & drag/drop
+      btnSelectFile.addEventListener("click", function (e) {
+        e.stopPropagation();
+        fileInput.click();
+      });
+      dropzone.addEventListener("click", function (e) {
+        if (e.target.closest("button")) return;
+        fileInput.click();
+      });
+      dropzone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+      fileInput.addEventListener("change", function () {
+        if (fileInput.files && fileInput.files[0]) {
+          handleFile(fileInput.files[0]);
+          fileInput.value = "";
+        }
+      });
+      ["dragenter", "dragover"].forEach(function (evName) {
+        dropzone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          dropzone.classList.add("is-dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach(function (evName) {
+        dropzone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          dropzone.classList.remove("is-dragover");
+        });
+      });
+      dropzone.addEventListener("drop", function (e) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Demo buttons
+      btnLoadDemoId.addEventListener("click", function (e) {
+        e.stopPropagation();
+        loadImageFromCanvas(createDemoIdCard(), "demo-id-card");
+      });
+      btnLoadDemoBiz.addEventListener("click", function (e) {
+        e.stopPropagation();
+        loadImageFromCanvas(createDemoBizLicense(), "demo-business-license");
+      });
+
+      // Preset text chips
+      document.querySelectorAll("#presetChips .preset-chip").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#presetChips .preset-chip").forEach(function (b) {
+            b.classList.remove("is-active");
+          });
+          btn.classList.add("is-active");
+          wmText.value = btn.getAttribute("data-preset");
+          renderCanvas();
+        });
+      });
+
+      // Color swatches
+      document.querySelectorAll(".swatch-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".swatch-btn").forEach(function (b) {
+            b.classList.remove("is-active");
+          });
+          btn.classList.add("is-active");
+          wmColor.value = btn.getAttribute("data-color");
+          renderCanvas();
+        });
+      });
+      wmColor.addEventListener("input", function () {
+        document.querySelectorAll(".swatch-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-color").toUpperCase() === wmColor.value.toUpperCase());
+        });
+        renderCanvas();
+      });
+
+      // Live controls
+      [wmText, wmOpacity, wmAngle, wmFontSize, wmGapX, wmGapY, chkStagger, chkStroke, chkAppendDate].forEach(function (ctrl) {
+        ctrl.addEventListener("input", renderCanvas);
+        ctrl.addEventListener("change", renderCanvas);
+      });
+
+      btnCompare.addEventListener("click", function () {
+        if (!sourceImage) return;
+        showingOriginal = !showingOriginal;
+        btnCompare.textContent = showingOriginal ? "返回水印视图" : "切换原图对比";
+        renderCanvas();
+      });
+
+      btnClear.addEventListener("click", function () {
+        sourceImage = null;
+        showingOriginal = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stage.classList.remove("has-image");
+        btnDownload.disabled = true;
+        btnCompare.disabled = true;
+        btnClear.disabled = true;
+        wmMetaInfo.textContent = "尚未载入图片";
+        kpiResolution.textContent = "—";
+        kpiTileCount.textContent = "0 处";
+        kpiTileSub.textContent = "交错满幅覆盖，防局部裁剪盗用";
+      });
+
+      btnReset.addEventListener("click", function () {
+        wmText.value = "仅供办理 XX 业务使用，他用无效";
+        wmColor.value = "#111113";
+        wmOpacity.value = "26";
+        wmAngle.value = "-30";
+        wmFontSize.value = "28";
+        wmGapX.value = "120";
+        wmGapY.value = "115";
+        chkStagger.checked = true;
+        chkStroke.checked = true;
+        chkAppendDate.checked = false;
+        document.querySelectorAll(".swatch-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-color") === "#111113");
+        });
+        document.querySelectorAll("#presetChips .preset-chip").forEach(function (b, idx) {
+          b.classList.toggle("is-active", idx === 0);
+        });
+        renderCanvas();
+      });
+
+      btnDownload.addEventListener("click", function () {
+        if (!sourceImage) return;
+        var prevOrig = showingOriginal;
+        if (prevOrig) {
+          showingOriginal = false;
+          renderCanvas();
+        }
+        var mime = wmFormat.value || "image/png";
+        var ext = mime === "image/jpeg" ? "jpg" : (mime === "image/webp" ? "webp" : "png");
+        var quality = mime === "image/png" ? undefined : 0.92;
+        var dataUrl = canvas.toDataURL(mime, quality);
+        var a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = sourceName + "_watermarked." + ext;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        if (window.showStudioToast) {
+          window.showStudioToast("已导出高清防盗水印图（已剥离 EXIF）");
+        }
+      });
+
+      syncReadouts();
+    })();
+  </script>
+</body>
+</html>

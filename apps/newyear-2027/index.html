@@ -1,0 +1,2833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 跨年零点倒计时 · 赛博放烟花与新年第一签 · XiaoShu Lab</title>
+  <meta name="description" content="2027 跨年零点精密倒计时、暖金朱砂物理粒子夜空放烟花、36 支不鸡汤新年第一签与年度 3 件事立 Flag 一体页，一键导出 1080x1440 暗夜鎏金或宣纸朱砂跨年纪念海报 PNG。纯浏览器离线运行，零广告免登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --ny-bg: #080C15;
+      --ny-bg-deep: #060910;
+      --ny-panel: rgba(13, 19, 31, 0.80);
+      --ny-panel-solid: #101725;
+      --ny-panel-soft: rgba(20, 28, 44, 0.72);
+      --ny-border: rgba(236, 223, 199, 0.14);
+      --ny-border-strong: rgba(236, 223, 199, 0.28);
+      --ny-ink: #F4EFE5;
+      --ny-ink-soft: rgba(244, 239, 229, 0.76);
+      --ny-ink-muted: rgba(244, 239, 229, 0.48);
+      --ny-gold: #E6BE78;
+      --ny-gold-bright: #F6DFB0;
+      --ny-gold-soft: rgba(230, 190, 120, 0.15);
+      --ny-vermilion: #C44736;
+      --ny-vermilion-hover: #D45442;
+      --ny-vermilion-soft: rgba(196, 71, 54, 0.16);
+      --ny-ivory: #F6EFE2;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--ny-bg);
+      color: var(--ny-ink);
+      overflow-x: hidden;
+    }
+
+    /* Full-bleed Canvas2D Hanabi Night Sky & Lake */
+    #hanabiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    /* Fixed Editorial Topbar */
+    .ny-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(to bottom, rgba(8, 12, 21, 0.86) 0%, rgba(8, 12, 21, 0.42) 72%, rgba(8, 12, 21, 0) 100%);
+      pointer-events: none;
+    }
+
+    .ny-topbar > * {
+      pointer-events: auto;
+    }
+
+    .ny-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ny-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--ny-border);
+      background: rgba(12, 18, 30, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ny-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .ny-pill:hover {
+      background: rgba(22, 31, 49, 0.92);
+      border-color: var(--ny-border-strong);
+    }
+
+    .ny-pill:active {
+      transform: scale(0.98);
+    }
+
+    .ny-pill.is-active {
+      border-color: rgba(230, 190, 120, 0.56);
+      background: rgba(230, 190, 120, 0.16);
+      color: var(--ny-gold-bright);
+    }
+
+    .ny-pill.is-vermilion {
+      background: var(--ny-vermilion);
+      border-color: var(--ny-vermilion);
+      color: #FBF7F0;
+    }
+
+    .ny-pill.is-vermilion:hover {
+      background: var(--ny-vermilion-hover);
+      border-color: var(--ny-vermilion-hover);
+    }
+
+    .ny-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .ny-lab-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 6px;
+      font-size: 12.5px;
+      color: var(--ny-ink-soft);
+    }
+
+    .ny-lab-tag strong {
+      color: var(--ny-ink);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .ny-lab-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ny-gold);
+      box-shadow: 0 0 10px rgba(230, 190, 120, 0.7);
+    }
+
+    /* Main Content Overlay */
+    .ny-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px 72px;
+      pointer-events: none;
+    }
+
+    .ny-shell-interactive {
+      pointer-events: auto;
+    }
+
+    /* Hero Countdown Stage (Leaves generous open sky for tapping fireworks!) */
+    .ny-hero-stage {
+      min-height: calc(100vh - 108px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0 32px;
+      text-align: center;
+    }
+
+    .ny-sky-hint {
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(10, 15, 25, 0.45);
+      border: 1px solid rgba(236, 223, 199, 0.12);
+      color: var(--ny-ink-muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .ny-countdown-monument {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 780px;
+      margin: auto 0;
+      padding: 32px 32px 28px;
+      border-radius: 22px;
+      background: rgba(11, 16, 27, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(230, 190, 120, 0.22);
+      box-shadow: 0 24px 64px rgba(3, 6, 12, 0.48), inset 0 1px 0 rgba(246, 223, 176, 0.10);
+      transition: border-color 320ms var(--ease-out), box-shadow 320ms var(--ease-out);
+    }
+
+    .ny-countdown-monument.is-celebrating {
+      border-color: rgba(230, 190, 120, 0.65);
+      box-shadow: 0 24px 72px rgba(201, 74, 56, 0.22), 0 0 42px rgba(230, 190, 120, 0.18);
+    }
+
+    .ny-monument-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(230, 190, 120, 0.28);
+      background: rgba(230, 190, 120, 0.09);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.10em;
+      color: var(--ny-gold-bright);
+      text-transform: uppercase;
+    }
+
+    .ny-monument-title {
+      margin: 14px 0 6px;
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3.6vw, 34px);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ny-ink);
+      line-height: 1.25;
+    }
+
+    .ny-monument-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ny-ink-soft);
+      letter-spacing: 0.02em;
+    }
+
+    /* Big Precision Clock Grid */
+    .ny-clock-grid {
+      margin: 24px auto 18px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 620px;
+    }
+
+    .ny-clock-cell {
+      padding: 16px 10px 14px;
+      border-radius: 14px;
+      background: rgba(8, 12, 21, 0.62);
+      border: 1px solid rgba(236, 223, 199, 0.11);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ny-clock-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(32px, 5.2vw, 52px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--ny-gold-bright);
+      text-shadow: 0 0 24px rgba(230, 190, 120, 0.25);
+    }
+
+    .ny-clock-unit {
+      margin-top: 6px;
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      color: var(--ny-ink-muted);
+    }
+
+    /* Post-Midnight Active Mode Banner */
+    .ny-newyear-banner {
+      display: none;
+      margin: 22px auto 16px;
+      padding: 20px 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(196, 71, 54, 0.22), rgba(230, 190, 120, 0.16));
+      border: 1px solid rgba(230, 190, 120, 0.44);
+    }
+
+    .ny-newyear-banner.is-visible {
+      display: block;
+    }
+
+    .ny-newyear-headline {
+      font-family: var(--font-serif);
+      font-size: clamp(22px, 3.8vw, 34px);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ny-gold-bright);
+      margin: 0 0 8px;
+    }
+
+    .ny-newyear-live {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(18px, 2.8vw, 26px);
+      font-weight: 600;
+      color: var(--ny-ink);
+      letter-spacing: 0.04em;
+      margin: 0;
+    }
+
+    /* Hairline Progress Row */
+    .ny-progress-wrap {
+      max-width: 620px;
+      margin: 0 auto 22px;
+    }
+
+    .ny-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ny-ink-muted);
+      margin-bottom: 7px;
+      gap: 10px;
+    }
+
+    .ny-progress-meta strong {
+      color: var(--ny-gold);
+      font-weight: 500;
+    }
+
+    .ny-progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: rgba(244, 239, 229, 0.10);
+      overflow: hidden;
+    }
+
+    .ny-progress-fill {
+      height: 100%;
+      width: 99%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #C44736 0%, #E6BE78 72%, #F6DFB0 100%);
+      transition: width 400ms var(--ease-out);
+    }
+
+    /* Hero Action Buttons */
+    .ny-hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ny-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--ny-border-strong);
+      background: rgba(22, 30, 46, 0.82);
+      color: var(--ny-ink);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .ny-btn:hover {
+      background: rgba(32, 43, 66, 0.96);
+      border-color: rgba(246, 223, 176, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .ny-btn:active {
+      transform: translateY(0);
+    }
+
+    .ny-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .ny-btn-primary {
+      background: linear-gradient(135deg, #C84A38 0%, #B33C2C 100%);
+      border-color: rgba(246, 223, 176, 0.35);
+      color: #FDF9F1;
+      box-shadow: 0 8px 26px rgba(196, 71, 54, 0.32);
+    }
+
+    .ny-btn-primary:hover {
+      background: linear-gradient(135deg, #D95542 0%, #C44736 100%);
+      border-color: rgba(246, 223, 176, 0.58);
+    }
+
+    .ny-btn-gold {
+      background: rgba(230, 190, 120, 0.16);
+      border-color: rgba(230, 190, 120, 0.48);
+      color: var(--ny-gold-bright);
+    }
+
+    .ny-btn-gold:hover {
+      background: rgba(230, 190, 120, 0.25);
+      border-color: rgba(246, 223, 176, 0.72);
+    }
+
+    /* Firework Palette & Stats Bar */
+    .ny-dock-bar {
+      pointer-events: auto;
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ny-ink-muted);
+    }
+
+    .ny-pal-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 16, 27, 0.72);
+      border: 1px solid var(--ny-border);
+      backdrop-filter: blur(10px);
+    }
+
+    .ny-pal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ny-ink-soft);
+      font-size: 12px;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .ny-pal-btn:hover {
+      color: var(--ny-ink);
+    }
+
+    .ny-pal-btn.is-active {
+      background: rgba(230, 190, 120, 0.18);
+      border-color: rgba(230, 190, 120, 0.42);
+      color: var(--ny-gold-bright);
+    }
+
+    .ny-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .ny-stat-chip {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 16, 27, 0.72);
+      border: 1px solid var(--ny-border);
+      font-family: var(--font-mono);
+      color: var(--ny-ink-soft);
+    }
+
+    .ny-stat-chip strong {
+      color: var(--ny-gold);
+      font-weight: 600;
+    }
+
+    .ny-scroll-cue {
+      pointer-events: auto;
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(236, 223, 199, 0.14);
+      background: rgba(11, 16, 27, 0.54);
+      color: var(--ny-ink-soft);
+      font-size: 12px;
+      transition: border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .ny-scroll-cue:hover {
+      border-color: rgba(230, 190, 120, 0.45);
+      color: var(--ny-gold-bright);
+    }
+
+    /* Interactive Lower Deck: 2027 First Slip + Annual 3 Goals & Poster Studio */
+    .ny-deck-section {
+      pointer-events: auto;
+      margin-top: 12px;
+      padding-top: 24px;
+    }
+
+    .ny-section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: rgba(11, 16, 27, 0.78);
+      border: 1px solid var(--ny-border);
+      backdrop-filter: blur(14px);
+    }
+
+    .ny-section-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--ny-gold);
+      text-transform: uppercase;
+    }
+
+    .ny-section-title {
+      margin: 6px 0 0;
+      font-family: var(--font-serif);
+      font-size: clamp(21px, 2.8vw, 27px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ny-ink);
+    }
+
+    .ny-section-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ny-ink-soft);
+      max-width: 440px;
+    }
+
+    .ny-deck-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .ny-card {
+      border-radius: 20px;
+      background: rgba(13, 19, 31, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--ny-border);
+      padding: 24px;
+      box-shadow: 0 20px 52px rgba(3, 6, 12, 0.42);
+    }
+
+    .ny-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--ny-border);
+    }
+
+    .ny-card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ny-ink);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .ny-card-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--ny-vermilion-soft);
+      border: 1px solid rgba(196, 71, 54, 0.42);
+      color: #F4A599;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+
+    /* Fortune Slip Inner Paper Specimen */
+    .ny-slip-frame {
+      position: relative;
+      border-radius: 14px;
+      padding: 22px 22px 20px;
+      background: linear-gradient(180deg, #F8F3E8 0%, #EFE7D7 100%);
+      color: #211D1A;
+      border: 1px solid rgba(154, 122, 80, 0.35);
+      box-shadow: inset 0 0 0 5px #F8F3E8, inset 0 0 0 6px rgba(185, 56, 44, 0.28);
+      transition: transform 240ms var(--ease-out);
+    }
+
+    .ny-slip-frame.is-shaking {
+      animation: nySlipShake 460ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes nySlipShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      18% { transform: translateX(-5px) rotate(-1.2deg); }
+      38% { transform: translateX(5px) rotate(1.2deg); }
+      58% { transform: translateX(-3px) rotate(-0.7deg); }
+      78% { transform: translateX(3px) rotate(0.7deg); }
+    }
+
+    .ny-slip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(33, 29, 26, 0.12);
+    }
+
+    .ny-slip-no {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: #6B5F52;
+    }
+
+    .ny-slip-tier {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 4px;
+      background: #B9382C;
+      color: #FAF4E8;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+    }
+
+    .ny-slip-hero {
+      padding: 20px 0 16px;
+      text-align: center;
+    }
+
+    .ny-slip-keyword {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 4.4vw, 42px);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #1D1917;
+      text-indent: 0.18em;
+    }
+
+    .ny-slip-verse {
+      margin: 12px auto 0;
+      max-width: 340px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: #4A423A;
+    }
+
+    .ny-slip-yi-ji {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(33, 29, 26, 0.16);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ny-yiji-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(33, 29, 26, 0.04);
+      text-align: left;
+    }
+
+    .ny-yiji-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .ny-yiji-label.is-do {
+      color: #325C48;
+    }
+
+    .ny-yiji-label.is-avoid {
+      color: #A63327;
+    }
+
+    .ny-yiji-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #2E2925;
+    }
+
+    .ny-slip-note {
+      margin: 14px 0 0;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #6B6156;
+      text-align: center;
+    }
+
+    .ny-slip-controls {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ny-slip-controls .ny-btn {
+      flex: 1 1 170px;
+    }
+
+    .ny-slip-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ny-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--ny-border-strong);
+      background: rgba(20, 28, 44, 0.85);
+      color: var(--ny-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .ny-icon-btn:hover {
+      border-color: var(--ny-gold);
+      color: var(--ny-gold-bright);
+    }
+
+    .ny-icon-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Right Card: 3 Annual Goals + Poster Controls */
+    .ny-field {
+      margin-bottom: 13px;
+    }
+
+    .ny-field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ny-ink-soft);
+      margin-bottom: 6px;
+    }
+
+    .ny-field-label span.mono {
+      font-size: 11px;
+      color: var(--ny-ink-muted);
+    }
+
+    .ny-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--ny-border);
+      background: rgba(8, 12, 21, 0.72);
+      color: var(--ny-ink);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 160ms var(--ease-out), background 160ms var(--ease-out);
+    }
+
+    .ny-input::placeholder {
+      color: rgba(244, 239, 229, 0.34);
+    }
+
+    .ny-input:focus {
+      border-color: rgba(230, 190, 120, 0.62);
+      background: rgba(10, 15, 26, 0.92);
+    }
+
+    .ny-chips-label {
+      font-size: 11.5px;
+      color: var(--ny-ink-muted);
+      margin: 10px 0 8px;
+    }
+
+    .ny-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .ny-chip {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--ny-border);
+      background: rgba(244, 239, 229, 0.04);
+      color: var(--ny-ink-soft);
+      font-size: 12px;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .ny-chip:hover {
+      border-color: rgba(230, 190, 120, 0.45);
+      color: var(--ny-gold-bright);
+      background: rgba(230, 190, 120, 0.10);
+    }
+
+    /* Poster Palette Selector */
+    .ny-theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .ny-theme-card {
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--ny-border);
+      background: rgba(8, 12, 21, 0.66);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: all 180ms var(--ease-out);
+    }
+
+    .ny-theme-card:hover {
+      border-color: var(--ny-border-strong);
+    }
+
+    .ny-theme-card.is-active {
+      border-color: var(--ny-gold);
+      background: rgba(230, 190, 120, 0.12);
+    }
+
+    .ny-theme-thumb {
+      width: 34px;
+      height: 44px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ny-theme-thumb.is-night {
+      background: linear-gradient(160deg, #0D1424 0%, #172133 100%);
+      border: 1px solid rgba(230, 190, 120, 0.55);
+    }
+
+    .ny-theme-thumb.is-night::after {
+      content: "";
+      position: absolute;
+      inset: 7px 6px auto 6px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #F6DFB0 0%, rgba(230, 190, 120, 0.18) 65%, transparent 100%);
+    }
+
+    .ny-theme-thumb.is-paper {
+      background: linear-gradient(160deg, #F6F0E4 0%, #EBE1CE 100%);
+      border: 1px solid rgba(185, 56, 44, 0.55);
+    }
+
+    .ny-theme-thumb.is-paper::after {
+      content: "";
+      position: absolute;
+      inset: 8px 9px auto 9px;
+      height: 16px;
+      border: 1.5px solid #B9382C;
+      border-radius: 2px;
+    }
+
+    .ny-theme-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ny-ink);
+    }
+
+    .ny-theme-desc {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ny-ink-muted);
+      margin-top: 2px;
+    }
+
+    .ny-export-cta {
+      width: 100%;
+      height: 46px;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .ny-privacy-foot {
+      margin: 12px 0 0;
+      font-size: 11.5px;
+      color: var(--ny-ink-muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* Toast Notification */
+    .ny-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(16, 23, 37, 0.94);
+      border: 1px solid rgba(230, 190, 120, 0.44);
+      color: var(--ny-gold-bright);
+      font-size: 13px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .ny-toast.is-open {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Poster Preview Modal */
+    .ny-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .ny-modal.is-open {
+      display: flex;
+    }
+
+    .ny-modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      background: #101725;
+      border: 1px solid rgba(230, 190, 120, 0.28);
+      padding: 20px 22px 22px;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.56);
+    }
+
+    .ny-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .ny-modal-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ny-ink);
+    }
+
+    .ny-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--ny-border);
+      background: rgba(244, 239, 229, 0.06);
+      color: var(--ny-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ny-modal-close:hover {
+      border-color: var(--ny-border-strong);
+      background: rgba(244, 239, 229, 0.12);
+    }
+
+    .ny-poster-preview-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      background: #070B13;
+      border: 1px solid var(--ny-border);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    #posterPreviewImg {
+      display: block;
+      width: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+    }
+
+    .ny-modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ny-modal-actions .ny-btn {
+      flex: 1 1 160px;
+    }
+
+    /* Footer */
+    .ny-footer {
+      pointer-events: auto;
+      margin-top: 32px;
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: rgba(11, 16, 27, 0.72);
+      border: 1px solid var(--ny-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ny-ink-muted);
+    }
+
+    .ny-footer a {
+      color: var(--ny-gold);
+    }
+
+    .ny-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 860px) {
+      .ny-deck-grid {
+        grid-template-columns: 1fr;
+      }
+      .ny-countdown-monument {
+        padding: 24px 18px 22px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .ny-topbar {
+        padding: 12px 14px;
+      }
+      .ny-shell {
+        padding: 0 14px 56px;
+      }
+      .ny-lab-tag {
+        display: none;
+      }
+      .ny-clock-grid {
+        gap: 8px;
+      }
+      .ny-clock-cell {
+        padding: 12px 6px 10px;
+      }
+      .ny-card {
+        padding: 18px 16px;
+      }
+      .ny-slip-yi-ji {
+        grid-template-columns: 1fr;
+      }
+      .ny-theme-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="hanabiCanvas" aria-label="2027 跨年物理粒子烟花夜空画布"></canvas>
+
+  <!-- Sticky Editorial Topbar -->
+  <header class="ny-topbar">
+    <div class="ny-bar-group">
+      <a href="../../index.html" class="ny-pill">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>返回实验室</span>
+      </a>
+      <div class="ny-lab-tag">
+        <span class="ny-lab-dot"></span>
+        <strong>LAB 13</strong>
+        <span>2027 跨年零点倒计时与花火签</span>
+      </div>
+    </div>
+
+    <div class="ny-bar-group">
+      <button type="button" class="ny-pill" id="topPreviewMidnightBtn">
+        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span id="topPreviewLabel">预览零点跨年烟花瞬间</span>
+      </button>
+      <button type="button" class="ny-pill is-active" id="autoFireBtn" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        <span id="autoFireLabel">自动漫放：开</span>
+      </button>
+      <button type="button" class="ny-pill" id="soundToggleBtn" aria-pressed="false">
+        <svg viewBox="0 0 24 24" id="soundIcon"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        <span id="soundToggleLabel">烟花声效：关</span>
+      </button>
+      <button type="button" class="ny-pill is-vermilion" id="topOpenPosterBtn">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>生成 2027 海报</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="ny-shell">
+    <!-- Hero Countdown & Live Sky Interaction Stage -->
+    <section class="ny-hero-stage" aria-label="2027 跨年零点精密倒计时">
+      <div class="ny-sky-hint">轻触或点击夜空任意空白处，即可放飞暖金与朱砂跨年烟花</div>
+
+      <div class="ny-countdown-monument" id="countdownMonument">
+        <div class="ny-monument-eyebrow" id="clockEyebrow">2026 -> 2027 · PRECISION COUNTDOWN</div>
+        <h1 class="ny-monument-title" id="clockHeadline">距离 2027 年零点还剩</h1>
+        <p class="ny-monument-sub" id="clockSubline">把今年没来得及说的话留给夜空，把明年的好运签装进相册</p>
+
+        <!-- Countdown Digits (Before Midnight or Preview Countdown) -->
+        <div class="ny-clock-grid" id="countdownGrid" role="timer" aria-live="off">
+          <div class="ny-clock-cell">
+            <span class="ny-clock-val" id="cdDays">00</span>
+            <span class="ny-clock-unit">天 DAYS</span>
+          </div>
+          <div class="ny-clock-cell">
+            <span class="ny-clock-val" id="cdHours">00</span>
+            <span class="ny-clock-unit">时 HRS</span>
+          </div>
+          <div class="ny-clock-cell">
+            <span class="ny-clock-val" id="cdMins">00</span>
+            <span class="ny-clock-unit">分 MIN</span>
+          </div>
+          <div class="ny-clock-cell">
+            <span class="ny-clock-val" id="cdSecs">00</span>
+            <span class="ny-clock-unit">秒 SEC</span>
+          </div>
+        </div>
+
+        <!-- Post-Midnight Live Display (Seamless Switch once >= 2027-01-01 00:00:00) -->
+        <div class="ny-newyear-banner" id="newYearBanner">
+          <p class="ny-newyear-headline" id="newYearBannerTitle">2027 新年好 · 岁岁常安</p>
+          <p class="ny-newyear-live" id="newYearElapsedText">2027 已开启 · 第 1 天 00:00:00</p>
+        </div>
+
+        <!-- Year Progress Hairline Bar -->
+        <div class="ny-progress-wrap">
+          <div class="ny-progress-meta">
+            <span id="yearProgressLabel">2026 年度时间进度</span>
+            <strong id="yearProgressPct">99.0000%</strong>
+          </div>
+          <div class="ny-progress-track">
+            <div class="ny-progress-fill" id="yearProgressFill"></div>
+          </div>
+        </div>
+
+        <!-- Primary Interactive Actions -->
+        <div class="ny-hero-actions">
+          <button type="button" class="ny-btn ny-btn-primary" id="launchSingleBtn">
+            <svg viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M4.93 4.93l3.54 3.54M15.53 15.53l3.54 3.54M2 12h5M17 12h5M4.93 19.07l3.54-3.54M15.53 8.47l3.54-3.54"/></svg>
+            <span>放一朵 2027 跨年烟花</span>
+          </button>
+          <button type="button" class="ny-btn ny-btn-gold" id="heroPreviewMidnightBtn">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            <span id="heroPreviewLabel">预览零点跨年烟花瞬间</span>
+          </button>
+          <button type="button" class="ny-btn" id="launchSalvoBtn">
+            <svg viewBox="0 0 24 24"><path d="M4 20l4-9 4 4 4-11 4 16"/></svg>
+            <span>连放三朵贺岁花火</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Palette Dock & Scroll Prompt -->
+      <div>
+        <div class="ny-dock-bar">
+          <div class="ny-pal-group" role="group" aria-label="选择烟花配色">
+            <button type="button" class="ny-pal-btn is-active" data-palette="mixed">
+              <span class="ny-swatch" style="background: linear-gradient(135deg, #E6BE78, #C44736);"></span>
+              <span>综合贺岁</span>
+            </button>
+            <button type="button" class="ny-pal-btn" data-palette="gold">
+              <span class="ny-swatch" style="background: #E6BE78;"></span>
+              <span>鎏金牡丹</span>
+            </button>
+            <button type="button" class="ny-pal-btn" data-palette="vermilion">
+              <span class="ny-swatch" style="background: #C44736;"></span>
+              <span>朱砂红梅</span>
+            </button>
+            <button type="button" class="ny-pal-btn" data-palette="champagne">
+              <span class="ny-swatch" style="background: #F4E6CC;"></span>
+              <span>香槟垂柳</span>
+            </button>
+          </div>
+          <div class="ny-stat-chip">今夜已点亮 <strong id="burstCountVal">0</strong> 朵烟花</div>
+        </div>
+
+        <a href="#ritualDeck" class="ny-scroll-cue">
+          <span>下滑摇 2027 新年第一签 · 写 3 件小事导出 3:4 跨年海报</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- Lower Interactive Deck: 2027 Slip + Annual 3 Goals + 3:4 Poster Studio -->
+    <section class="ny-deck-section" id="ritualDeck" aria-label="2027 新年第一签与年度目标海报">
+      <div class="ny-section-head">
+        <div>
+          <div class="ny-section-kicker">2027 NEW YEAR RITUAL &amp; 3:4 ARCHIVAL POSTER</div>
+          <h2 class="ny-section-title">摇一支 2027 新年第一签，写下明年最想做成的 3 件事</h2>
+        </div>
+        <p class="ny-section-desc">收录 36 支说人话、不灌鸡汤的原创 2027 新年签，支持自定义署名与年度 3 项小目标，纯本地导出 1080×1440 小红书与朋友圈原生竖版海报。</p>
+      </div>
+
+      <div class="ny-deck-grid">
+        <!-- Left Card: 2027 New Year First Slip -->
+        <article class="ny-card">
+          <div class="ny-card-head">
+            <h3 class="ny-card-title">
+              <span>2027 新年第一签</span>
+              <span class="ny-card-badge">36 支原创签库</span>
+            </h3>
+            <div class="ny-slip-nav">
+              <button type="button" class="ny-icon-btn" id="prevSlipBtn" title="上一支签" aria-label="上一支签">
+                <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="ny-icon-btn" id="nextSlipBtn" title="下一支签" aria-label="下一支签">
+                <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="ny-slip-frame" id="slipFrame">
+            <div class="ny-slip-top">
+              <span class="ny-slip-no" id="slipNoLabel">NO.01 · 第一签</span>
+              <span class="ny-slip-tier" id="slipTierLabel">上上签</span>
+            </div>
+
+            <div class="ny-slip-hero">
+              <h4 class="ny-slip-keyword" id="slipKeyword">稳步进账</h4>
+              <p class="ny-slip-verse" id="slipVerse">慢一点没关系，今年每一笔努力都会老老实实落进自己口袋。</p>
+            </div>
+
+            <div class="ny-slip-yi-ji">
+              <div class="ny-yiji-box">
+                <span class="ny-yiji-label is-do">2027 宜</span>
+                <p class="ny-yiji-text" id="slipDo">记清每一笔收支，留好安心备用金</p>
+              </div>
+              <div class="ny-yiji-box">
+                <span class="ny-yiji-label is-avoid">2027 忌</span>
+                <p class="ny-yiji-text" id="slipAvoid">深夜冲动下单，盲目跟风透支</p>
+              </div>
+            </div>
+
+            <p class="ny-slip-note" id="slipNote">注：好运不靠玄学堆砌，把眼下最顺手的那件事做稳，钱和底气会一起到账。</p>
+          </div>
+
+          <div class="ny-slip-controls">
+            <button type="button" class="ny-btn ny-btn-primary" id="drawSlipBtn">
+              <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span>再摇一支 2027 新年签</span>
+            </button>
+            <button type="button" class="ny-btn" id="slipFireworkBtn">
+              <svg viewBox="0 0 24 24"><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
+              <span>为这支签放朵烟花</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Right Card: 2027 3 Goals & 1080x1440 Poster Studio -->
+        <article class="ny-card">
+          <div class="ny-card-head">
+            <h3 class="ny-card-title">
+              <span>2027 年度 3 件事立 Flag</span>
+              <span class="ny-card-badge">1080×1440 PNG</span>
+            </h3>
+            <button type="button" class="ny-pill" id="fillRandomGoalsBtn" style="height:30px;padding:0 11px;font-size:12px;">
+              <span>随机填 3 件</span>
+            </button>
+          </div>
+
+          <div class="ny-field">
+            <label class="ny-field-label" for="nicknameInput">
+              <span>海报署名（选填）</span>
+              <span class="mono">OPTIONAL</span>
+            </label>
+            <input type="text" id="nicknameInput" class="ny-input" maxlength="16" placeholder="例如：小沭 / 阿林 / 认真生活的人">
+          </div>
+
+          <div class="ny-field">
+            <label class="ny-field-label" for="goal1Input">
+              <span>2027 第一件事</span>
+              <span class="mono">FLAG 01</span>
+            </label>
+            <input type="text" id="goal1Input" class="ny-input" maxlength="26" placeholder="例如：存下一笔让人安心的备用金">
+          </div>
+
+          <div class="ny-field">
+            <label class="ny-field-label" for="goal2Input">
+              <span>2027 第二件事</span>
+              <span class="mono">FLAG 02</span>
+            </label>
+            <input type="text" id="goal2Input" class="ny-input" maxlength="26" placeholder="例如：尽量在十二点前睡觉，每周运动三次">
+          </div>
+
+          <div class="ny-field">
+            <label class="ny-field-label" for="goal3Input">
+              <span>2027 第三件事</span>
+              <span class="mono">FLAG 03</span>
+            </label>
+            <input type="text" id="goal3Input" class="ny-input" maxlength="26" placeholder="例如：做完一件拖了很久但自己很喜欢的作品">
+          </div>
+
+          <div class="ny-chips-label">灵感快捷填入（点击自动填入下一条空位）：</div>
+          <div class="ny-chip-list" id="goalChipList">
+            <button type="button" class="ny-chip" data-goal="存下一笔让人安心的备用金">存下安心备用金</button>
+            <button type="button" class="ny-chip" data-goal="尽量十一点半前睡，把体检查干净">早睡好好体检</button>
+            <button type="button" class="ny-chip" data-goal="准点收工，不再为没意义的事内耗">准点收工不内耗</button>
+            <button type="button" class="ny-chip" data-goal="顺利上岸或拿到心仪的新机会">逢考必过上岸</button>
+            <button type="button" class="ny-chip" data-goal="带爸妈出门看一次海或逛一座新城市">带爸妈去旅行</button>
+            <button type="button" class="ny-chip" data-goal="认真读完 12 本纸质好书并写下笔记">读完 12 本好书</button>
+            <button type="button" class="ny-chip" data-goal="把一直想做的小副业或作品真正上线">上线自己的作品</button>
+          </div>
+
+          <div class="ny-field-label" style="margin-bottom:8px;">
+            <span>选择跨年纪念海报画风（3:4 小红书与朋友圈原生尺寸）</span>
+          </div>
+          <div class="ny-theme-grid" role="radiogroup" aria-label="选择跨年纪念海报配色">
+            <button type="button" class="ny-theme-card is-active" data-poster-theme="night" aria-checked="true">
+              <span class="ny-theme-thumb is-night"></span>
+              <span>
+                <span class="ny-theme-name">暗夜鎏金花火</span>
+                <span class="ny-theme-desc">深蓝夜空 · 烫金双线框</span>
+              </span>
+            </button>
+            <button type="button" class="ny-theme-card" data-poster-theme="paper" aria-checked="false">
+              <span class="ny-theme-thumb is-paper"></span>
+              <span>
+                <span class="ny-theme-name">宣纸朱砂新年</span>
+                <span class="ny-theme-desc">暖白纸肌 · 宋刻朱印风</span>
+              </span>
+            </button>
+          </div>
+
+          <button type="button" class="ny-btn ny-btn-primary ny-export-cta" id="openPosterModalBtn">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>一键生成 1080×1440 跨年纪念海报 PNG</span>
+          </button>
+
+          <p class="ny-privacy-foot">所有倒计时、烟花渲染与海报合成均在本地浏览器画布完成，零上传、零广告、不要求登录。</p>
+        </article>
+      </div>
+
+      <footer class="ny-footer">
+        <span>2027 跨年零点倒计时 · 赛博放烟花与新年第一签一体页 · 纯前端 Canvas2D + WebAudio</span>
+        <a href="../../index.html">返回数字治愈与效率实验室首页</a>
+      </footer>
+    </section>
+  </main>
+
+  <!-- 1080x1440 Poster Preview & Export Modal -->
+  <div class="ny-modal" id="posterModal" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="ny-modal-box">
+      <div class="ny-modal-head">
+        <h3 class="ny-modal-title" id="posterModalTitle">2027 跨年纪念海报预览（1080×1440）</h3>
+        <button type="button" class="ny-modal-close" id="closePosterModalBtn" aria-label="关闭预览">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="ny-poster-preview-wrap">
+        <img id="posterPreviewImg" alt="2027 跨年纪念海报高清预览">
+      </div>
+
+      <div class="ny-modal-actions">
+        <button type="button" class="ny-btn" id="switchModalThemeBtn">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+          <span id="switchModalThemeLabel">切换为宣纸朱砂版</span>
+        </button>
+        <button type="button" class="ny-btn ny-btn-primary" id="downloadPosterPngBtn">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>保存高清 PNG (3:4)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ny-toast" id="nyToast" role="status" aria-live="polite"></div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================================================================
+         1. 36 Original Non-Cringe 2027 New Year Slips
+         ================================================================ */
+      var SLIPS_2027 = [
+        { no: 1,  tier: "上上签", title: "稳步进账", verse: "慢一点没关系，今年每一笔认真攒下的努力，都会老老实实落进自己口袋。", doItem: "记清月度收支，先攒后花", avoidItem: "深夜情绪下单，盲目跟风透支", note: "钱和底气一样，都是靠一个个踏实的小节点慢慢堆起来的。" },
+        { no: 2,  tier: "上上签", title: "准点收工", verse: "白天把紧要的事做漂亮，傍晚合上电脑，把晚风和热饭留给自己。", doItem: "分清主次，该拒绝时温和开口", avoidItem: "为了显得忙碌而无意义拖延", note: "真正的效率不是熬到最晚，而是每天都保有下班后的生活。" },
+        { no: 3,  tier: "上上签", title: "身体倍棒", verse: "吃得香、睡得沉、体检单干干净净，这是 2027 年最值钱的头等好运。", doItem: "预约年度体检，每周出三次汗", avoidItem: "拿熬夜透支当常态，口渴才喝水", note: "把身体养顺了，很多原本觉得过不去的坎都会小一大半。" },
+        { no: 4,  tier: "上上签", title: "逢考必过", verse: "平时熬过的题海和背过的笔记不会骗人，进考场时手稳心静，落笔有准。", doItem: "拆解真题错题，按节奏每天推进", avoidItem: "考前临时换资料，被焦虑带偏", note: "稳住日常的每一小时，成绩单会替你给出最好的回应。" },
+        { no: 5,  tier: "上上签", title: "心想事成", verse: "念念不忘的那件大事，今年会等到合适的时机，稳稳推开那扇门。", doItem: "把大目标拆成今天能动手的 15 分钟", avoidItem: "只在脑海里反复预演却迟迟不开头", note: "愿望要配一点行动的引信，才会像烟花一样在夜里亮起来。" },
+        { no: 6,  tier: "大吉",   title: "睡眠安稳", verse: "放下手机十分钟就能沉入好梦，醒来时窗外有光，脑子清爽不发沉。", doItem: "睡前一小时调暗灯光，远离糟心消息", avoidItem: "躺床上刷短视频直到凌晨两点", note: "睡够七个半小时，比喝三杯冰美式都更能救回一整天的状态。" },
+        { no: 7,  tier: "大吉",   title: "少走弯路", verse: "今年看人看事眼光更清亮，早早避开消耗你的坑，把力气用在正路上。", doItem: "重要决定前睡一觉再拍板", avoidItem: "碍于情面硬接明显不合理的托付", note: "省下来的弯路，本身就是今年最划算的捷径。" },
+        { no: 8,  tier: "大吉",   title: "手有余粮", verse: "卡里有随时能兜底的安心存款，遇到临时变动也能从容说一声没关系。", doItem: "工资到账先转一笔进定期应急池", avoidItem: "把未来三个月的收入提前花光", note: "哪怕每次只多存一点，年底回头看都会感谢现在的克制。" },
+        { no: 9,  tier: "大吉",   title: "所遇皆善", verse: "身边的搭子、同事和合作方都讲道理、好沟通，省去一大半内耗。", doItem: "多和真诚踏实的人吃顿热乎饭", avoidItem: "在阴阳怪气的关系里反复自证", note: "好人缘从来不是讨好换来的，是彼此舒服、各自体面。" },
+        { no: 10, tier: "上上签", title: "副业开花", verse: "业余悄悄打磨的小手艺和小项目，今年会迎来第一批真心买单的认可。", doItem: "先做出最小可用版本，发出去听反馈", avoidItem: "还没上线就先花大钱囤一堆设备", note: "第一块钱进账带来的正反馈，会悄悄改写你一整年的信心。" },
+        { no: 11, tier: "大吉",   title: "主业稳健", verse: "手里的核心饭碗端得牢靠，项目有产出、汇报有底气，不慌不乱。", doItem: "定期留存可量化的工作成果截图", avoidItem: "闷头干活却从来不同步关键进度", note: "稳住基本盘，才有余力去探索更远的风景。" },
+        { no: 12, tier: "大吉",   title: "告别内耗", verse: "别人没说出口的眼神不再拿来惩罚自己，今年只对真实发生的事负责。", doItem: "纠结超过十分钟的事直接写纸上算账", avoidItem: "半夜回放三年前说错的一句话", note: "你已经做得比自己以为的好很多了，别总拿放大镜挑自己刺。" },
+        { no: 13, tier: "大吉",   title: "如愿上岸", verse: "漫长的备考、投递或等待终于画上句号，今年会收到那封期待已久的通知。", doItem: "把简历、作品集和复试思路打磨干净", avoidItem: "拿别人的时间表制造自己的恐慌", note: "花期各有早晚，今年轮到你的名字出现在好消息里。" },
+        { no: 14, tier: "上上签", title: "家人康健", verse: "家里长辈平平安安，少跑医院、多添笑声，电话那头总传来好消息。", doItem: "隔三差五打个视频，抽空陪吃一顿饭", avoidItem: "把好脾气留给外人，把急躁留给家人", note: "万家灯火里，家里平安无事就是顶好的顺遂。" },
+        { no: 15, tier: "大吉",   title: "远行顺利", verse: "今年至少有一趟说走就走的舒心远行，车票好抢、天气放晴、拍出好照片。", doItem: "提前请两天年假，错峰看山看海", avoidItem: "把旅行排成特种兵打卡清单", note: "偶尔离开熟悉的格子间，回来时连空气都显得宽敞些。" },
+        { no: 16, tier: "大吉",   title: "按时吃饭", verse: "认真对待每一顿早午晚餐，热汤配好菜，不靠冰饮料和零食敷衍胃。", doItem: "周末学两道十五分钟能出锅的家常菜", avoidItem: "忙起来一顿不吃，晚饭又暴饮暴食", note: "好好吃饭是普通人最朴素也最管用的自我照顾。" },
+        { no: 17, tier: "大吉",   title: "情绪平稳", verse: "遇事不急着上头，也不轻易被噪音带节奏，心里像装了一块稳当的压舱石。", doItem: "生气时先深呼吸三次，隔十分钟再回复", avoidItem: "为了网上无关紧要的争执气坏一整晚", note: "情绪稳的人，往往能在混乱里最先捡到好机会。" },
+        { no: 18, tier: "上上签", title: "作品出圈", verse: "你用心写下的文字、代码、设计或影像，今年会被更多同频的人看见并收藏。", doItem: "坚持输出真实细节，别怕起步不完美", avoidItem: "发了两篇没流量就立刻全盘否定自己", note: "好东西自带长尾复利，继续认真做，观众正在路上。" },
+        { no: 19, tier: "大吉",   title: "提案秒过", verse: "思路清晰、重点一眼看懂，今年交出去的方案和报告大概率一稿定音。", doItem: "先给结论再摆数据，少堆空洞形容词", avoidItem: "熬大夜美化封面却漏掉核心逻辑", note: "把复杂问题讲成人话，本身就是极稀缺的硬本事。" },
+        { no: 20, tier: "大吉",   title: "代码无错", verse: "逻辑顺滑、边界干净、线上安稳，周五傍晚可以安心合盖不被报警叫醒。", doItem: "写完顺手补两行边界校验和清晰注释", avoidItem: "周五下午五点五十分直接推生产环境", note: "给未来的自己留一份干净代码，等于送自己一整年的好心情。" },
+        { no: 21, tier: "上上签", title: "加薪有信", verse: "过去的积累到了该兑现的时候，今年涨薪、绩效或新报价会让你满意点头。", doItem: "提前梳理自己创造过的真实价值清单", avoidItem: "干了最多核心活却羞于谈合理回报", note: "你值更好的价码，今年大大方方去争取。" },
+        { no: 22, tier: "大吉",   title: "独处自在", verse: "一个人逛书店、看电影、煮面听雨也能把日子过得有滋有味，不觉孤单。", doItem: "每周留半天不看群消息的纯个人时间", avoidItem: "为了合群硬挤进让自己疲惫的局", note: "能和自己和平相处的人，走到哪里都不容易慌张。" },
+        { no: 23, tier: "大吉",   title: "挚友常聚", verse: "就算各忙各的，真正惦记你的老朋友依然随时能约出来碰杯聊到深夜。", doItem: "想起谁的时候，顺手发一句最近怎么样", avoidItem: "总想着等完全闲下来再联系彼此", note: "好的友谊不需要天天打卡，一见面就能无缝续上上一句。" },
+        { no: 24, tier: "大吉",   title: "读书有得", verse: "今年翻开的好书不再落灰，有几句话会在某个午后精准点亮你的思路。", doItem: "包里或床头固定放一本顺眼的薄书", avoidItem: "只收藏书单却从来不翻开第一页", note: "哪怕每天只读十页，一年下来也够读完十二本好书。" },
+        { no: 25, tier: "稳吉",   title: "常去旷野", verse: "少盯一会儿冰冷屏幕，多去公园晒晒太阳、吹吹湖风，把电量重新充回满格。", doItem: "周末花二十分钟去附近公园走一圈", avoidItem: "放假两天躺床上刷手机反而更累", note: "公园二十分钟效应不是玄学，绿色和阳光真能帮大脑降温。" },
+        { no: 26, tier: "大吉",   title: "灵感不断", verse: "卡壳很久的难题会在洗澡、散步或喝热茶时突然冒出极简又巧妙的解法。", doItem: "随身记下闪过脑海的零碎念头", avoidItem: "盯着空白屏幕硬憋三小时不换脑子", note: "灵感偏爱松弛的大脑，走出去两步，答案常在转角。" },
+        { no: 27, tier: "上上签", title: "好事落袋", verse: "今年不画大饼、不走过场，谈好的机会与盼来的结果都能实打实落袋为安。", doItem: "关键约定留书面记录，盯紧最后一步", avoidItem: "半场开香槟，在收尾环节掉以轻心", note: "稳稳把最后一公里走完，好事才会真正算数。" },
+        { no: 28, tier: "大吉",   title: "坏事绕道", verse: "那些莫名其妙的锅、突如其来的糟心茬，今年统统擦肩而过、不沾你身。", doItem: "备份重要文件，留出十分钟缓冲余地", avoidItem: "帮别人兜底自己根本控不住的风险", note: "小心驶得万年船，平安顺遂本身就是大福气。" },
+        { no: 29, tier: "稳吉",   title: "松弛有度", verse: "该冲的时候全力以赴，该歇的时候理直气壮，2027 年学会和自己打配合。", doItem: "每完成一个小阶段就给自己一个小奖励", avoidItem: "歇着时满心愧疚，忙起来又想摆烂", note: "拉满的弓反而射不远，有张有弛才能跑过一整年。" },
+        { no: 30, tier: "大吉",   title: "技能点亮", verse: "今年会顺手点亮一项既有趣又顶用的新技能，往后好几年都靠它加分。", doItem: "选一个眼下就能用上的小技能连练四周", avoidItem: "一口气报五个网课结果全停在第一节", note: "学以致用的快乐，是最不容易褪色的多巴胺。" },
+        { no: 31, tier: "大吉",   title: "告别拧巴", verse: "喜欢就直说，不想去就礼貌推掉，今年不再为了迁就空气委屈自己。", doItem: "练习用一句简短平和的话表达真实界限", avoidItem: "嘴上说着没关系，心里默默生三天闷气", note: "活得坦荡直接一点，你会发现世界其实比想象中宽容。" },
+        { no: 32, tier: "稳吉",   title: "久别重逢", verse: "今年可能会意外遇见一位很久没见却依然合拍的故人，或找回一件热爱的旧事。", doItem: "对生活里的小巧合多留一点好奇心", avoidItem: "把自己封在固定路线里拒绝一切新鲜事", note: "那些绕了一圈又回到眼前的缘分，通常都带着暖意。" },
+        { no: 33, tier: "上上签", title: "存第一桶", verse: "2027 会是你财务账本明显变厚的一年，离自己设定的小里程碑越来越近。", doItem: "盘点一次没用的自动续费，精简固定开支", avoidItem: "看见小额消费就觉得无所谓积少成多", note: "堵住无感漏水，再稳步开源，数字增长会比预期快。" },
+        { no: 34, tier: "大吉",   title: "顺风顺水", verse: "赶车刚好绿灯、排队刚好轮到、办事一次带齐材料，一整年都是省心好节奏。", doItem: "出门前花三十秒核对清单，从容不赶场", avoidItem: "凡事卡到最后一分钟才动手", note: "顺遂往往偏爱早到五分钟、心里有谱的人。" },
+        { no: 35, tier: "稳吉",   title: "日常微甜", verse: "不必等什么惊天动地的大事，清晨烤面包的香气和傍晚粉橘色晚霞都在偏爱你。", doItem: "手机建个相册专门存今年开心的小瞬间", avoidItem: "只盯着宏大焦虑，忽略眼前的温柔细节", note: "日子是由无数个普通黄昏拼起来的，接住它们就很好。" },
+        { no: 36, tier: "上上签", title: "万事胜意", verse: "愿你 2027 年所求皆如愿，所行皆坦途，即便偶有风浪，最终结果也比预想更好。", doItem: "带着轻快的心情走进 2027 第一天", avoidItem: "把去年的遗憾原封不动背进新一年", note: "新的一页已经翻开，祝你平安、自在、有钱、有光。" }
+      ];
+
+      var GOAL_PRESETS = [
+        "存下一笔让人安心的备用金",
+        "尽量十二点前睡觉，把体检查干净",
+        "准点收工，不再为无意义的事内耗",
+        "认真读完 12 本纸质好书",
+        "带爸妈出门看一次海或逛座新城市",
+        "把一直想做的个人小作品真正上线",
+        "每周坚持出汗运动三次，体态更轻盈",
+        "顺利上岸或拿到心仪的新机会",
+        "学做十道下班二十分钟就能吃上的拿手菜"
+      ];
+
+      /* ================================================================
+         2. Local Storage State & Helpers
+         ================================================================ */
+      var STORAGE_KEY = "xiaoshu_lab_newyear_2027_v1";
+      var state = {
+        slipIndex: 0,
+        nickname: "",
+        goals: [
+          "存下一笔让人安心的备用金",
+          "尽量十二点前睡，每周运动三次",
+          "把拖了很久但喜欢的小作品做出来"
+        ],
+        posterTheme: "night",
+        palette: "mixed",
+        autoFire: true,
+        soundEnabled: false
+      };
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state.slipIndex = Math.floor(Math.random() * SLIPS_2027.length);
+            return;
+          }
+          var parsed = JSON.parse(raw);
+          if (typeof parsed.slipIndex === "number" && parsed.slipIndex >= 0 && parsed.slipIndex < SLIPS_2027.length) {
+            state.slipIndex = parsed.slipIndex;
+          }
+          if (typeof parsed.nickname === "string") state.nickname = parsed.nickname.slice(0, 16);
+          if (Array.isArray(parsed.goals) && parsed.goals.length === 3) {
+            state.goals = parsed.goals.map(function (g) { return String(g || "").slice(0, 26); });
+          }
+          if (parsed.posterTheme === "night" || parsed.posterTheme === "paper") {
+            state.posterTheme = parsed.posterTheme;
+          }
+        } catch (err) {
+          state.slipIndex = 0;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            slipIndex: state.slipIndex,
+            nickname: state.nickname,
+            goals: state.goals,
+            posterTheme: state.posterTheme
+          }));
+        } catch (err) {
+          // Ignore storage quota errors in private mode
+        }
+      }
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function cnSlipNumber(num) {
+        var digits = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+        if (num <= 10) return num === 10 ? "十" : digits[num];
+        if (num < 20) return "十" + digits[num - 10];
+        var tens = Math.floor(num / 10);
+        var ones = num % 10;
+        return digits[tens] + "十" + (ones === 0 ? "" : digits[ones]);
+      }
+
+      var toastEl = document.getElementById("nyToast");
+      var toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-open");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("is-open");
+        }, 2200);
+      }
+
+      /* ================================================================
+         3. Gentle WebAudio Synthesizer (Muted until user clicks toggle)
+         ================================================================ */
+      var audioCtx = null;
+
+      function ensureAudioCtx() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          var AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return null;
+          audioCtx = new AudioCtor();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playDistantPop(intensity) {
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
+        var now = ctx.currentTime;
+        var gainScale = Math.min(1.15, Math.max(0.45, intensity || 0.75));
+
+        // Soft distant low-frequency bloom thump
+        var osc = ctx.createOscillator();
+        var oscGain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(102 + Math.random() * 24, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.24);
+        oscGain.gain.setValueAtTime(0.001, now);
+        oscGain.gain.linearRampToValueAtTime(0.11 * gainScale, now + 0.015);
+        oscGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.30);
+        osc.connect(oscGain);
+        oscGain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.32);
+
+        // Soft muffled air crackle burst
+        var bufferLen = Math.floor(ctx.sampleRate * 0.28);
+        var buf = ctx.createBuffer(1, bufferLen, ctx.sampleRate);
+        var data = buf.getChannelData(0);
+        for (var i = 0; i < bufferLen; i++) {
+          var env = Math.pow(1 - i / bufferLen, 2.2);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        var noise = ctx.createBufferSource();
+        noise.buffer = buf;
+
+        var filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(720 + Math.random() * 340, now);
+        filter.Q.setValueAtTime(0.9, now);
+
+        var nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.075 * gainScale, now);
+        nGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.27);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(now);
+      }
+
+      function playWarmChime(isMidnight) {
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
+        var now = ctx.currentTime;
+        var freqs = isMidnight ? [523.25, 659.25, 783.99, 1046.5, 1174.66] : [587.33, 783.99, 880.0];
+        freqs.forEach(function (freq, idx) {
+          var start = now + idx * (isMidnight ? 0.12 : 0.065);
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, start);
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.linearRampToValueAtTime(isMidnight ? 0.06 : 0.045, start + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0006, start + (isMidnight ? 1.45 : 0.72));
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + (isMidnight ? 1.5 : 0.78));
+        });
+      }
+
+      /* ================================================================
+         4. Canvas2D Night Sky, Warm Hanabi Fireworks & Water Reflections
+         ================================================================ */
+      var canvas = document.getElementById("hanabiCanvas");
+      var ctx = canvas.getContext("2d");
+      var W = 1280;
+      var H = 800;
+      var DPR = 1;
+      var horizonY = 620;
+
+      // Curated museum warm hanabi palettes (Zero neon purple!)
+      var HANABI_PALETTES = {
+        gold:      ["#F7E3B5", "#E8C076", "#D99F4C", "#FFF4DC"],
+        vermilion: ["#F29D87", "#D95B43", "#C44432", "#F7D9B4"],
+        champagne: ["#FFF8EA", "#F3E2C2", "#DFC394", "#C9A56D"],
+        amber:     ["#FAD89E", "#E69E4E", "#CC6D37", "#F7EBD5"]
+      };
+      var PALETTE_KEYS = ["gold", "vermilion", "champagne", "amber"];
+
+      var stars = [];
+      var rockets = [];
+      var particles = [];
+      var skyRings = [];
+      var floatingBanners = [];
+      var burstCount = 0;
+      var burstCountEl = document.getElementById("burstCountVal");
+
+      function initStars() {
+        stars = [];
+        var count = Math.min(110, Math.floor((W * H) / 14000));
+        for (var i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * (horizonY - 26),
+            r: 0.55 + Math.random() * 1.15,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.008 + Math.random() * 0.018,
+            tint: Math.random() > 0.35 ? "#F4EBD7" : "#D6C4A3"
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        W = window.innerWidth || 1280;
+        H = window.innerHeight || 800;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        horizonY = Math.floor(H * 0.77);
+        initStars();
+      }
+
+      function pickColors() {
+        if (state.palette === "gold") return HANABI_PALETTES.gold;
+        if (state.palette === "vermilion") return HANABI_PALETTES.vermilion;
+        if (state.palette === "champagne") return HANABI_PALETTES.champagne;
+        var key = PALETTE_KEYS[Math.floor(Math.random() * PALETTE_KEYS.length)];
+        return HANABI_PALETTES[key];
+      }
+
+      function createBurst(x, y, customPalette, isGrand) {
+        var colors = customPalette || pickColors();
+        var styleRoll = Math.random();
+        var style = isGrand ? "doubleRing" : (styleRoll < 0.34 ? "chrysanthemum" : (styleRoll < 0.64 ? "willow" : (styleRoll < 0.85 ? "doubleRing" : "peony")));
+        var baseCount = isGrand ? 92 : (style === "willow" ? 56 : 68);
+
+        // Cap total particles so pure-CPU Canvas2D always stays buttery smooth
+        if (particles.length > 900) {
+          baseCount = Math.floor(baseCount * 0.55);
+        }
+
+        skyRings.push({
+          x: x,
+          y: y,
+          r: 4,
+          maxR: isGrand ? 130 : 84,
+          alpha: isGrand ? 0.36 : 0.24,
+          color: colors[0]
+        });
+
+        for (var i = 0; i < baseCount; i++) {
+          var angle = (Math.PI * 2 * i) / baseCount + (Math.random() - 0.5) * 0.08;
+          var speed;
+          var color = colors[i % colors.length];
+          var drag = 0.968;
+          var gravity = 0.048;
+          var decay = 0.0125 + Math.random() * 0.008;
+          var radius = 1.6 + Math.random() * 1.3;
+
+          if (style === "doubleRing") {
+            var isInner = i % 3 === 0;
+            speed = isInner ? (2.1 + Math.random() * 0.7) : (4.3 + Math.random() * 1.4);
+            color = isInner ? HANABI_PALETTES.vermilion[i % 4] : HANABI_PALETTES.gold[i % 4];
+            if (isGrand) speed *= 1.18;
+            decay = isInner ? 0.015 : 0.011;
+          } else if (style === "willow") {
+            speed = 2.0 + Math.random() * 3.1;
+            drag = 0.976;
+            gravity = 0.068;
+            decay = 0.0085 + Math.random() * 0.005;
+            color = HANABI_PALETTES.champagne[i % 4];
+          } else if (style === "peony") {
+            speed = 1.4 + Math.random() * 3.8;
+            drag = 0.958;
+            gravity = 0.042;
+            decay = 0.014 + Math.random() * 0.009;
+          } else {
+            speed = 2.8 + Math.random() * 2.5;
+            drag = 0.966;
+            gravity = 0.05;
+          }
+
+          particles.push({
+            x: x,
+            y: y,
+            px: x,
+            py: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            drag: drag,
+            gravity: gravity,
+            alpha: 1,
+            decay: decay,
+            radius: radius,
+            color: color,
+            twinkle: Math.random() > 0.55
+          });
+        }
+
+        burstCount += 1;
+        burstCountEl.textContent = String(burstCount);
+        playDistantPop(isGrand ? 1.0 : 0.72);
+      }
+
+      function launchFirework(targetX, targetY, isGrand, customPalette) {
+        var tx = typeof targetX === "number" ? targetX : (W * (0.16 + Math.random() * 0.68));
+        var ty = typeof targetY === "number" ? Math.min(targetY, horizonY - 90) : (H * (0.14 + Math.random() * 0.34));
+        var startX = tx + (Math.random() - 0.5) * 90;
+        var startY = horizonY + 18;
+        var frames = 28 + Math.floor(Math.random() * 14);
+        rockets.push({
+          x: startX,
+          y: startY,
+          px: startX,
+          py: startY,
+          tx: tx,
+          ty: ty,
+          vx: (tx - startX) / frames,
+          vy: (ty - startY) / frames,
+          life: frames,
+          isGrand: !!isGrand,
+          palette: customPalette || null,
+          color: (customPalette && customPalette[0]) || "#F4DFB0"
+        });
+      }
+
+      function triggerMidnightFinale(labelText) {
+        floatingBanners.push({
+          text: labelText || "2027 · 新年好",
+          sub: "岁岁常欢愉 · 万事皆胜意",
+          alpha: 0,
+          life: 0,
+          maxLife: 260
+        });
+        playWarmChime(true);
+
+        var waves = [
+          { delay: 0,    x: 0.50, y: 0.22, grand: true,  pal: HANABI_PALETTES.gold },
+          { delay: 180,  x: 0.28, y: 0.28, grand: true,  pal: HANABI_PALETTES.vermilion },
+          { delay: 320,  x: 0.72, y: 0.26, grand: true,  pal: HANABI_PALETTES.champagne },
+          { delay: 680,  x: 0.38, y: 0.19, grand: false, pal: HANABI_PALETTES.amber },
+          { delay: 840,  x: 0.62, y: 0.20, grand: false, pal: HANABI_PALETTES.gold },
+          { delay: 1180, x: 0.20, y: 0.31, grand: false, pal: HANABI_PALETTES.vermilion },
+          { delay: 1320, x: 0.80, y: 0.29, grand: false, pal: HANABI_PALETTES.gold },
+          { delay: 1650, x: 0.50, y: 0.17, grand: true,  pal: HANABI_PALETTES.gold },
+          { delay: 1900, x: 0.34, y: 0.25, grand: true,  pal: HANABI_PALETTES.champagne },
+          { delay: 2050, x: 0.66, y: 0.24, grand: true,  pal: HANABI_PALETTES.vermilion }
+        ];
+        waves.forEach(function (w) {
+          setTimeout(function () {
+            launchFirework(W * w.x, H * w.y, w.grand, w.pal);
+          }, w.delay);
+        });
+      }
+
+      function drawBackground(timeTick) {
+        // Soft trail persistence over deep indigo-obsidian winter night
+        var skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        skyGrad.addColorStop(0, "rgba(7, 11, 20, 0.34)");
+        skyGrad.addColorStop(0.68, "rgba(13, 20, 34, 0.34)");
+        skyGrad.addColorStop(1, "rgba(24, 28, 40, 0.38)");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, horizonY);
+
+        // Subtle warm horizon lantern haze
+        var glow = ctx.createRadialGradient(W * 0.5, horizonY, 12, W * 0.5, horizonY, W * 0.55);
+        glow.addColorStop(0, "rgba(218, 152, 82, 0.055)");
+        glow.addColorStop(1, "rgba(8, 12, 21, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, horizonY - 220, W, 220);
+
+        // Quiet twinkling winter stars
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          var a = 0.24 + 0.42 * (0.5 + 0.5 * Math.sin(s.phase + timeTick * s.speed));
+          ctx.globalAlpha = a;
+          ctx.fillStyle = s.tint;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Calm dark lake below horizon
+        var waterGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+        waterGrad.addColorStop(0, "rgba(14, 20, 32, 0.42)");
+        waterGrad.addColorStop(1, "rgba(5, 8, 15, 0.48)");
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(0, horizonY, W, H - horizonY);
+
+        // Distant quiet skyline / hillside silhouette along horizon
+        ctx.fillStyle = "rgba(7, 10, 18, 0.72)";
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        ctx.quadraticCurveTo(W * 0.18, horizonY - 22, W * 0.36, horizonY - 6);
+        ctx.quadraticCurveTo(W * 0.58, horizonY - 18, W * 0.78, horizonY - 8);
+        ctx.quadraticCurveTo(W * 0.90, horizonY - 20, W, horizonY - 4);
+        ctx.lineTo(W, horizonY + 2);
+        ctx.lineTo(0, horizonY + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp hairline water horizon reflection
+        ctx.strokeStyle = "rgba(230, 190, 120, 0.16)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY + 0.5);
+        ctx.lineTo(W, horizonY + 0.5);
+        ctx.stroke();
+      }
+
+      var frameTick = 0;
+      var lastAutoLaunch = 0;
+
+      function animateSky(nowMs) {
+        frameTick += 1;
+        drawBackground(frameTick);
+
+        // Ambient auto-show fireworks
+        if (state.autoFire && nowMs - lastAutoLaunch > 2350) {
+          lastAutoLaunch = nowMs + Math.random() * 900;
+          if (rockets.length < 4) {
+            launchFirework();
+          }
+        }
+
+        // Update & draw ascending rockets + water mirror glint
+        for (var r = rockets.length - 1; r >= 0; r--) {
+          var rk = rockets[r];
+          rk.px = rk.x;
+          rk.py = rk.y;
+          rk.x += rk.vx;
+          rk.y += rk.vy;
+          rk.life -= 1;
+
+          ctx.strokeStyle = rk.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(rk.px, rk.py);
+          ctx.lineTo(rk.x, rk.y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#FFF7E6";
+          ctx.beginPath();
+          ctx.arc(rk.x, rk.y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle rocket water reflection
+          if (rk.y < horizonY) {
+            var ry = horizonY + (horizonY - rk.y) * 0.32;
+            if (ry < H) {
+              ctx.globalAlpha = 0.18;
+              ctx.fillStyle = rk.color;
+              ctx.fillRect(rk.x - 4, ry, 8, 2);
+              ctx.globalAlpha = 1;
+            }
+          }
+
+          if (rk.life <= 0) {
+            createBurst(rk.x, rk.y, rk.palette, rk.isGrand);
+            rockets.splice(r, 1);
+          }
+        }
+
+        // Update & draw soft glow rings
+        for (var g = skyRings.length - 1; g >= 0; g--) {
+          var rg = skyRings[g];
+          rg.r += (rg.maxR - rg.r) * 0.14;
+          rg.alpha *= 0.89;
+          ctx.save();
+          ctx.globalAlpha = rg.alpha;
+          var radGrad = ctx.createRadialGradient(rg.x, rg.y, 0, rg.x, rg.y, rg.r);
+          radGrad.addColorStop(0, rg.color);
+          radGrad.addColorStop(1, "rgba(230, 190, 120, 0)");
+          ctx.fillStyle = radGrad;
+          ctx.beginPath();
+          ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          if (rg.alpha < 0.01) skyRings.splice(g, 1);
+        }
+
+        // Update & draw hanabi particles + shimmering lake reflections
+        ctx.lineCap = "round";
+        for (var i = particles.length - 1; i >= 0; i--) {
+          var p = particles[i];
+          p.px = p.x;
+          p.py = p.y;
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0.02) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          var drawAlpha = p.twinkle ? p.alpha * (0.62 + 0.38 * Math.sin(frameTick * 0.35 + i)) : p.alpha;
+          ctx.globalAlpha = Math.max(0, Math.min(1, drawAlpha));
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.radius;
+          ctx.beginPath();
+          ctx.moveTo(p.px, p.py);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+
+          // Shimmering lake reflection for upper-sky particles
+          if (p.y < horizonY && i % 2 === 0) {
+            var reflectY = horizonY + (horizonY - p.y) * 0.30;
+            if (reflectY < H - 4) {
+              var waveShift = Math.sin(reflectY * 0.12 + frameTick * 0.07) * 5;
+              ctx.globalAlpha = drawAlpha * 0.22;
+              ctx.fillStyle = p.color;
+              ctx.fillRect(p.x + waveShift - 4, reflectY, 8 + (1 - p.alpha) * 5, 1.6);
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        // Draw celebratory golden sky banner on midnight trigger
+        for (var b = floatingBanners.length - 1; b >= 0; b--) {
+          var fb = floatingBanners[b];
+          fb.life += 1;
+          if (fb.life < 28) {
+            fb.alpha = fb.life / 28;
+          } else if (fb.life > fb.maxLife - 50) {
+            fb.alpha = Math.max(0, (fb.maxLife - fb.life) / 50);
+          } else {
+            fb.alpha = 1;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = fb.alpha * 0.92;
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#F6DFB0";
+          ctx.font = '700 ' + Math.max(24, Math.min(46, Math.floor(W * 0.04))) + 'px "Songti SC", "STSong", "Source Han Serif CN", "SimSun", Georgia, serif';
+          ctx.fillText(fb.text, W * 0.5, Math.max(106, H * 0.145));
+          ctx.fillStyle = "rgba(244, 239, 229, 0.78)";
+          ctx.font = '500 14px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+          ctx.fillText(fb.sub, W * 0.5, Math.max(134, H * 0.145 + 30));
+          ctx.restore();
+
+          if (fb.life >= fb.maxLife) {
+            floatingBanners.splice(b, 1);
+          }
+        }
+
+        requestAnimationFrame(animateSky);
+      }
+
+      /* ================================================================
+         5. Real-Time Precision Countdown to 2027-01-01 00:00:00 + Demo Mode
+         ================================================================ */
+      var TARGET_2027 = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+      var START_2026  = new Date(2026, 0, 1, 0, 0, 0, 0).getTime();
+      var END_2027    = new Date(2028, 0, 1, 0, 0, 0, 0).getTime();
+
+      var monumentEl = document.getElementById("countdownMonument");
+      var eyebrowEl = document.getElementById("clockEyebrow");
+      var headlineEl = document.getElementById("clockHeadline");
+      var sublineEl = document.getElementById("clockSubline");
+      var countdownGridEl = document.getElementById("countdownGrid");
+      var newYearBannerEl = document.getElementById("newYearBanner");
+      var newYearBannerTitleEl = document.getElementById("newYearBannerTitle");
+      var newYearElapsedEl = document.getElementById("newYearElapsedText");
+      var cdDaysEl = document.getElementById("cdDays");
+      var cdHoursEl = document.getElementById("cdHours");
+      var cdMinsEl = document.getElementById("cdMins");
+      var cdSecsEl = document.getElementById("cdSecs");
+      var progressLabelEl = document.getElementById("yearProgressLabel");
+      var progressPctEl = document.getElementById("yearProgressPct");
+      var progressFillEl = document.getElementById("yearProgressFill");
+      var topPreviewLabelEl = document.getElementById("topPreviewLabel");
+      var heroPreviewLabelEl = document.getElementById("heroPreviewLabel");
+
+      var realMidnightTriggered = false;
+      var previewActive = false;
+      var previewMidnightFired = false;
+      var previewVirtualTarget = 0;
+
+      function startMidnightPreview() {
+        if (previewActive) {
+          stopMidnightPreview();
+          return;
+        }
+        previewActive = true;
+        previewMidnightFired = false;
+        previewVirtualTarget = Date.now() + 5200; // Thrilling 5-second final countdown!
+        topPreviewLabelEl.textContent = "返回实时跨年倒计时";
+        heroPreviewLabelEl.textContent = "返回实时跨年倒计时";
+        document.getElementById("topPreviewMidnightBtn").classList.add("is-active");
+        showToast("已开启零点跨年预览：最后 5 秒倒数");
+        // Gentle prelude rocket
+        launchFirework(W * 0.32, H * 0.28, false, HANABI_PALETTES.champagne);
+      }
+
+      function stopMidnightPreview() {
+        previewActive = false;
+        previewMidnightFired = false;
+        monumentEl.classList.remove("is-celebrating");
+        topPreviewLabelEl.textContent = "预览零点跨年烟花瞬间";
+        heroPreviewLabelEl.textContent = "预览零点跨年烟花瞬间";
+        document.getElementById("topPreviewMidnightBtn").classList.remove("is-active");
+        updateClock();
+        showToast("已切回真实实时倒计时");
+      }
+
+      function updateClock() {
+        var now = Date.now();
+
+        if (previewActive) {
+          var pDiff = previewVirtualTarget - now;
+          if (pDiff > 0) {
+            var pSec = Math.ceil(pDiff / 1000);
+            countdownGridEl.style.display = "grid";
+            newYearBannerEl.classList.remove("is-visible");
+            monumentEl.classList.remove("is-celebrating");
+            eyebrowEl.textContent = "PREVIEW MODE · 零点倒数模拟";
+            headlineEl.textContent = "即将迈入 2027 年零点";
+            sublineEl.textContent = "屏住呼吸，准备迎接 2027 跨年盛大烟花";
+            cdDaysEl.textContent = "00";
+            cdHoursEl.textContent = "00";
+            cdMinsEl.textContent = "00";
+            cdSecsEl.textContent = pad2(pSec);
+            progressLabelEl.textContent = "2026 最后倒数模拟";
+            var simPct = Math.min(99.9999, 99.995 + ((5200 - pDiff) / 5200) * 0.0049);
+            progressPctEl.textContent = simPct.toFixed(4) + "%";
+            progressFillEl.style.width = "99.9%";
+          } else {
+            var pElapsed = Math.max(0, -pDiff);
+            var peSec = Math.floor(pElapsed / 1000);
+            var peH = Math.floor(peSec / 3600);
+            var peM = Math.floor((peSec % 3600) / 60);
+            var peS = peSec % 60;
+            countdownGridEl.style.display = "none";
+            newYearBannerEl.classList.add("is-visible");
+            monumentEl.classList.add("is-celebrating");
+            eyebrowEl.textContent = "PREVIEW · 2027 ZERO-HOUR FINALE";
+            headlineEl.textContent = "2027 跨年零点瞬间预览";
+            sublineEl.textContent = "新的一年正式点亮，点击顶部按钮可随时返回真实实时倒计时";
+            newYearBannerTitleEl.textContent = "2027 新年好 · 烟花为你而燃";
+            newYearElapsedEl.textContent = "2027 已开启 · 第 1 天 " + pad2(peH) + ":" + pad2(peM) + ":" + pad2(peS);
+            progressLabelEl.textContent = "2027 新年篇章已启程";
+            progressPctEl.textContent = "0.0001%";
+            progressFillEl.style.width = "100%";
+
+            if (!previewMidnightFired) {
+              previewMidnightFired = true;
+              triggerMidnightFinale("2027 · 新年好");
+            }
+          }
+          return;
+        }
+
+        // Real-time mode
+        var diff = TARGET_2027 - now;
+        if (diff > 0) {
+          var totalSec = Math.floor(diff / 1000);
+          var days = Math.floor(totalSec / 86400);
+          var hours = Math.floor((totalSec % 86400) / 3600);
+          var mins = Math.floor((totalSec % 3600) / 60);
+          var secs = totalSec % 60;
+
+          countdownGridEl.style.display = "grid";
+          newYearBannerEl.classList.remove("is-visible");
+          monumentEl.classList.remove("is-celebrating");
+          eyebrowEl.textContent = "2026 -> 2027 · PRECISION COUNTDOWN";
+          headlineEl.textContent = "距离 2027 年零点还剩";
+          sublineEl.textContent = "把今年没来得及说的话留给夜空，把明年的好运签装进相册";
+
+          cdDaysEl.textContent = pad2(days);
+          cdHoursEl.textContent = pad2(hours);
+          cdMinsEl.textContent = pad2(mins);
+          cdSecsEl.textContent = pad2(secs);
+
+          var pct2026 = Math.max(0, Math.min(100, ((now - START_2026) / (TARGET_2027 - START_2026)) * 100));
+          progressLabelEl.textContent = "2026 年度时间进度";
+          progressPctEl.textContent = pct2026.toFixed(4) + "%";
+          progressFillEl.style.width = pct2026.toFixed(2) + "%";
+        } else {
+          // Seamless post-midnight mode: "2027 已开启 · 第 X 天 XX:XX:XX"
+          var elapsed = now - TARGET_2027;
+          var eTotalSec = Math.floor(elapsed / 1000);
+          var dayIndex = Math.floor(eTotalSec / 86400) + 1;
+          var eHours = Math.floor((eTotalSec % 86400) / 3600);
+          var eMins = Math.floor((eTotalSec % 3600) / 60);
+          var eSecs = eTotalSec % 60;
+
+          countdownGridEl.style.display = "none";
+          newYearBannerEl.classList.add("is-visible");
+          monumentEl.classList.add("is-celebrating");
+          eyebrowEl.textContent = "2027 NEW YEAR · 新年已正式开启";
+          headlineEl.textContent = "欢迎来到 2027 年";
+          sublineEl.textContent = "愿你今年稳步进账、身体倍棒、所行皆顺遂";
+          newYearBannerTitleEl.textContent = "2027 新年好 · 岁岁常安";
+          newYearElapsedEl.textContent = "2027 已开启 · 第 " + dayIndex + " 天 " + pad2(eHours) + ":" + pad2(eMins) + ":" + pad2(eSecs);
+
+          var pct2027 = Math.max(0, Math.min(100, ((now - TARGET_2027) / (END_2027 - TARGET_2027)) * 100));
+          progressLabelEl.textContent = "2027 全年时间进度";
+          progressPctEl.textContent = pct2027.toFixed(4) + "%";
+          progressFillEl.style.width = Math.max(1.5, pct2027).toFixed(2) + "%";
+
+          if (!realMidnightTriggered) {
+            realMidnightTriggered = true;
+            triggerMidnightFinale("2027 · 新年好");
+          }
+        }
+      }
+
+      /* ================================================================
+         6. Slip Deck & 3 Annual Goals Binding
+         ================================================================ */
+      var slipFrameEl = document.getElementById("slipFrame");
+      var slipNoEl = document.getElementById("slipNoLabel");
+      var slipTierEl = document.getElementById("slipTierLabel");
+      var slipKeywordEl = document.getElementById("slipKeyword");
+      var slipVerseEl = document.getElementById("slipVerse");
+      var slipDoEl = document.getElementById("slipDo");
+      var slipAvoidEl = document.getElementById("slipAvoid");
+      var slipNoteEl = document.getElementById("slipNote");
+
+      var nicknameInput = document.getElementById("nicknameInput");
+      var goalInputs = [
+        document.getElementById("goal1Input"),
+        document.getElementById("goal2Input"),
+        document.getElementById("goal3Input")
+      ];
+
+      function renderSlip(animate) {
+        var slip = SLIPS_2027[state.slipIndex];
+        if (animate) {
+          slipFrameEl.classList.remove("is-shaking");
+          void slipFrameEl.offsetWidth;
+          slipFrameEl.classList.add("is-shaking");
+          playWarmChime(false);
+        }
+        slipNoEl.textContent = "NO." + pad2(slip.no) + " · 第" + cnSlipNumber(slip.no) + "签";
+        slipTierEl.textContent = slip.tier;
+        slipKeywordEl.textContent = slip.title;
+        slipVerseEl.textContent = slip.verse;
+        slipDoEl.textContent = slip.doItem;
+        slipAvoidEl.textContent = slip.avoidItem;
+        slipNoteEl.textContent = "签注：" + slip.note;
+        saveState();
+      }
+
+      function drawRandomSlip() {
+        var nextIdx = state.slipIndex;
+        for (var tries = 0; tries < 6 && nextIdx === state.slipIndex; tries++) {
+          nextIdx = Math.floor(Math.random() * SLIPS_2027.length);
+        }
+        state.slipIndex = nextIdx;
+        renderSlip(true);
+        launchFirework(W * (0.28 + Math.random() * 0.44), H * (0.20 + Math.random() * 0.16), false);
+      }
+
+      function syncInputsFromState() {
+        nicknameInput.value = state.nickname;
+        for (var i = 0; i < 3; i++) {
+          goalInputs[i].value = state.goals[i] || "";
+        }
+        updateThemeCardsUI();
+      }
+
+      function syncStateFromInputs() {
+        state.nickname = nicknameInput.value.trim().slice(0, 16);
+        for (var i = 0; i < 3; i++) {
+          state.goals[i] = goalInputs[i].value.trim().slice(0, 26);
+        }
+        saveState();
+      }
+
+      function updateThemeCardsUI() {
+        document.querySelectorAll(".ny-theme-card").forEach(function (btn) {
+          var isAct = btn.getAttribute("data-poster-theme") === state.posterTheme;
+          btn.classList.toggle("is-active", isAct);
+          btn.setAttribute("aria-checked", String(isAct));
+        });
+        var modalSwitchLabel = document.getElementById("switchModalThemeLabel");
+        if (modalSwitchLabel) {
+          modalSwitchLabel.textContent = state.posterTheme === "night" ? "切换为宣纸朱砂版" : "切换为暗夜鎏金版";
+        }
+      }
+
+      /* ================================================================
+         7. High-Res 1080x1440 (3:4) Museum-Grade New Year Poster Canvas2D
+         ================================================================ */
+      var latestPosterUrl = "";
+      var posterModal = document.getElementById("posterModal");
+      var posterPreviewImg = document.getElementById("posterPreviewImg");
+
+      function wrapChineseLines(context, text, maxWidth, maxLines) {
+        var chars = String(text || "").split("");
+        var lines = [];
+        var line = "";
+        for (var i = 0; i < chars.length; i++) {
+          var test = line + chars[i];
+          if (context.measureText(test).width > maxWidth && line.length > 0) {
+            lines.push(line);
+            line = chars[i];
+            if (lines.length >= maxLines - 1) break;
+          } else {
+            line = test;
+          }
+        }
+        if (line) {
+          var restIdx = lines.join("").length + line.length;
+          if (restIdx < chars.length && lines.length === maxLines - 1) {
+            line = line.slice(0, Math.max(1, line.length - 1)) + "…";
+          }
+          lines.push(line);
+        }
+        return lines;
+      }
+
+      function drawPosterFireworkArt(c, cx, cy, outerR, primaryColor, accentColor, softAlpha) {
+        c.save();
+        c.translate(cx, cy);
+
+        // Soft luminous core halo
+        var halo = c.createRadialGradient(0, 0, 2, 0, 0, outerR * 1.15);
+        halo.addColorStop(0, primaryColor);
+        halo.addColorStop(1, "rgba(0,0,0,0)");
+        c.globalAlpha = softAlpha * 0.22;
+        c.fillStyle = halo;
+        c.beginPath();
+        c.arc(0, 0, outerR * 1.15, 0, Math.PI * 2);
+        c.fill();
+
+        // Outer chrysanthemum rays
+        var rays = 36;
+        for (var i = 0; i < rays; i++) {
+          var a = (Math.PI * 2 * i) / rays;
+          var len = outerR * (i % 2 === 0 ? 1.0 : 0.72);
+          var inner = outerR * 0.16;
+          c.globalAlpha = softAlpha * (i % 2 === 0 ? 0.72 : 0.44);
+          c.strokeStyle = i % 3 === 0 ? accentColor : primaryColor;
+          c.lineWidth = i % 2 === 0 ? 2.4 : 1.5;
+          c.beginPath();
+          c.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
+          c.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+          c.stroke();
+
+          c.fillStyle = i % 3 === 0 ? accentColor : primaryColor;
+          c.beginPath();
+          c.arc(Math.cos(a) * (len + 7), Math.sin(a) * (len + 7), i % 2 === 0 ? 3.2 : 2.0, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // Inner filigree ring
+        c.globalAlpha = softAlpha * 0.52;
+        c.strokeStyle = accentColor;
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.arc(0, 0, outerR * 0.36, 0, Math.PI * 2);
+        c.stroke();
+
+        c.restore();
+      }
+
+      function renderPosterDataUrl(overrideTheme) {
+        syncStateFromInputs();
+        var theme = overrideTheme || state.posterTheme || "night";
+        var isNight = theme === "night";
+        var slip = SLIPS_2027[state.slipIndex];
+
+        var cw = 1080;
+        var ch = 1440;
+        var oc = document.createElement("canvas");
+        oc.width = cw;
+        oc.height = ch;
+        var c = oc.getContext("2d");
+
+        var SERIF = '"Songti SC", "STSong", "Source Han Serif CN", "SimSun", Georgia, serif';
+        var SANS = '-apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif';
+        var MONO = '"SF Mono", Consolas, "Cascadia Mono", monospace';
+
+        var palette = isNight ? {
+          bgTop: "#090E18",
+          bgBottom: "#121A2A",
+          cardBg: "rgba(18, 25, 40, 0.86)",
+          borderOuter: "rgba(230, 190, 120, 0.42)",
+          borderInner: "rgba(230, 190, 120, 0.18)",
+          inkMain: "#F6EFE2",
+          inkSoft: "#CFC4B0",
+          inkMuted: "#8F877A",
+          accent: "#E6BE78",
+          sealBg: "#C44736",
+          sealInk: "#FAF4E8",
+          divider: "rgba(230, 190, 120, 0.22)",
+          boxBg: "rgba(246, 239, 226, 0.045)",
+          fwPrimary: "#F2CF8A",
+          fwAccent: "#D95D48"
+        } : {
+          bgTop: "#F6F0E4",
+          bgBottom: "#EDE4D3",
+          cardBg: "#FAF6EE",
+          borderOuter: "rgba(185, 56, 44, 0.44)",
+          borderInner: "rgba(33, 29, 26, 0.14)",
+          inkMain: "#1E1A17",
+          inkSoft: "#4F463D",
+          inkMuted: "#82776A",
+          accent: "#B9382C",
+          sealBg: "#B9382C",
+          sealInk: "#FAF5EB",
+          divider: "rgba(33, 29, 26, 0.14)",
+          boxBg: "rgba(185, 56, 44, 0.045)",
+          fwPrimary: "#B9382C",
+          fwAccent: "#A67C46"
+        };
+
+        // 1. Archival Backdrop Gradient
+        var bgGrad = c.createLinearGradient(0, 0, 0, ch);
+        bgGrad.addColorStop(0, palette.bgTop);
+        bgGrad.addColorStop(1, palette.bgBottom);
+        c.fillStyle = bgGrad;
+        c.fillRect(0, 0, cw, ch);
+
+        // Subtle texture specks (CPU deterministic pattern)
+        c.fillStyle = isNight ? "rgba(246, 239, 226, 0.035)" : "rgba(120, 96, 68, 0.045)";
+        for (var sx = 24; sx < cw; sx += 36) {
+          for (var sy = 24; sy < ch; sy += 36) {
+            if (((sx * 7 + sy * 13) % 19) === 0) {
+              c.fillRect(sx, sy, 2, 2);
+            }
+          }
+        }
+
+        // Decorative geometric Hanabi bursts in top corners
+        drawPosterFireworkArt(c, 892, 224, 152, palette.fwPrimary, palette.fwAccent, isNight ? 0.85 : 0.42);
+        drawPosterFireworkArt(c, 198, 280, 88, palette.fwAccent, palette.fwPrimary, isNight ? 0.56 : 0.28);
+
+        // 2. Museum Double Hairline Borders & Corner Ticks
+        c.strokeStyle = palette.borderOuter;
+        c.lineWidth = 2.5;
+        c.strokeRect(42, 42, cw - 84, ch - 84);
+
+        c.strokeStyle = palette.borderInner;
+        c.lineWidth = 1.2;
+        c.strokeRect(56, 56, cw - 112, ch - 112);
+
+        // Top Header Strip
+        var now = new Date();
+        var stampDate = now.getFullYear() + "." + pad2(now.getMonth() + 1) + "." + pad2(now.getDate());
+        var stampTime = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
+
+        c.fillStyle = palette.inkMuted;
+        c.font = "500 20px " + MONO;
+        c.textAlign = "left";
+        c.fillText("2027 NEW YEAR COMMEMORATIVE EDITION", 92, 112);
+
+        c.textAlign = "right";
+        c.fillText(stampDate + "  " + stampTime, cw - 92, 112);
+
+        c.strokeStyle = palette.divider;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(92, 134);
+        c.lineTo(cw - 92, 134);
+        c.stroke();
+
+        // 3. Hero Year Typography
+        c.textAlign = "left";
+        c.fillStyle = palette.accent;
+        c.font = "700 132px " + SERIF;
+        c.fillText("2027", 88, 272);
+
+        c.fillStyle = palette.inkMain;
+        c.font = "700 36px " + SERIF;
+        c.fillText("跨年花火与新年第一签", 92, 330);
+
+        c.fillStyle = palette.inkSoft;
+        c.font = "400 22px " + SANS;
+        c.fillText("零点烟花落尽之处，皆是新一年的崭新起笔", 92, 372);
+
+        // 4. Main Slip Specimen Card
+        var cardX = 92;
+        var cardY = 414;
+        var cardW = cw - 184;
+        var cardH = 428;
+
+        c.fillStyle = palette.cardBg;
+        c.fillRect(cardX, cardY, cardW, cardH);
+        c.strokeStyle = palette.borderOuter;
+        c.lineWidth = 1.8;
+        c.strokeRect(cardX, cardY, cardW, cardH);
+
+        // Slip Top Row: No + Vermilion Stamp
+        c.fillStyle = palette.inkMuted;
+        c.font = "600 21px " + MONO;
+        c.textAlign = "left";
+        c.fillText("NO." + pad2(slip.no) + "  ·  2027 第" + cnSlipNumber(slip.no) + "签", cardX + 40, cardY + 58);
+
+        // Vermilion Tier Seal
+        var sealW = 122;
+        var sealH = 42;
+        c.fillStyle = palette.sealBg;
+        c.fillRect(cardX + cardW - 40 - sealW, cardY + 28, sealW, sealH);
+        c.fillStyle = palette.sealInk;
+        c.font = "700 22px " + SERIF;
+        c.textAlign = "center";
+        c.fillText(slip.tier, cardX + cardW - 40 - sealW / 2, cardY + 57);
+
+        // Divider inside slip card
+        c.strokeStyle = palette.divider;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(cardX + 40, cardY + 86);
+        c.lineTo(cardX + cardW - 40, cardY + 86);
+        c.stroke();
+
+        // Slip Huge Serif Title
+        c.textAlign = "center";
+        c.fillStyle = palette.inkMain;
+        c.font = "700 84px " + SERIF;
+        c.fillText(slip.title, cw / 2, cardY + 194);
+
+        // Slip Verse (wrapped cleanly)
+        c.fillStyle = palette.inkSoft;
+        c.font = "500 26px " + SERIF;
+        var verseLines = wrapChineseLines(c, "「" + slip.verse + "」", cardW - 110, 2);
+        verseLines.forEach(function (ln, idx) {
+          c.fillText(ln, cw / 2, cardY + 252 + idx * 38);
+        });
+
+        // Yi & Ji Strip
+        var yjY = cardY + 334;
+        var yjW = (cardW - 104) / 2;
+        c.fillStyle = palette.boxBg;
+        c.fillRect(cardX + 40, yjY, yjW, 64);
+        c.fillRect(cardX + 64 + yjW, yjY, yjW, 64);
+
+        c.textAlign = "left";
+        c.font = "700 20px " + SANS;
+        c.fillStyle = isNight ? "#87C5A4" : "#35614B";
+        c.fillText("宜", cardX + 58, yjY + 39);
+        c.fillStyle = palette.inkMain;
+        c.font = "400 20px " + SANS;
+        c.fillText(wrapChineseLines(c, slip.doItem, yjW - 64, 1)[0] || "", cardX + 94, yjY + 39);
+
+        c.font = "700 20px " + SANS;
+        c.fillStyle = isNight ? "#EB8F80" : "#B9382C";
+        c.fillText("忌", cardX + 82 + yjW, yjY + 39);
+        c.fillStyle = palette.inkMain;
+        c.font = "400 20px " + SANS;
+        c.fillText(wrapChineseLines(c, slip.avoidItem, yjW - 64, 1)[0] || "", cardX + 118 + yjW, yjY + 39);
+
+        // 5. 2027 Annual 3 Flags Block
+        var flagSectionY = 890;
+        c.textAlign = "left";
+        c.fillStyle = palette.accent;
+        c.font = "700 22px " + MONO;
+        c.fillText("2027 ANNUAL RESOLUTIONS", 92, flagSectionY);
+
+        c.fillStyle = palette.inkMain;
+        c.font = "700 32px " + SERIF;
+        c.fillText("今年最想做成的 3 件小事", 92, flagSectionY + 46);
+
+        if (state.nickname) {
+          c.textAlign = "right";
+          c.fillStyle = palette.inkSoft;
+          c.font = "500 23px " + SERIF;
+          c.fillText("立契人 · " + state.nickname, cw - 92, flagSectionY + 44);
+          c.textAlign = "left";
+        }
+
+        var defaultGoals = [
+          "存下一笔让人安心的备用金",
+          "规律作息，把身体健康排在第一位",
+          "做完一件拖了很久但自己真正喜欢的事"
+        ];
+
+        for (var gi = 0; gi < 3; gi++) {
+          var rowY = flagSectionY + 78 + gi * 92;
+          var goalText = (state.goals[gi] && state.goals[gi].trim()) ? state.goals[gi].trim() : defaultGoals[gi];
+
+          c.fillStyle = palette.boxBg;
+          c.fillRect(92, rowY, cw - 184, 74);
+          c.strokeStyle = palette.borderInner;
+          c.lineWidth = 1.2;
+          c.strokeRect(92, rowY, cw - 184, 74);
+
+          // Left accent bar
+          c.fillStyle = palette.accent;
+          c.fillRect(92, rowY, 6, 74);
+
+          c.fillStyle = palette.accent;
+          c.font = "700 24px " + MONO;
+          c.fillText("0" + (gi + 1), 118, rowY + 46);
+
+          c.fillStyle = palette.inkMain;
+          c.font = "500 26px " + SANS;
+          var fittedGoal = wrapChineseLines(c, goalText, cw - 330, 1)[0] || goalText;
+          c.fillText(fittedGoal, 174, rowY + 46);
+        }
+
+        // 6. Archival Footer & Customizable Domain Watermark
+        var footY = 1296;
+        c.strokeStyle = palette.divider;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(92, footY);
+        c.lineTo(cw - 92, footY);
+        c.stroke();
+
+        var cfg = window.XIAOSHU_LAB_CONFIG || {};
+        var domainLabel = cfg.domainLabel || "XIAOSHU LAB";
+        var siteSubtitle = cfg.siteSubtitle || "数字治愈与效率实验室";
+
+        c.textAlign = "left";
+        c.fillStyle = palette.inkSoft;
+        c.font = "600 22px " + SERIF;
+        c.fillText("二零二七 · 跨年花火留念", 92, footY + 46);
+
+        c.fillStyle = palette.inkMuted;
+        c.font = "400 18px " + MONO;
+        c.fillText("PURE CLIENT-SIDE CANVAS  ·  BURSTS " + burstCount + "  ·  " + stampDate, 92, footY + 78);
+
+        // Right-aligned Seal + Domain Watermark
+        c.strokeStyle = palette.sealBg;
+        c.lineWidth = 2;
+        c.strokeRect(cw - 92 - 128, footY + 22, 128, 36);
+        c.fillStyle = palette.sealBg;
+        c.font = "700 18px " + SERIF;
+        c.textAlign = "center";
+        c.fillText("岁岁常安", cw - 92 - 64, footY + 47);
+
+        c.textAlign = "right";
+        c.fillStyle = palette.inkMuted;
+        c.font = "600 18px " + MONO;
+        c.fillText(domainLabel + " · " + siteSubtitle, cw - 92, footY + 80);
+        c.textAlign = "left";
+
+        latestPosterUrl = oc.toDataURL("image/png");
+        return latestPosterUrl;
+      }
+
+      function openPosterModal() {
+        posterPreviewImg.src = renderPosterDataUrl();
+        updateThemeCardsUI();
+        posterModal.classList.add("is-open");
+      }
+
+      function closePosterModal() {
+        posterModal.classList.remove("is-open");
+      }
+
+      /* ================================================================
+         8. Event Listeners & Wiring
+         ================================================================ */
+      canvas.addEventListener("pointerdown", function (e) {
+        var rect = canvas.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+        launchFirework(x, Math.min(y, horizonY - 60), false);
+      });
+
+      document.getElementById("launchSingleBtn").addEventListener("click", function () {
+        launchFirework(W * (0.24 + Math.random() * 0.52), H * (0.16 + Math.random() * 0.24), true);
+      });
+
+      document.getElementById("launchSalvoBtn").addEventListener("click", function () {
+        launchFirework(W * 0.28, H * 0.24, false, HANABI_PALETTES.vermilion);
+        setTimeout(function () { launchFirework(W * 0.50, H * 0.18, true, HANABI_PALETTES.gold); }, 180);
+        setTimeout(function () { launchFirework(W * 0.72, H * 0.25, false, HANABI_PALETTES.champagne); }, 360);
+      });
+
+      document.getElementById("topPreviewMidnightBtn").addEventListener("click", startMidnightPreview);
+      document.getElementById("heroPreviewMidnightBtn").addEventListener("click", startMidnightPreview);
+
+      var autoFireBtn = document.getElementById("autoFireBtn");
+      var autoFireLabel = document.getElementById("autoFireLabel");
+      autoFireBtn.addEventListener("click", function () {
+        state.autoFire = !state.autoFire;
+        autoFireBtn.classList.toggle("is-active", state.autoFire);
+        autoFireBtn.setAttribute("aria-pressed", String(state.autoFire));
+        autoFireLabel.textContent = state.autoFire ? "自动漫放：开" : "自动漫放：关";
+      });
+
+      var soundToggleBtn = document.getElementById("soundToggleBtn");
+      var soundToggleLabel = document.getElementById("soundToggleLabel");
+      var soundIconEl = document.getElementById("soundIcon");
+      soundToggleBtn.addEventListener("click", function () {
+        state.soundEnabled = !state.soundEnabled;
+        soundToggleBtn.classList.toggle("is-active", state.soundEnabled);
+        soundToggleBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+        soundToggleLabel.textContent = state.soundEnabled ? "烟花声效：开" : "烟花声效：关";
+        if (state.soundEnabled) {
+          soundIconEl.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+          playWarmChime(false);
+          showToast("已开启柔和烟花声效与风铃提示");
+        } else {
+          soundIconEl.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+          showToast("已静音");
+        }
+      });
+
+      document.querySelectorAll(".ny-pal-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.palette = this.getAttribute("data-palette") || "mixed";
+          document.querySelectorAll(".ny-pal-btn").forEach(function (b) { b.classList.remove("is-active"); });
+          this.classList.add("is-active");
+          launchFirework(W * 0.5 + (Math.random() - 0.5) * 160, H * 0.22, false);
+        });
+      });
+
+      document.getElementById("drawSlipBtn").addEventListener("click", drawRandomSlip);
+      document.getElementById("prevSlipBtn").addEventListener("click", function () {
+        state.slipIndex = (state.slipIndex - 1 + SLIPS_2027.length) % SLIPS_2027.length;
+        renderSlip(true);
+      });
+      document.getElementById("nextSlipBtn").addEventListener("click", function () {
+        state.slipIndex = (state.slipIndex + 1) % SLIPS_2027.length;
+        renderSlip(true);
+      });
+      document.getElementById("slipFireworkBtn").addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(function () {
+          launchFirework(W * 0.42, H * 0.22, true, HANABI_PALETTES.gold);
+          launchFirework(W * 0.60, H * 0.25, false, HANABI_PALETTES.vermilion);
+        }, 260);
+      });
+
+      nicknameInput.addEventListener("input", syncStateFromInputs);
+      goalInputs.forEach(function (inp) {
+        inp.addEventListener("input", syncStateFromInputs);
+      });
+
+      document.querySelectorAll("#goalChipList .ny-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          var txt = this.getAttribute("data-goal") || "";
+          var filled = false;
+          for (var i = 0; i < goalInputs.length; i++) {
+            if (!goalInputs[i].value.trim()) {
+              goalInputs[i].value = txt;
+              filled = true;
+              break;
+            }
+          }
+          if (!filled) {
+            goalInputs[2].value = txt;
+          }
+          syncStateFromInputs();
+          showToast("已填入年度目标：" + txt.slice(0, 12));
+        });
+      });
+
+      document.getElementById("fillRandomGoalsBtn").addEventListener("click", function () {
+        var pool = GOAL_PRESETS.slice();
+        for (var i = pool.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+        for (var k = 0; k < 3; k++) {
+          goalInputs[k].value = pool[k];
+        }
+        syncStateFromInputs();
+        showToast("已随机填入 3 件 2027 务实小目标");
+      });
+
+      document.querySelectorAll(".ny-theme-card").forEach(function (card) {
+        card.addEventListener("click", function () {
+          state.posterTheme = this.getAttribute("data-poster-theme") || "night";
+          updateThemeCardsUI();
+          saveState();
+        });
+      });
+
+      document.getElementById("openPosterModalBtn").addEventListener("click", openPosterModal);
+      document.getElementById("topOpenPosterBtn").addEventListener("click", openPosterModal);
+      document.getElementById("closePosterModalBtn").addEventListener("click", closePosterModal);
+      posterModal.addEventListener("click", function (e) {
+        if (e.target === posterModal) closePosterModal();
+      });
+
+      document.getElementById("switchModalThemeBtn").addEventListener("click", function () {
+        state.posterTheme = state.posterTheme === "night" ? "paper" : "night";
+        updateThemeCardsUI();
+        saveState();
+        posterPreviewImg.src = renderPosterDataUrl();
+      });
+
+      document.getElementById("downloadPosterPngBtn").addEventListener("click", function () {
+        if (!latestPosterUrl) renderPosterDataUrl();
+        var a = document.createElement("a");
+        a.href = latestPosterUrl;
+        a.download = "2027-newyear-poster-" + state.posterTheme + "-1080x1440.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("已保存 1080×1440 高清跨年纪念海报 PNG");
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      /* ================================================================
+         9. Boot Sequence
+         ================================================================ */
+      loadState();
+      resizeCanvas();
+      syncInputsFromState();
+      renderSlip(false);
+      updateClock();
+      setInterval(updateClock, 250);
+      requestAnimationFrame(animateSky);
+
+      // Gentle welcome firework pair
+      setTimeout(function () {
+        launchFirework(W * 0.30, H * 0.25, false, HANABI_PALETTES.gold);
+      }, 420);
+      setTimeout(function () {
+        launchFirework(W * 0.72, H * 0.22, false, HANABI_PALETTES.vermilion);
+      }, 980);
+
+      // Verification & diagnostic API
+      window.__newYear2027 = {
+        totalSlips: SLIPS_2027.length,
+        launchFirework: launchFirework,
+        triggerMidnightPreview: startMidnightPreview,
+        stopMidnightPreview: stopMidnightPreview,
+        drawSlip: drawRandomSlip,
+        renderPosterDataUrl: renderPosterDataUrl,
+        getStats: function () {
+          return {
+            burstCount: burstCount,
+            slipIndex: state.slipIndex,
+            slipTitle: SLIPS_2027[state.slipIndex].title,
+            posterTheme: state.posterTheme,
+            soundEnabled: state.soundEnabled,
+            activeParticles: particles.length
+          };
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

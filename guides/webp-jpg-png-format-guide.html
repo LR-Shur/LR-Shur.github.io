@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebP / JPG / PNG 图片格式画质、透明度与体积选型实战指南 · 小沭实用速查库</title>
+  <meta name="description" content="做网站 SEO、自媒体配图或发办公文档时，什么时候用 WebP、JPG 还是 PNG？从压缩率、透明通道、文字边缘锐度、浏览器与办公软件兼容性四维度给出明确选型表。">
+  <meta name="keywords" content="WebP和JPG哪个好,PNG转WebP压缩率,网站SEO图片格式选型,图片体积压缩画质参数,JPG和PNG区别">
+  <link rel="canonical" href="https://lr-shur.github.io/guides/webp-jpg-png-format-guide.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="小沭工具工坊 · XiaoShu Studio">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="WebP / JPG / PNG 图片格式画质、透明度与体积选型实战指南">
+  <meta property="og:description" content="做网站 SEO、自媒体配图或发办公文档时，什么时候用 WebP、JPG 还是 PNG？从压缩率、透明通道、文字边缘锐度、浏览器与办公软件兼容性四维度给出明确选型表。">
+  <meta property="og:url" content="https://lr-shur.github.io/guides/webp-jpg-png-format-guide.html">
+  <link rel="stylesheet" href="./guides.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "WebP / JPG / PNG 图片格式画质、透明度与体积选型实战指南",
+  "description": "做网站 SEO、自媒体配图或发办公文档时，什么时候用 WebP、JPG 还是 PNG？从压缩率、透明通道、文字边缘锐度、浏览器与办公软件兼容性四维度给出明确选型表。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "author": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lr-shur.github.io/guides/webp-jpg-png-format-guide.html"
+  },
+  "articleSection": "证件照与图片隐私速查",
+  "keywords": "WebP和JPG哪个好,PNG转WebP压缩率,网站SEO图片格式选型,图片体积压缩画质参数,JPG和PNG区别"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "JPG 压缩质量设 100% 是不是最好？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "完全没必要。JPG 质量从 85% 升到 100%，人眼几乎看不出画质提升，但文件体积往往会暴涨 2–3 倍。绝大多数照片场景下，80%–85% 是画质与体积的甜点区间。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么同样一张网页截图存成 JPG 后文字旁边脏脏的？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "JPG 基于 8x8 像素块的离散余弦变换（DCT）压缩，适合连续渐变色（风景、人像），但遇到高对比度的黑字白底边界会产生明显的振铃伪影（块状模糊）。含文字的 UI 截图请坚持使用 PNG 或高质 WebP。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "把 WebP 直接改后缀名为 .jpg 可以上传到政务系统吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "绝对不行。网站后台是通过文件头魔数（Magic Bytes：JPG 为 FF D8 FF，WebP 为 RIFF...WEBP）识别真实格式的，强改后缀只会导致上传报错或图片损坏。应使用真正的格式转码工具重新编码为 JPG。"
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://lr-shur.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "实用速查百科",
+      "item": "https://lr-shur.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "WebP/JPG/PNG 格式选型指南",
+      "item": "https://lr-shur.github.io/guides/webp-jpg-png-format-guide.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2.2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">GUIDES · 实用速查库</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/">治愈实验室</a>
+        <a class="nav-link is-active" href="./index.html">速查百科 (25)</a>
+        <a class="nav-link" href="/studio/#web-tools">零上传工具 (7)</a>
+        <a class="nav-link" href="/studio/#software">离线桌面软件</a>
+        <a class="nav-link" href="/studio/#b2b-services">定制交付</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html">实用速查百科</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html#photo-privacy">证件照与图片隐私速查</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>WebP/JPG/PNG 格式选型指南</span>
+      </nav>
+
+      <header class="guide-hero">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>GUIDE 10 · 证件照与图片隐私速查</span>
+        </div>
+        <h1>WebP / JPG / PNG 图片格式画质、透明度与体积选型实战指南</h1>
+        <p class="guide-lead">选错图片格式是网站打开慢（拖垮 Google/百度 Core Web Vitals 评分）和 PPT/PDF 动辄上百 MB 的头号元凶。本页按真实业务场景给出 WebP、JPG、PNG 的清晰选型决策矩阵与最佳质量参数。</p>
+        <div class="meta-row">
+          <span class="badge badge--emerald">已核验 2026 标准</span>
+          <span class="badge">4 分钟速查</span>
+          <span>更新日期：2026-12-22</span>
+          <span>整理：小沭工具工坊编辑部</span>
+        </div>
+        <div class="facts-strip">
+          <div class="fact-cell">
+            <div class="fact-label">网站 SEO 首选</div>
+            <div class="fact-value">WebP（比同画质 JPG 小 25%–35%）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">照片通用最稳</div>
+            <div class="fact-value">JPG（质量 80%–85% 黄金平衡）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">透明图标/UI 截图</div>
+            <div class="fact-value">PNG 或无损 WebP</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">Office/政务上传</div>
+            <div class="fact-value">优先 JPG / PNG（防老系统拒收 WebP）</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="article-layout">
+        <article class="article-body">
+          <section id="format-compare" class="content-section">
+            <h2>一、WebP vs JPG vs PNG 核心特性对比表</h2>
+            <p>三种格式并非谁完全取代谁，而是分别对应“现代 Web 极致体积”“传统照片最大兼容”“无损锐利图形与透明底”三大赛道。</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>对比维度</th><th>WebP</th><th>JPG / JPEG</th><th>PNG</th></tr></thead>
+                <tbody>
+                  <tr><td>压缩模式</td><td>支持有损与无损双模式</td><td>仅支持有损压缩（反复保存会劣化）</td><td>纯无损压缩（像素级还原）</td></tr>
+                  <tr><td>透明背景 (Alpha)</td><td>原生支持（且透明图体积远小于 PNG）</td><td>不支持（透明区域自动填白或黑）</td><td>原生支持 8 位完整 Alpha 透明通道</td></tr>
+                  <tr><td>典型体积表现（以 1920px 照片计）</td><td>约 80–160 KB（体积最小）</td><td>约 120–240 KB（体积适中）</td><td>约 1.2–3.5 MB（照片场景体积暴涨 8–15 倍）</td></tr>
+                  <tr><td>文字与线条边缘表现</td><td>优秀（无损/高质模式极清晰）</td><td>易产生文字周边“蚊式噪点”（块效应）</td><td>完美无锯齿、零伪影</td></tr>
+                  <tr><td>软件兼容性</td><td>Chrome/Safari/Edge/Firefox/微信全支持；老版 Office 或政务网申常不支持</td><td>全球 100% 软硬件通吃</td><td>全球 100% 软硬件通吃</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="decision-matrix" class="content-section">
+            <h2>二、按场景直接抄作业的格式与质量参数表</h2>
+            <p>在实际工作中，无需反复纠结，直接按下方场景选定格式与分辨率上限即可兼顾清晰度与极致体积：</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>使用场景</th><th>推荐格式</th><th>推荐参数设定</th><th>为什么这样选</th></tr></thead>
+                <tbody>
+                  <tr><td>自有域名官网 / 博客 / 独立站</td><td>WebP</td><td>宽度 &lt;= 1600px，有损质量 80%–84%</td><td>相比 PNG 省流 70%+，显著提升首屏 LCP 速度与 SEO 评分</td></tr>
+                  <tr><td>考公/社保/简历/打印证件照</td><td>JPG</td><td>严格按 300DPI 像素，质量 85%–90%</td><td>政务与冲印系统 100% 识别 JPG，且文件易控制在 200KB 内</td></tr>
+                  <tr><td>软件界面截图 / 流程图 / Logo</td><td>PNG 或无损 WebP</td><td>不缩放原分辨率，优先用 pngquant 减色或转 WebP</td><td>保持细字体与 1px 边框绝对锐利，拒绝 JPG 糊字</td></tr>
+                  <tr><td>插入 Word / PPT / 汇报 PDF</td><td>JPG（照片）/ PNG（图标）</td><td>长边压至 1600–2000px，JPG 质量 82%</td><td>避免把 4000x3000 手机原图直接拖进 PPT 导致文档飙升到 80MB</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="faq" class="content-section">
+            <h2>高频问答与实操排坑 (FAQ)</h2>
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>JPG 压缩质量设 100% 是不是最好？</summary>
+                <div class="faq-answer">完全没必要。JPG 质量从 85% 升到 100%，人眼几乎看不出画质提升，但文件体积往往会暴涨 2–3 倍。绝大多数照片场景下，80%–85% 是画质与体积的甜点区间。</div>
+              </details>
+              <details class="faq-item">
+                <summary>为什么同样一张网页截图存成 JPG 后文字旁边脏脏的？</summary>
+                <div class="faq-answer">JPG 基于 8x8 像素块的离散余弦变换（DCT）压缩，适合连续渐变色（风景、人像），但遇到高对比度的黑字白底边界会产生明显的振铃伪影（块状模糊）。含文字的 UI 截图请坚持使用 PNG 或高质 WebP。</div>
+              </details>
+              <details class="faq-item">
+                <summary>把 WebP 直接改后缀名为 .jpg 可以上传到政务系统吗？</summary>
+                <div class="faq-answer">绝对不行。网站后台是通过文件头魔数（Magic Bytes：JPG 为 FF D8 FF，WebP 为 RIFF...WEBP）识别真实格式的，强改后缀只会导致上传报错或图片损坏。应使用真正的格式转码工具重新编码为 JPG。</div>
+              </details>
+            </div>
+          </section>
+          <section id="recommended-tools" class="cta-panel">
+            <h2>配套零上传在线工具与离线桌面软件</h2>
+            <p class="cta-sub">上述规格与排坑步骤可直接搭配小沭工具工坊同源工具使用：数据均在本地处理，零云端上传，免费工具即开即用。</p>
+            <div class="cta-grid">
+              <a class="cta-card" href="/tools/image-privacy.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">图片批量转 WebP / JPG / PNG 与去 EXIF 器</div>
+                  <p class="cta-card-desc">纯浏览器本地实时调画质、改最大宽度并互转 WebP/JPG/PNG，直观对比压缩率。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/studio/#docforge">
+                <div>
+                  <span class="badge badge--accent">¥14.9 一次买断</span>
+                  <div class="cta-card-title">DocForge 纸墨工坊（桌面级批处理）</div>
+                  <p class="cta-card-desc">一次性批量转换整个文件夹的图片并同步执行 PDF 体积瘦身。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/tools/id-photo-maker.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">纯本地证件照换底与规范尺寸裁剪器</div>
+                  <p class="cta-card-desc">一键输出合规 JPG 证件照，避免格式不符被网申系统拒绝。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+            </div>
+          </section>
+          <section class="related-section" aria-label="同专题延伸速查">
+            <h2>延伸速查指南</h2>
+            <div class="related-grid">
+              <a class="related-card" href="./photo-exif-gps-privacy-removal.html">
+                <div class="related-code">GUIDE 09 · 证件照与图片隐私速查</div>
+                <div class="related-title">手机照片 EXIF / GPS 隐私泄密原理与零上传彻底清除方法</div>
+              </a>
+              <a class="related-card" href="./pdf-lossless-compression-guide.html">
+                <div class="related-code">GUIDE 14 · 办公表格与编码排坑</div>
+                <div class="related-title">PDF 体积过大原因排查与离线无损瘦身压缩原理（字库/图片流/DPI）</div>
+              </a>
+              <a class="related-card" href="./xiaohongshu-3x4-9x16-safezone.html">
+                <div class="related-code">GUIDE 16 · 音视频与自媒体规格</div>
+                <div class="related-title">小红书 3:4 图文封面与 9:16 竖屏视频最佳分辨率及 UI 安全区规范</div>
+              </a>
+              <a class="related-card" href="./id-photo-sizes-300dpi.html">
+                <div class="related-code">GUIDE 06 · 证件照与图片隐私速查</div>
+                <div class="related-title">一寸/二寸/考公/教资/护照/社保 300DPI 证件照像素与毫米尺寸大全</div>
+              </a>
+            </div>
+          </section>
+        </article>
+
+        <aside class="sidebar" aria-label="页内导航与快捷工具">
+          <div class="side-box">
+            <h2 class="side-title">本页目录</h2>
+            <ul class="toc-list">
+            <li><a href="#format-compare">一、WebP vs JPG vs PNG 核心特性对比表</a></li>
+            <li><a href="#decision-matrix">二、按场景直接抄作业的格式与质量参数表</a></li>
+            <li><a href="#faq">高频问答 (FAQ)</a></li>
+            <li><a href="#recommended-tools">配套零上传工具</a></li>
+            </ul>
+          </div>
+          <div class="side-box side-cta">
+            <h2 class="side-title">直接动手处理</h2>
+            <p>纯浏览器本地实时调画质、改最大宽度并互转 WebP/JPG/PNG，直观对比压缩率。</p>
+            <a class="side-btn" href="/tools/image-privacy.html">打开：图片批量转 WebP / JPG / PNG 与去 EXIF 器</a>
+          </div>
+          <div class="side-box">
+            <h2 class="side-title">全站速查分类</h2>
+            <ul class="toc-list">
+              <li><a href="./index.html#tax-invoice">01 · 财税与票据速查 (5)</a></li>
+              <li><a href="./index.html#photo-privacy">02 · 证件照与图片隐私 (5)</a></li>
+              <li><a href="./index.html#office-data">03 · 办公表格与编码排坑 (5)</a></li>
+              <li><a href="./index.html#media-creator">04 · 音视频与自媒体规格 (5)</a></li>
+              <li><a href="./index.html#dev-2027">05 · 程序员与 2027 效率 (5)</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>小沭工具工坊 · XiaoShu Studio</strong> — 纯本地离线软件、零上传浏览器工具与常青效率速查库 · 零外部 CDN · 零追踪广告
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">全部 25 篇速查指南</a>
+        <a href="/studio/#web-tools">7 款免费工具</a>
+        <a href="/studio/#software">桌面软件买断</a>
+        <a href="./sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.copy-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          var btn = this;
+          var pre = btn.closest('.code-box').querySelector('pre');
+          if (!pre) return;
+          var text = pre.innerText || pre.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

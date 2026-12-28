@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 OpenClaw 国内合规云端部署与省钱配置指南 · 小沭工具工坊</title>
+  <meta name="description" content="2026 OpenClaw (龙虾AI) 国内合规部署清单：127.0.0.1 回环隔离、心跳防烧钱控费测算、DeepSeek / 通义千问 / Ollama 国内模型路由模板、国内轻量云服务器选型与 ClawGuard 安全体检工具。">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/studio.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">XiaoShu Studio</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="index.html#software">桌面软件</a>
+        <a class="nav-link" href="index.html#web-tools">在线免费工具</a>
+        <a class="nav-link" href="index.html#b2b-services">定制交付</a>
+        <a class="nav-link is-active" href="openclaw-guide.html">云端部署指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-sm btn-secondary btn-desktop-only" href="https://mbd.pub/o/bread/YZaZlp1saQ==" target="_blank" rel="noopener noreferrer">
+          获取 ClawGuard 体检套件
+          <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </a>
+        <button id="navToggle" class="nav-toggle" type="button" aria-label="切换导航菜单" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileNav" class="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-list">
+        <a class="nav-link" href="index.html">返回工坊首页</a>
+        <a class="nav-link" href="tools/invoice-xml-check.html">数电票 XML 查验器</a>
+        <a class="nav-link" href="tools/image-privacy.html">图片去 EXIF 压缩</a>
+        <a class="nav-link is-active" href="openclaw-guide.html">云端部署指南</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="tool-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="index.html">小沭工具工坊</a>
+          <span>/</span>
+          <span style="color: var(--ink);">2026 OpenClaw 国内合规云端部署与省钱配置指南</span>
+        </nav>
+
+        <div class="tool-head-row">
+          <div class="tool-head-title">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              SELF-HOSTING SAFETY &amp; COST CONTROL · 100% 国内合规模型方案
+            </div>
+            <h1>2026 OpenClaw 国内合规云端部署与省钱配置指南</h1>
+            <p class="section-desc">
+              部署 OpenClaw（龙虾 AI）个人或团队办公助手时，最容易踩的两个坑是 <strong>网关监听 <code>0.0.0.0</code> 暴露公网端口</strong> 与 <strong>高频心跳整夜静默烧干 API 额度</strong>。本页整理了上线前必查安全清单、国内模型月费估算器与轻量云服务器选型资源。
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <span class="badge badge--emerald">DeepSeek / 通义千问 / Ollama</span>
+            <span class="badge badge--blue">零海外代理依赖</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Safety & Cost Control Checklist + Hardened JSON -->
+    <section class="section section--first" style="padding-top: 8px;">
+      <div class="container">
+        <div class="trust-grid">
+          <div>
+            <div class="eyebrow eyebrow--slate" style="margin-bottom: 10px;">
+              <span class="eyebrow-dot"></span>
+              PRE-LAUNCH CHECKLIST · 上线前 5 项安全自检（可勾选）
+            </div>
+            <div class="checklist-card" id="openclawChecklist">
+              <label class="check-row">
+                <input type="checkbox">
+                <div>
+                  <div class="check-title">1. 强制回环绑定 <code>gateway.bind: "127.0.0.1"</code></div>
+                  <div class="check-desc">严禁在公网轻量服务器上将管理端口 <code>18789</code> 绑定到 <code>0.0.0.0</code>；如需远程访问，务必配合 SSH 隧道或内网反代鉴权。</div>
+                </div>
+              </label>
+
+              <label class="check-row">
+                <input type="checkbox">
+                <div>
+                  <div class="check-title">2. 开启强随机令牌 <code>gateway.auth.mode: "token"</code></div>
+                  <div class="check-desc">生成 32 位以上高熵随机令牌，杜绝空令牌或弱口令导致本机其他进程免密调用助手执行命令。</div>
+                </div>
+              </label>
+
+              <label class="check-row">
+                <input type="checkbox">
+                <div>
+                  <div class="check-title">3. 心跳频率降频至 <code>"4h"</code> 或直接 <code>"0m"</code> 关闭</div>
+                  <div class="check-desc">默认 10–15 分钟心跳每天会无声触发 96–144 次长上下文调用；改为 4 小时或关闭空闲轮询可立省 95% 以上静默费用。</div>
+                </div>
+              </label>
+
+              <label class="check-row">
+                <input type="checkbox">
+                <div>
+                  <div class="check-title">4. 飞书 / 钉钉群聊强制 <code>groupChat.requireMention: true</code></div>
+                  <div class="check-desc">确保助手仅在被 <code>@提及</code> 时回复，避免工作群日常闲聊逐条触发大模型计费与刷屏。</div>
+                </div>
+              </label>
+
+              <label class="check-row">
+                <input type="checkbox">
+                <div>
+                  <div class="check-title">5. 密钥走环境变量 + 追加本地 <code>ollama/qwen2.5:3b</code> 兜底</div>
+                  <div class="check-desc">配置文件内只写 <code>${DEEPSEEK_API_KEY}</code> 占位符防止截图或 Git 泄密；主模型用 DeepSeek / 通义千问，离线兜底用 Ollama。</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Ready-to-copy JSON Template -->
+          <div class="sha-panel">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <h3>国内合规省钱安全配置模板</h3>
+              <span class="badge badge--emerald">DeepSeek + Ollama</span>
+            </div>
+            <p class="section-desc" style="font-size: 13px; margin-top: 6px;">
+              保存至 <code>~/.openclaw/openclaw.json</code>，配置系统环境变量 <code>DEEPSEEK_API_KEY</code> 后运行 <code>openclaw doctor --fix</code> 即可生效。
+            </p>
+
+            <div class="code-box" style="margin-top: 14px;">
+              <div class="code-box-head">
+                <span class="mono">~/.openclaw/openclaw.json</span>
+                <button class="copy-btn" type="button" id="btnCopyOpenClawJson">复制 JSON</button>
+              </div>
+              <pre><code id="openClawJsonCode">{
+  "gateway": {
+    "bind": "127.0.0.1",
+    "port": 18789,
+    "auth": {
+      "mode": "token",
+      "token": "replace_with_32plus_random_hex_token"
+    }
+  },
+  "env": {
+    "vars": {
+      "DEEPSEEK_API_KEY": "${DEEPSEEK_API_KEY}"
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "deepseek/deepseek-chat",
+        "fallbacks": ["ollama/qwen2.5:3b"]
+      },
+      "heartbeat": { "every": "4h" }
+    }
+  },
+  "channels": {
+    "feishu": {
+      "enabled": false,
+      "groupChat": { "requireMention": true }
+    }
+  },
+  "runtimes": {
+    "ollama": { "baseUrl": "http://127.0.0.1:11434" }
+  }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive RMB Heartbeat Cost Estimator -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow eyebrow--blue">
+            <span class="eyebrow-dot"></span>
+            HEARTBEAT COST ESTIMATOR · 30 天真实人民币开销测算
+          </div>
+          <h2>国内模型路由与心跳控费对比</h2>
+          <p class="section-desc">
+            拖动下方心跳间隔与日均主动对话轮数，即时测算 30 天参考人民币开销（按单次心跳 2.5K 输入 + 0.3K 输出、单轮主动对话 4K 输入 + 1K 输出的办公典型上下文估算）。
+          </p>
+        </div>
+
+        <div class="tool-panel">
+          <div class="calc-grid">
+            <div>
+              <div class="control-group">
+                <label class="control-label" for="hbSelect">
+                  <span>后台心跳频率 (<code>heartbeat.every</code>)</span>
+                </label>
+                <select id="hbSelect" class="select" style="width: 100%;">
+                  <option value="15">每 15 分钟（96 次/天 · 高危烧钱默认项）</option>
+                  <option value="60">每 1 小时（24 次/天）</option>
+                  <option value="240" selected>每 4 小时（6 次/天 · 省钱推荐）</option>
+                  <option value="0">关闭心跳 0m（0 次/天 · 极致控费）</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="dailyChats">
+                  <span>日均主动对话轮数</span>
+                  <span id="dailyChatsVal" class="mono num">30 轮 / 天</span>
+                </label>
+                <input id="dailyChats" class="range-input" type="range" min="5" max="150" step="5" value="30">
+              </div>
+
+              <div style="padding: 14px 16px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border); font-size: 13px; color: var(--ink-secondary); line-height: 1.6;">
+                对比基准：未优化高单价旗舰模型 + 15 分钟高频心跳（参考单价约 ¥40 / 百万 Token 综合折算）约 <strong id="baselineCost" class="mono num" style="color: var(--rose);">¥340.0 / 月</strong>。合理降频并切换国内合规模型后，月费可压降至个位数人民币。
+              </div>
+            </div>
+
+            <div id="costBars">
+              <div class="cost-bar-row">
+                <div class="cost-bar-head">
+                  <span><strong>未优化高价旗舰</strong>（15 分钟高频心跳对照）</span>
+                  <span id="costValFlagship" class="mono num" style="color: var(--rose); font-weight: 600;">¥340.0 / 月</span>
+                </div>
+                <div class="cost-bar-track"><div id="barFlagship" class="cost-bar-fill cost-bar-fill--rose" style="width: 100%;"></div></div>
+              </div>
+
+              <div class="cost-bar-row">
+                <div class="cost-bar-head">
+                  <span><strong>通义千问 Qwen-Plus</strong>（阿里云百炼 · 办公长文档稳健）</span>
+                  <span id="costValQwen" class="mono num" style="font-weight: 600;">¥18.5 / 月</span>
+                </div>
+                <div class="cost-bar-track"><div id="barQwen" class="cost-bar-fill cost-bar-fill--accent" style="width: 12%;"></div></div>
+              </div>
+
+              <div class="cost-bar-row">
+                <div class="cost-bar-head">
+                  <span><strong>DeepSeek-V3</strong>（<code>deepseek-chat</code> · 综合性价比首选）</span>
+                  <span id="costValDeepSeek" class="mono num" style="font-weight: 600;">¥11.2 / 月</span>
+                </div>
+                <div class="cost-bar-track"><div id="barDeepSeek" class="cost-bar-fill" style="width: 8%;"></div></div>
+              </div>
+
+              <div class="cost-bar-row">
+                <div class="cost-bar-head">
+                  <span><strong>本地 Ollama</strong>（<code>qwen2.5:3b / 7b</code> · 零云端 API 费用）</span>
+                  <span class="mono num" style="color: var(--emerald); font-weight: 600;">¥0.00 / 月</span>
+                </div>
+                <div class="cost-bar-track"><div class="cost-bar-fill cost-bar-fill--emerald" style="width: 2%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Domestic Cloud Server Partner Resource Slots (CPS) -->
+    <section id="cloud-resources" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            DOMESTIC CLOUD DEPLOYMENT · 国内轻量云服务器合规资源入口
+          </div>
+          <h2>7×24 小时托管推荐配置与直达入口</h2>
+          <p class="section-desc">
+            如果希望飞书/钉钉办公助手在关机后依然 24 小时在线响应，国内 2 核 2G 轻量应用服务器已足够流畅运行 OpenClaw 网关 + Node.js + 定时技能脚本，免去折腾网络环境。
+          </p>
+        </div>
+
+        <div class="partner-disclosure">
+          <strong>透明声明：</strong>下方云服务商活动入口预留了官方推广合作链接（CPS），通过该入口选购官方活动套餐不会增加您的任何费用，其分成将用于持续维护小沭工具工坊的免费浏览器工具与开源文档。
+        </div>
+
+        <div class="card-grid-2">
+          <!-- Aliyun Partner Card -->
+          <article class="card">
+            <div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+                <span class="badge badge--accent">阿里云生态 · 百炼同源低延迟</span>
+                <span class="mono" style="font-size: 12px; color: var(--ink-muted);">推荐 2C2G 轻量 / ECS</span>
+              </div>
+              <h3 class="card-title">阿里云轻量应用服务器 + 百炼通义千问</h3>
+              <p class="card-desc">
+                适合主力接入 <strong>通义千问 DashScope / DeepSeek</strong> 与钉钉办公机器人的个人及团队。内网延迟低、Ubuntu 24.04 镜像一键初始化，配合安全组仅放行 SSH 端口即可安全上线。
+              </p>
+              <ul class="feature-list">
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>建议规格：2 核 2G 内存 / 40GB SSD / Ubuntu 24.04 LTS</span>
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>安全组规则：仅开放 22（SSH），禁止公网放行 18789 管理口</span>
+                </li>
+              </ul>
+            </div>
+            <div style="padding-top: 14px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+              <span style="font-size: 12.5px; color: var(--ink-muted);">新老用户轻量服务器官方活动页</span>
+              <!-- REPLACE_WITH_ALIYUN_CPS_URL -->
+              <a class="btn btn-primary btn-sm" href="https://www.aliyun.com/product/swas" target="_blank" rel="noopener noreferrer sponsored" data-cps-slot="aliyun">
+                前往阿里云轻量活动页
+                <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <!-- Tencent Cloud Partner Card -->
+          <article class="card">
+            <div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+                <span class="badge badge--blue">腾讯云轻量 · 控制台简洁</span>
+                <span class="mono" style="font-size: 12px; color: var(--ink-muted);">推荐 2C2G Lighthouse</span>
+              </div>
+              <h3 class="card-title">腾讯云轻量应用服务器 Lighthouse</h3>
+              <p class="card-desc">
+                适合搭配 <strong>DeepSeek API / 飞书企业自建应用 / 微信生态 Webhook</strong> 的轻量托管场景。Lighthouse 防火墙规则直观，内置网页端 OrcaTerm 免装客户端运维。
+              </p>
+              <ul class="feature-list">
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>建议规格：2 核 2G / 轻量应用镜像（Docker 或 Node.js）</span>
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>推荐搭配：systemd 守护进程 + 4 小时低频心跳模板</span>
+                </li>
+              </ul>
+            </div>
+            <div style="padding-top: 14px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+              <span style="font-size: 12.5px; color: var(--ink-muted);">腾讯云 Lighthouse 官方特惠页</span>
+              <!-- REPLACE_WITH_TENCENT_CPS_URL -->
+              <a class="btn btn-primary btn-sm" href="https://cloud.tencent.com/product/lighthouse" target="_blank" rel="noopener noreferrer sponsored" data-cps-slot="tencent">
+                前往腾讯云轻量活动页
+                <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Natural ClawGuard Companion Showcase -->
+    <section class="section">
+      <div class="container">
+        <article class="product-card">
+          <div class="product-media product-media--dark">
+            <div class="shot-frame">
+              <img
+                src="assets/img/clawguard-audit.webp"
+                alt="ClawGuard OpenClaw 安全体检与一键加固控制台实机截图"
+                width="1280"
+                height="800"
+              >
+            </div>
+            <div class="shot-bar">
+              <span class="shot-caption">ClawGuard 实机界面 · 8 项安全与防烧钱体检、一键加固与 6 套办公 Skill</span>
+            </div>
+          </div>
+
+          <div class="product-body">
+            <div>
+              <div class="product-meta">
+                <span class="product-code mono">COMPANION KIT · CLAWGUARD</span>
+                <span class="badge badge--emerald">纯本地 Python 工具</span>
+              </div>
+              <h3 class="product-title">不想手动改 JSON？试试 ClawGuard 安全省钱套件</h3>
+              <p class="product-summary">
+                如果您希望一键扫描现有 <code>~/.openclaw/openclaw.json</code> 的 8 项风险并自动加固，同时直接装好 6 套打工人实用 Skill（飞书早报、会议待办提取、本地文件夹安全整理、周报汇总、发票清洗、笔记转闪卡），可以直接使用我们整理的 ClawGuard 套件。
+              </p>
+              <ul class="feature-list">
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span><strong>桌面界面 + 纯标准库命令行双模式：</strong>免繁杂依赖，Windows / Linux 服务器均可运行。</span>
+                </li>
+                <li>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span><strong>内含 4 套国内合规预设与 6 套完整办公 Skill：</strong>自动检测避免覆盖已有自定义技能。</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="product-actions" style="padding-top: 16px; border-top: 1px solid var(--border);">
+              <a class="btn btn-primary" href="https://mbd.pub/o/bread/YZaZlp1saQ==" target="_blank" rel="noopener noreferrer">
+                面包多获取 ClawGuard 套件 (¥9.9)
+                <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </a>
+              <a class="btn btn-secondary" href="https://item.taobao.com/item.htm?id=1110986596944" target="_blank" rel="noopener noreferrer">
+                淘宝担保获取
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16"/>
+              <path d="M4 12h10"/>
+              <path d="M4 17h16"/>
+              <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+            </svg>
+          </span>
+          <span>小沭工具工坊</span>
+        </a>
+        <div class="footer-links">
+          <a href="index.html">返回工坊首页</a>
+          <a href="tools/invoice-xml-check.html">数电票 XML 查验器</a>
+          <a href="tools/image-privacy.html">图片去 EXIF 压缩</a>
+          <a href="https://mbd.pub/o/bread/YZaZlp1saQ==" target="_blank" rel="noopener noreferrer">ClawGuard 套件</a>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>本指南全部配置遵循国内合规 API 与本地模型架构</span>
+        <span>小沭工具工坊 · XiaoShu Studio</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/site.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      // Checklist toggle strike-through
+      document.querySelectorAll("#openclawChecklist .check-row input").forEach(function (chk) {
+        chk.addEventListener("change", function () {
+          chk.closest(".check-row").classList.toggle("is-checked", chk.checked);
+        });
+      });
+
+      // Copy hardened JSON
+      var copyBtn = document.getElementById("btnCopyOpenClawJson");
+      var codeEl = document.getElementById("openClawJsonCode");
+      if (copyBtn && codeEl) {
+        copyBtn.addEventListener("click", function () {
+          var txt = codeEl.textContent || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () {
+              window.showStudioToast("已复制 OpenClaw 安全配置 JSON");
+            });
+          }
+        });
+      }
+
+      // 30-day RMB Cost Calculator
+      var hbSelect = document.getElementById("hbSelect");
+      var dailyChats = document.getElementById("dailyChats");
+      var dailyChatsVal = document.getElementById("dailyChatsVal");
+      var baselineCost = document.getElementById("baselineCost");
+      var costValFlagship = document.getElementById("costValFlagship");
+      var costValQwen = document.getElementById("costValQwen");
+      var costValDeepSeek = document.getElementById("costValDeepSeek");
+      var barQwen = document.getElementById("barQwen");
+      var barDeepSeek = document.getElementById("barDeepSeek");
+
+      function updateCalc() {
+        var hbMin = parseInt(hbSelect.value, 10) || 0;
+        var chatsPerDay = parseInt(dailyChats.value, 10) || 30;
+        dailyChatsVal.textContent = chatsPerDay + " 轮 / 天";
+
+        var hbPerDay = hbMin > 0 ? 1440 / hbMin : 0;
+        // Tokens per month (millions): heartbeat = 2.5k in + 0.3k out; chat = 4k in + 1k out
+        var inM = (hbPerDay * 2500 + chatsPerDay * 4000) * 30 / 1e6;
+        var outM = (hbPerDay * 300 + chatsPerDay * 1000) * 30 / 1e6;
+
+        // Unoptimized flagship baseline (15m heartbeat = 96/day, ~28 RMB/M in, 110 RMB/M out)
+        var baseInM = (96 * 2500 + chatsPerDay * 4000) * 30 / 1e6;
+        var baseOutM = (96 * 300 + chatsPerDay * 1000) * 30 / 1e6;
+        var flagshipRmb = baseInM * 25 + baseOutM * 100;
+
+        // Domestic models reference pricing (RMB per 1M tokens)
+        var qwenRmb = inM * 0.8 + outM * 2.0;      // Qwen-Plus typical tier
+        var deepseekRmb = inM * 1.0 + outM * 2.0;  // DeepSeek-V3 standard (uncached conservative)
+        // With DeepSeek prompt cache hit (~60% on system prompt/heartbeat)
+        deepseekRmb = inM * 0.5 + outM * 2.0;
+
+        baselineCost.textContent = "¥" + flagshipRmb.toFixed(1) + " / 月";
+        costValFlagship.textContent = "¥" + flagshipRmb.toFixed(1) + " / 月";
+        costValQwen.textContent = "¥" + qwenRmb.toFixed(1) + " / 月";
+        costValDeepSeek.textContent = "¥" + deepseekRmb.toFixed(1) + " / 月";
+
+        var pctQwen = Math.min(100, Math.max(3, (qwenRmb / flagshipRmb) * 100));
+        var pctDs = Math.min(100, Math.max(3, (deepseekRmb / flagshipRmb) * 100));
+        barQwen.style.width = pctQwen.toFixed(1) + "%";
+        barDeepSeek.style.width = pctDs.toFixed(1) + "%";
+      }
+
+      hbSelect.addEventListener("change", updateCalc);
+      dailyChats.addEventListener("input", updateCalc);
+      updateCalc();
+    })();
+  </script>
+</body>
+</html>

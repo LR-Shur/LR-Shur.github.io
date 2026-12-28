@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 薪资税后到手、年终奖双计税对比与真实时薪照妖镜 · XiaoShu Lab</title>
+  <meta name="description" content="纯本地 2026 中国个税与打工人薪资体检工具：12 个月累计预扣法明细、年终奖单独计税与并入综合所得省税对比（含 6 大临界盲区预警）、真实时薪照妖镜，及一键导出隐私脱敏 3:4 薪资体检报告卡 PNG。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --ts-bg: #F6F4EF;
+      --ts-card: #FCFBF8;
+      --ts-inset: #EFECE5;
+      --ts-ink: #1B1A18;
+      --ts-soft: #58544D;
+      --ts-muted: #868077;
+      --ts-border: rgba(27, 26, 24, 0.1);
+      --ts-border-strong: rgba(27, 26, 24, 0.2);
+      --ts-accent: #C45B32;
+      --ts-accent-soft: rgba(196, 91, 50, 0.11);
+      --ts-sage: #3D6B55;
+      --ts-sage-soft: rgba(61, 107, 85, 0.11);
+      --ts-red: #B9382C;
+      --ts-red-soft: rgba(185, 56, 44, 0.11);
+      --ts-slate: #39485A;
+    }
+
+    body {
+      background: var(--ts-bg);
+      color: var(--ts-ink);
+      min-height: 100vh;
+    }
+
+    .ts-topbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ts-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ts-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--ts-border-strong);
+      background: var(--ts-card);
+      color: var(--ts-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .ts-pill:hover {
+      border-color: var(--ts-ink);
+    }
+
+    .ts-pill.is-accent {
+      background: var(--ts-ink);
+      border-color: var(--ts-ink);
+      color: #F6F4EF;
+    }
+
+    .ts-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ts-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 24px 64px;
+    }
+
+    .ts-header {
+      padding: 14px 0 20px;
+      border-bottom: 1px solid var(--ts-border);
+      margin-bottom: 20px;
+    }
+
+    .ts-title {
+      margin: 8px 0 6px;
+      font-size: clamp(24px, 3.4vw, 35px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .ts-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ts-soft);
+    }
+
+    /* Main 3-Tab Switcher */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--ts-inset);
+      padding: 5px;
+      border-radius: 15px;
+      border: 1px solid var(--ts-border);
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      border-radius: 11px;
+      text-align: left;
+      transition: all 180ms var(--ease-out);
+      color: var(--ts-soft);
+    }
+
+    .tab-btn:hover {
+      color: var(--ts-ink);
+    }
+
+    .tab-btn.is-active {
+      background: var(--ts-card);
+      color: var(--ts-ink);
+      box-shadow: 0 2px 10px rgba(27, 26, 24, 0.08);
+    }
+
+    .tab-kicker {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--ts-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .tab-btn.is-active .tab-kicker {
+      color: var(--ts-accent);
+    }
+
+    .tab-name {
+      font-size: 14px;
+      font-weight: 600;
+      display: block;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    /* Cards & Layout */
+    .ts-card {
+      background: var(--ts-card);
+      border: 1px solid var(--ts-border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 2px 4px rgba(27, 26, 24, 0.03), 0 12px 32px rgba(27, 26, 24, 0.045);
+      margin-bottom: 20px;
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 13px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--ts-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      color: var(--ts-muted);
+      text-transform: uppercase;
+      flex-wrap: wrap;
+    }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ts-soft);
+    }
+
+    .form-val-tag {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ts-ink);
+    }
+
+    .ts-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--ts-border-strong);
+      background: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .ts-input:focus {
+      border-color: var(--ts-ink);
+    }
+
+    input[type="range"].light-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(27, 26, 24, 0.12);
+      outline: none;
+      margin-top: 8px;
+    }
+
+    input[type="range"].light-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ts-ink);
+      border: 2px solid #FCFBF8;
+      box-shadow: 0 1px 4px rgba(27, 26, 24, 0.35);
+      cursor: pointer;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip-btn {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--ts-border-strong);
+      background: var(--ts-bg);
+      color: var(--ts-soft);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      transition: all 140ms var(--ease-out);
+    }
+
+    .chip-btn:hover {
+      border-color: var(--ts-ink);
+      color: var(--ts-ink);
+    }
+
+    .chip-btn.is-active {
+      background: var(--ts-ink);
+      border-color: var(--ts-ink);
+      color: #F6F4EF;
+    }
+
+    .chip-btn.is-warn {
+      border-color: rgba(185, 56, 44, 0.32);
+      background: var(--ts-red-soft);
+      color: var(--ts-red);
+    }
+
+    .rates-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mini-box {
+      background: var(--ts-bg);
+      border: 1px solid var(--ts-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .mini-box label {
+      display: block;
+      font-size: 11px;
+      color: var(--ts-muted);
+      margin-bottom: 4px;
+    }
+
+    .mini-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .deduct-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .deduct-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--ts-border-strong);
+      background: var(--ts-bg);
+      font-size: 12px;
+      color: var(--ts-soft);
+      text-align: left;
+      transition: all 140ms var(--ease-out);
+    }
+
+    .deduct-chip.is-active {
+      border-color: var(--ts-sage);
+      background: var(--ts-sage-soft);
+      color: var(--ts-sage);
+      font-weight: 600;
+    }
+
+    /* Summary KPI Grid */
+    .kpi-hero {
+      background: var(--ts-ink);
+      color: #F6F4EF;
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-hero-label {
+      font-size: 12px;
+      color: rgba(246, 244, 239, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-hero-num {
+      font-family: var(--font-mono);
+      font-size: clamp(30px, 4vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 6px 0 8px;
+      line-height: 1.1;
+    }
+
+    .kpi-hero-sub {
+      font-size: 12.5px;
+      color: rgba(246, 244, 239, 0.78);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--ts-bg);
+      border: 1px solid var(--ts-border);
+      border-radius: 13px;
+      padding: 13px 15px;
+    }
+
+    .kpi-box-label {
+      font-size: 11.5px;
+      color: var(--ts-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-box-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ts-ink);
+    }
+
+    .kpi-box-val.is-sage { color: var(--ts-sage); }
+    .kpi-box-val.is-accent { color: var(--ts-accent); }
+
+    .kpi-box-note {
+      font-size: 11px;
+      color: var(--ts-muted);
+      margin-top: 3px;
+    }
+
+    /* 12-Month Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--ts-border);
+      border-radius: 13px;
+      background: #FFFFFF;
+    }
+
+    .month-table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .month-table th {
+      padding: 10px 12px;
+      background: var(--ts-inset);
+      color: var(--ts-muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: right;
+      border-bottom: 1px solid var(--ts-border);
+    }
+
+    .month-table th:first-child,
+    .month-table td:first-child {
+      text-align: left;
+    }
+
+    .month-table td {
+      padding: 9px 12px;
+      text-align: right;
+      font-family: var(--font-mono);
+      border-bottom: 1px solid var(--ts-border);
+    }
+
+    .month-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .month-table tr.is-jump {
+      background: rgba(196, 91, 50, 0.06);
+    }
+
+    .jump-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-family: var(--font-sans);
+      background: var(--ts-accent-soft);
+      color: var(--ts-accent);
+      font-weight: 600;
+    }
+
+    /* Tab 2: Bonus Comparator */
+    .winner-banner {
+      border-radius: 16px;
+      padding: 20px 22px;
+      background: var(--ts-sage);
+      color: #F6F4EF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .winner-banner.is-tie {
+      background: var(--ts-slate);
+    }
+
+    .winner-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+
+    .winner-saving {
+      font-family: var(--font-mono);
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .blindspot-alert {
+      display: none;
+      border-radius: 14px;
+      padding: 16px 18px;
+      background: #FDF2F0;
+      border: 1.5px solid rgba(185, 56, 44, 0.42);
+      color: var(--ts-red);
+      margin-bottom: 16px;
+    }
+
+    .blindspot-alert.is-visible {
+      display: block;
+    }
+
+    .blindspot-head {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .blindspot-body {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #6B231C;
+    }
+
+    .compare-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .plan-card {
+      background: var(--ts-bg);
+      border: 1.5px solid var(--ts-border);
+      border-radius: 15px;
+      padding: 18px;
+    }
+
+    .plan-card.is-winner {
+      border-color: var(--ts-sage);
+      background: #F4F8F5;
+    }
+
+    .plan-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .plan-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .plan-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--ts-border);
+      color: var(--ts-soft);
+    }
+
+    .plan-row:last-child {
+      border-bottom: none;
+    }
+
+    .plan-row strong {
+      font-family: var(--font-mono);
+      color: var(--ts-ink);
+    }
+
+    .curve-box {
+      background: #FFFFFF;
+      border: 1px solid var(--ts-border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .curve-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Tab 3: True Hourly Rate X-Ray */
+    .xray-hero {
+      background: var(--ts-ink);
+      color: #F6F4EF;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .xray-compare-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(246, 244, 239, 0.14);
+    }
+
+    .xray-big {
+      font-family: var(--font-mono);
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+
+    .xray-big.is-real {
+      color: #E8835B;
+    }
+
+    .grade-strip {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .grade-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(232, 131, 91, 0.2);
+      color: #F5B092;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .scale-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .scale-card {
+      background: var(--ts-bg);
+      border: 1px solid var(--ts-border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+
+    .scale-title {
+      font-size: 11.5px;
+      color: var(--ts-muted);
+      margin-bottom: 4px;
+    }
+
+    .scale-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .privacy-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--ts-inset);
+      border: 1px solid var(--ts-border);
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .privacy-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .privacy-toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ts-ink);
+    }
+
+    @media (max-width: 900px) {
+      .split-2,
+      .compare-cards,
+      .tab-bar {
+        grid-template-columns: 1fr;
+      }
+      .rates-mini-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .scale-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .ts-topbar { padding: 14px 16px 8px; }
+      .ts-wrap { padding: 8px 16px 48px; }
+      .ts-card { padding: 18px; }
+      .kpi-grid-4,
+      .deduct-grid,
+      .xray-compare-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ts-topbar">
+    <div class="ts-bar-group">
+      <a class="ts-pill" href="../../index.html">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回实验室</span>
+      </a>
+      <span class="tag tag-live">2026 现行个税政策 · 本地计算</span>
+    </div>
+    <div class="ts-bar-group">
+      <label class="ts-pill" style="cursor:pointer;">
+        <input id="topPrivacyCheck" type="checkbox" style="accent-color:#1B1A18;">
+        <span>报告卡隐私脱敏</span>
+      </label>
+      <button id="topExportBtn" class="ts-pill is-accent" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>导出 3:4 薪资体检报告卡 PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="ts-wrap">
+    <section class="ts-header">
+      <div class="eyebrow">
+        <span class="eyebrow-bar"></span>
+        <span>2026 CHINA IIT · BONUS OPTIMIZER &amp; REAL HOURLY WAGE</span>
+      </div>
+      <h1 class="ts-title">2026 薪资税后到手、年终奖双计税对比与真实时薪照妖镜</h1>
+      <p class="ts-sub">输入薪资与专项附加扣除，精准推算全年 12 个月跳档明细、年终奖最优省税方案与 6 大盲区警报，看清扣掉通勤加班后的真实时薪。</p>
+    </section>
+
+    <!-- 3 Tabs -->
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn is-active" type="button" data-tab="salary">
+        <span class="tab-kicker">TAB 01 · CUMULATIVE IIT</span>
+        <span class="tab-name">月薪税后与 12 个月明细</span>
+      </button>
+      <button class="tab-btn" type="button" data-tab="bonus">
+        <span class="tab-kicker">TAB 02 · BONUS TAX DIFF</span>
+        <span class="tab-name">年终奖双计税对比与盲区警报</span>
+      </button>
+      <button class="tab-btn" type="button" data-tab="hourly">
+        <span class="tab-kicker">TAB 03 · REAL HOURLY X-RAY</span>
+        <span class="tab-name">真实时薪照妖镜</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: Monthly Salary & 12-Month Breakdown -->
+    <section id="panel-salary" class="tab-panel is-active">
+      <div class="split-2">
+        <div class="ts-card">
+          <div class="card-kicker">
+            <span>SALARY &amp; DEDUCTIONS INPUT</span>
+            <span>5,000 THRESHOLD</span>
+          </div>
+
+          <div class="form-group">
+            <div class="form-head">
+              <label for="grossSalaryInput">税前月薪（元/月）</label>
+              <span id="grossSalaryLabel" class="form-val-tag num">¥ 15,000</span>
+            </div>
+            <input id="grossSalaryInput" class="ts-input num" type="number" min="0" max="500000" step="500" value="15000">
+            <input id="grossSalaryRange" class="light-range" type="range" min="3000" max="60000" step="500" value="15000">
+            <div class="chip-row" id="salaryPresets">
+              <button class="chip-btn" type="button" data-sal="8000">8K</button>
+              <button class="chip-btn" type="button" data-sal="12000">12K</button>
+              <button class="chip-btn is-active" type="button" data-sal="15000">15K</button>
+              <button class="chip-btn" type="button" data-sal="25000">25K</button>
+              <button class="chip-btn" type="button" data-sal="40000">40K</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-head">
+              <label for="ssBaseInput">五险一金缴纳基数（留空或 0 默认同月薪）</label>
+              <span id="ssMonthlyTotalTag" class="form-val-tag num">个人 ¥ 3,075/月</span>
+            </div>
+            <input id="ssBaseInput" class="ts-input num" type="number" min="0" max="100000" step="100" value="0" placeholder="0 = 按月薪全额缴纳">
+          </div>
+
+          <div class="form-group">
+            <div class="form-head">
+              <span>五险一金个人缴纳比例 (%)</span>
+              <span class="field-hint">公积金可点选常见档位</span>
+            </div>
+            <div class="rates-mini-grid">
+              <div class="mini-box">
+                <label for="ratePension">养老 (%)</label>
+                <input id="ratePension" class="num" type="number" step="0.5" min="0" max="20" value="8">
+              </div>
+              <div class="mini-box">
+                <label for="rateMedical">医疗 (%)</label>
+                <input id="rateMedical" class="num" type="number" step="0.5" min="0" max="10" value="2">
+              </div>
+              <div class="mini-box">
+                <label for="rateUnemp">失业 (%)</label>
+                <input id="rateUnemp" class="num" type="number" step="0.1" min="0" max="5" value="0.5">
+              </div>
+              <div class="mini-box">
+                <label for="rateFund">公积金 (%)</label>
+                <input id="rateFund" class="num" type="number" step="1" min="0" max="12" value="10">
+              </div>
+            </div>
+            <div class="chip-row" id="fundPresets">
+              <button class="chip-btn" type="button" data-fund="5">公积金 5%</button>
+              <button class="chip-btn" type="button" data-fund="7">7%</button>
+              <button class="chip-btn" type="button" data-fund="8">8%</button>
+              <button class="chip-btn is-active" type="button" data-fund="10">10%</button>
+              <button class="chip-btn" type="button" data-fund="12">12% 顶格</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <div class="form-head">
+              <span>2026 专项附加扣除（元/月）</span>
+              <span id="specialDeductTag" class="form-val-tag num">¥ 1,500/月</span>
+            </div>
+            <div class="deduct-grid" id="deductGrid">
+              <button class="deduct-chip is-active" type="button" data-deduct="rent1500"><span>一线/省会租房</span><span class="mono">1500</span></button>
+              <button class="deduct-chip" type="button" data-deduct="loan1000"><span>首套房贷利息</span><span class="mono">1000</span></button>
+              <button class="deduct-chip" type="button" data-deduct="elder3000"><span>赡养老人(独生)</span><span class="mono">3000</span></button>
+              <button class="deduct-chip" type="button" data-deduct="elder1500"><span>赡养老人(分摊)</span><span class="mono">1500</span></button>
+              <button class="deduct-chip" type="button" data-deduct="child2000"><span>子女/婴幼儿(1孩)</span><span class="mono">2000</span></button>
+              <button class="deduct-chip" type="button" data-deduct="edu400"><span>继续教育</span><span class="mono">400</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="kpi-hero">
+            <div class="kpi-hero-label">
+              <span>月均税后到手现金（不含年终奖）</span>
+              <span id="effectiveTaxRateTag" class="mono">综合个税率 --%</span>
+            </div>
+            <div id="avgNetMonthlyVal" class="kpi-hero-num num">¥ 0.00</div>
+            <div class="kpi-hero-sub num">
+              <span id="annualNetVal">全年税后：¥ 0</span>
+              <span id="annualTaxVal">全年个税：¥ 0</span>
+              <span id="annualFundBothVal">双边公积金入账：¥ 0/年</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid-4">
+            <div class="kpi-box">
+              <div class="kpi-box-label">全年税前工资总计</div>
+              <div id="kpiAnnualGross" class="kpi-box-val num">¥ 0</div>
+              <div class="kpi-box-note">12 个月常规月薪合计</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-box-label">全年个人五险一金</div>
+              <div id="kpiAnnualSS" class="kpi-box-val num">¥ 0</div>
+              <div id="kpiMonthlySSNote" class="kpi-box-note">每月扣除 ¥ 0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-box-label">全年综合应纳税所得额</div>
+              <div id="kpiTaxableIncome" class="kpi-box-val is-accent num">¥ 0</div>
+              <div id="kpiMaxBracketNote" class="kpi-box-note">最高适用税率 --%</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-box-label">首月 vs 末月到手差额</div>
+              <div id="kpiMonthSwing" class="kpi-box-val is-sage num">¥ 0</div>
+              <div class="kpi-box-note">累计预扣法前高后低现象</div>
+            </div>
+          </div>
+
+          <div class="ts-card" style="padding:18px;margin-bottom:0;">
+            <div class="card-kicker" style="margin-bottom:12px;">
+              <span>12-MONTH CUMULATIVE WITHHOLDING SCHEDULE</span>
+              <span>跳档月份已自动标橙</span>
+            </div>
+            <div class="table-wrap">
+              <table class="month-table">
+                <thead>
+                  <tr>
+                    <th>月份</th>
+                    <th>税前月薪</th>
+                    <th>个人五险一金</th>
+                    <th>适用税率</th>
+                    <th>当月个税</th>
+                    <th>税后到手</th>
+                  </tr>
+                </thead>
+                <tbody id="monthTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Annual Bonus Dual-Method Tax Comparator + Blind-Spot Detector -->
+    <section id="panel-bonus" class="tab-panel">
+      <div class="ts-card">
+        <div class="card-kicker">
+          <span>ANNUAL BONUS TAX OPTIMIZER · 政策延续至 2027-12-31</span>
+          <span>单独计税 vs 并入当年综合所得</span>
+        </div>
+
+        <div class="split-2" style="margin-bottom:18px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <div class="form-head">
+              <label for="bonusAmountInput">年终奖税前金额（元）</label>
+              <span id="bonusAmountLabel" class="form-val-tag num">¥ 36,000</span>
+            </div>
+            <input id="bonusAmountInput" class="ts-input num" type="number" min="0" max="5000000" step="1000" value="36000">
+            <div class="chip-row" id="bonusPresets">
+              <button class="chip-btn" type="button" data-bonus="20000">2万</button>
+              <button class="chip-btn is-active" type="button" data-bonus="36000">3.6万(临界)</button>
+              <button class="chip-btn is-warn" type="button" data-bonus="37000">3.7万(盲区实测)</button>
+              <button class="chip-btn" type="button" data-bonus="144000">14.4万(临界)</button>
+              <button class="chip-btn is-warn" type="button" data-bonus="145000">14.5万(盲区实测)</button>
+              <button class="chip-btn is-warn" type="button" data-bonus="305000">30.5万(盲区实测)</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <div class="form-head">
+              <label for="annualTaxableSyncInput">全年工资净应纳税所得额（自动同步 Tab 1，可为负）</label>
+              <button id="resyncSalaryBtn" class="chip-btn" type="button">重同步 Tab 1</button>
+            </div>
+            <input id="annualTaxableSyncInput" class="ts-input num" type="number" step="1000" value="0">
+            <div style="font-size:12px;color:var(--ts-muted);margin-top:7px;">
+              公式：全年税前工资 − 60,000起征点 − 全年五险一金 − 全年专项附加扣除。当该数值为负或偏低时，「并入综合所得」往往立省数千元！
+            </div>
+          </div>
+        </div>
+
+        <div id="winnerBanner" class="winner-banner">
+          <div>
+            <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.09em;opacity:0.82;">OPTIMAL TAX STRATEGY · 推荐计税方式</div>
+            <div id="winnerTitle" class="winner-title">推荐选择：年终奖单独计税</div>
+            <div id="winnerDesc" style="font-size:13px;opacity:0.88;">相比另一方案可减少个税支出</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;opacity:0.82;">预计合法立省</div>
+            <div id="winnerSavingVal" class="winner-saving num">¥ 0.00</div>
+          </div>
+        </div>
+
+        <div id="blindspotAlert" class="blindspot-alert">
+          <div id="blindspotHead" class="blindspot-head">年终奖临界盲区预警！</div>
+          <div id="blindspotBody" class="blindspot-body"></div>
+        </div>
+
+        <div class="compare-cards">
+          <article id="planSeparateCard" class="plan-card">
+            <div class="plan-head">
+              <span class="plan-title">方案 A：年终奖单独计税</span>
+              <span id="planSeparateBadge" class="tag">月均找档</span>
+            </div>
+            <div class="plan-row"><span>年终奖月均折算 (÷12)</span><strong id="sepAvgMonth">¥ 0</strong></div>
+            <div class="plan-row"><span>适用税率 / 速算扣除</span><strong id="sepRateStr">3% / ¥0</strong></div>
+            <div class="plan-row"><span>年终奖应缴个税</span><strong id="sepBonusTax">¥ 0.00</strong></div>
+            <div class="plan-row"><span>年终奖税后实发</span><strong id="sepBonusNet">¥ 0.00</strong></div>
+            <div class="plan-row"><span>全年合并总个税（工资+奖金）</span><strong id="sepTotalTax">¥ 0.00</strong></div>
+          </article>
+
+          <article id="planMergedCard" class="plan-card">
+            <div class="plan-head">
+              <span class="plan-title">方案 B：并入当年综合所得</span>
+              <span id="planMergedBadge" class="tag">合并汇算</span>
+            </div>
+            <div class="plan-row"><span>并入后全年应纳税所得额</span><strong id="mrgTaxable">¥ 0</strong></div>
+            <div class="plan-row"><span>合并最高边际税率</span><strong id="mrgRateStr">3%</strong></div>
+            <div class="plan-row"><span>年终奖边际新增个税</span><strong id="mrgBonusTax">¥ 0.00</strong></div>
+            <div class="plan-row"><span>年终奖等价税后到手</span><strong id="mrgBonusNet">¥ 0.00</strong></div>
+            <div class="plan-row"><span>全年合并总个税（工资+奖金）</span><strong id="mrgTotalTax">¥ 0.00</strong></div>
+          </article>
+        </div>
+
+        <div class="curve-box">
+          <div class="card-kicker" style="margin-bottom:10px;">
+            <span>BLIND-SPOT CLIFF CHART · 单独计税 6 大「多发 1 元倒扣数千」断崖示意图</span>
+            <span id="blindspotLegend">红线标注当前年终奖位置</span>
+          </div>
+          <canvas id="bonusCurveCanvas" class="curve-canvas" width="960" height="250"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: True Hourly Rate X-Ray -->
+    <section id="panel-hourly" class="tab-panel">
+      <div class="split-2">
+        <div class="ts-card">
+          <div class="card-kicker">
+            <span>REAL TIME &amp; COST INPUT</span>
+            <span>X-RAY DIAGNOSTIC</span>
+          </div>
+
+          <div class="form-group">
+            <div class="form-head">
+              <label for="xrayTakeHomeInput">月均税后到手实发（元）</label>
+              <button id="syncTakeHomeBtn" class="chip-btn" type="button">同步 Tab 1</button>
+            </div>
+            <input id="xrayTakeHomeInput" class="ts-input num" type="number" min="0" step="200" value="11500">
+            <div style="margin-top:8px;">
+              <label class="privacy-toggle" style="font-weight:500;font-size:12.5px;color:var(--ts-soft);">
+                <input id="xrayIncludeFund" type="checkbox">
+                <span>将「双边公积金」计入月实际总收入（+<span id="xrayFundHint" class="mono">¥ 0</span>/月）</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-head">
+              <label for="xrayWorkDays">每月实际出勤天数</label>
+              <span id="xrayWorkDaysTag" class="form-val-tag num">21.75 天（标准双休）</span>
+            </div>
+            <input id="xrayWorkDays" class="ts-input num" type="number" min="1" max="31" step="0.25" value="21.75">
+            <div class="chip-row" id="workDaysPresets">
+              <button class="chip-btn is-active" type="button" data-days="21.75">21.75 双休</button>
+              <button class="chip-btn" type="button" data-days="24">24 大小周</button>
+              <button class="chip-btn" type="button" data-days="26">26 单休</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-head">
+              <label for="xrayDailyHours">每日在岗时长（含不可自由支配时间，小时）</label>
+              <span id="xrayDailyHoursTag" class="form-val-tag num">9.0 小时/天</span>
+            </div>
+            <input id="xrayDailyHours" class="light-range" type="range" min="6" max="14" step="0.5" value="9">
+          </div>
+
+          <div class="form-group">
+            <div class="form-head">
+              <label for="xrayCommuteHours">每日往返通勤总时长（小时）</label>
+              <span id="xrayCommuteTag" class="form-val-tag num">1.5 小时/天</span>
+            </div>
+            <input id="xrayCommuteHours" class="light-range" type="range" min="0" max="5" step="0.25" value="1.5">
+          </div>
+
+          <div class="form-group">
+            <div class="form-head">
+              <label for="xrayOvertimeWeek">每周平均无偿加班时长（小时）</label>
+              <span id="xrayOvertimeTag" class="form-val-tag num">5.0 小时/周</span>
+            </div>
+            <input id="xrayOvertimeWeek" class="light-range" type="range" min="0" max="35" step="1" value="5">
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <div class="form-head">
+              <label for="xrayMonthlyCost">每月通勤 + 工作餐刚性成本（元）</label>
+              <span id="xrayCostTag" class="form-val-tag num">¥ 1,200/月</span>
+            </div>
+            <input id="xrayMonthlyCost" class="ts-input num" type="number" min="0" max="20000" step="100" value="1200">
+          </div>
+        </div>
+
+        <div>
+          <div class="xray-hero">
+            <div class="kpi-hero-label">
+              <span>REAL HOURLY WAGE X-RAY · 真实时薪照妖镜</span>
+              <span id="xrayShrinkTag" class="mono">时薪缩水 --%</span>
+            </div>
+            <div class="xray-compare-row">
+              <div>
+                <div style="font-size:12px;color:rgba(246,244,239,0.68);">真实净时薪（扣通勤/加班/硬支出）</div>
+                <div id="xrayRealHourly" class="xray-big is-real num">¥ 0.0 /时</div>
+              </div>
+              <div>
+                <div style="font-size:12px;color:rgba(246,244,239,0.68);">名义标准时薪（按 174 小时）</div>
+                <div id="xrayNominalHourly" class="xray-big num">¥ 0.0 /时</div>
+              </div>
+            </div>
+            <div class="grade-strip">
+              <span id="xrayGradeBadge" class="grade-badge">体面稳健级</span>
+              <span id="xrayVerdictLine" style="font-size:13px;color:rgba(246,244,239,0.84);">正在核算时间性价比…</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid-4">
+            <div class="kpi-box">
+              <div class="kpi-box-label">每月实际被工作占据总时长</div>
+              <div id="xrayTotalHoursVal" class="kpi-box-val num">0 小时</div>
+              <div id="xrayExtraDaysNote" class="kpi-box-note">其中通勤+加班占 0 小时</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-box-label">扣除上班成本后净结余</div>
+              <div id="xrayNetAfterCost" class="kpi-box-val is-sage num">¥ 0</div>
+              <div id="xrayDailyNetNote" class="kpi-box-note">折合日薪 ¥ 0 / 天</div>
+            </div>
+          </div>
+
+          <div class="ts-card" style="padding:18px;margin-bottom:0;">
+            <div class="card-kicker" style="margin-bottom:12px;">
+              <span>PURCHASING POWER TRANSLATOR · 时薪物价换算尺</span>
+              <span>1 小时真实劳动等价于</span>
+            </div>
+            <div class="scale-list">
+              <div class="scale-card">
+                <div class="scale-title">9.9 元咖啡（杯/时）</div>
+                <div id="scaleCoffee" class="scale-val num">0.0 杯</div>
+              </div>
+              <div class="scale-card">
+                <div class="scale-title">35 元工作餐（顿/时）</div>
+                <div id="scaleMeal" class="scale-val num">0.0 顿</div>
+              </div>
+              <div class="scale-card">
+                <div class="scale-title">换 1 顿 260 元大餐需打工</div>
+                <div id="scaleFeast" class="scale-val num">0.0 小时</div>
+              </div>
+            </div>
+
+            <div class="privacy-bar">
+              <label class="privacy-toggle">
+                <input id="cardPrivacyCheck" type="checkbox">
+                <span>导出报告卡开启「隐私脱敏」（隐藏月薪与年终奖具体数额，仅保留时薪/省税/评级）</span>
+              </label>
+              <button id="bottomExportBtn" class="btn btn-primary btn-sm" type="button">生成 3:4 体检报告卡 PNG</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PNG Export Modal -->
+  <div id="exportModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="export-dialog">
+      <div class="export-dialog-head">
+        <h2 id="exportModalTitle" class="export-dialog-title">2026 薪资体检报告卡 (3:4 PNG)</h2>
+        <button id="closeModalBtn" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="exportPreviewImg" class="export-preview-img" alt="2026 薪资体检报告卡 PNG">
+      </div>
+      <div class="export-dialog-foot">
+        <label class="privacy-toggle" style="font-size:12px;">
+          <input id="modalPrivacyCheck" type="checkbox">
+          <span>隐私脱敏打码</span>
+        </label>
+        <button id="downloadPngBtn" class="btn btn-primary btn-sm" type="button">保存 3:4 高清 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         2026 China Personal Income Tax Pure Math Engine
+         ===================================================================== */
+
+      var ANNUAL_BRACKETS = [
+        { max: 36000, rate: 0.03, qd: 0 },
+        { max: 144000, rate: 0.10, qd: 2520 },
+        { max: 300000, rate: 0.20, qd: 16920 },
+        { max: 420000, rate: 0.25, qd: 31920 },
+        { max: 660000, rate: 0.30, qd: 52920 },
+        { max: 960000, rate: 0.35, qd: 85920 },
+        { max: Infinity, rate: 0.45, qd: 181920 }
+      ];
+
+      var BONUS_MONTHLY_BRACKETS = [
+        { max: 3000, rate: 0.03, qd: 0 },
+        { max: 12000, rate: 0.10, qd: 210 },
+        { max: 25000, rate: 0.20, qd: 1410 },
+        { max: 35000, rate: 0.25, qd: 2660 },
+        { max: 55000, rate: 0.30, qd: 4410 },
+        { max: 80000, rate: 0.35, qd: 7160 },
+        { max: Infinity, rate: 0.45, qd: 15160 }
+      ];
+
+      var BONUS_BLIND_SPOTS = [
+        { threshold: 36000, maxTrap: 38566.67, label: "3.6万 临界盲区" },
+        { threshold: 144000, maxTrap: 160500.00, label: "14.4万 临界盲区" },
+        { threshold: 300000, maxTrap: 318333.33, label: "30万 临界盲区" },
+        { threshold: 420000, maxTrap: 447500.00, label: "42万 临界盲区" },
+        { threshold: 660000, maxTrap: 706538.46, label: "66万 临界盲区" },
+        { threshold: 960000, maxTrap: 1120000.00, label: "96万 临界盲区" }
+      ];
+
+      function round2(v) {
+        return Math.round((v + Number.EPSILON) * 100) / 100;
+      }
+
+      function calcAnnualTax(taxable) {
+        var t = Math.max(0, taxable);
+        for (var i = 0; i < ANNUAL_BRACKETS.length; i++) {
+          var b = ANNUAL_BRACKETS[i];
+          if (t <= b.max) {
+            return {
+              tax: round2(Math.max(0, t * b.rate - b.qd)),
+              rate: b.rate,
+              qd: b.qd
+            };
+          }
+        }
+        return { tax: 0, rate: 0.03, qd: 0 };
+      }
+
+      function calcBonusSeparateTax(bonus) {
+        var b = Math.max(0, bonus);
+        if (b === 0) return { tax: 0, net: 0, avgMonthly: 0, rate: 0.03, qd: 0 };
+        var avg = b / 12;
+        for (var i = 0; i < BONUS_MONTHLY_BRACKETS.length; i++) {
+          var br = BONUS_MONTHLY_BRACKETS[i];
+          if (avg <= br.max) {
+            var tax = round2(Math.max(0, b * br.rate - br.qd));
+            return {
+              tax: tax,
+              net: round2(b - tax),
+              avgMonthly: round2(avg),
+              rate: br.rate,
+              qd: br.qd
+            };
+          }
+        }
+        return { tax: 0, net: b, avgMonthly: round2(avg), rate: 0.03, qd: 0 };
+      }
+
+      function computeYearSalarySchedule(cfg) {
+        var gross = Math.max(0, cfg.grossMonthly);
+        var base = cfg.ssBase > 0 ? cfg.ssBase : gross;
+        var ssRate = (cfg.pensionPct + cfg.medicalPct + cfg.unempPct + cfg.fundPct) / 100;
+        var monthlySS = round2(base * ssRate);
+        var monthlyFundPersonal = round2(base * (cfg.fundPct / 100));
+        var monthlySpecial = Math.max(0, cfg.specialMonthly);
+
+        var months = [];
+        var prevCumTax = 0;
+        var prevRate = 0.03;
+        var totalNet = 0;
+        var totalTax = 0;
+
+        for (var m = 1; m <= 12; m++) {
+          var cumTaxable = (gross - 5000 - monthlySS - monthlySpecial) * m;
+          var info = calcAnnualTax(cumTaxable);
+          var monthTax = round2(Math.max(0, info.tax - prevCumTax));
+          var monthNet = round2(gross - monthlySS - monthTax);
+          var isJump = m > 1 && info.rate > prevRate && monthTax > 0;
+          prevCumTax = info.tax;
+          prevRate = info.rate;
+          totalNet = round2(totalNet + monthNet);
+          totalTax = round2(totalTax + monthTax);
+
+          months.push({
+            month: m,
+            gross: gross,
+            ss: monthlySS,
+            rate: info.rate,
+            tax: monthTax,
+            net: monthNet,
+            isJump: isJump
+          });
+        }
+
+        var rawAnnualTaxable = round2((gross - 5000 - monthlySS - monthlySpecial) * 12);
+        return {
+          grossMonthly: gross,
+          monthlySS: monthlySS,
+          annualGross: round2(gross * 12),
+          annualSS: round2(monthlySS * 12),
+          annualFundBoth: round2(monthlyFundPersonal * 2 * 12),
+          monthlyFundBoth: round2(monthlyFundPersonal * 2),
+          rawAnnualTaxable: rawAnnualTaxable,
+          annualTaxablePositive: Math.max(0, rawAnnualTaxable),
+          annualTax: totalTax,
+          annualNet: totalNet,
+          avgNetMonthly: round2(totalNet / 12),
+          maxRate: prevRate,
+          months: months
+        };
+      }
+
+      function compareBonusStrategies(bonus, rawAnnualSalaryTaxable) {
+        var b = Math.max(0, bonus);
+        var salaryOnlyInfo = calcAnnualTax(rawAnnualSalaryTaxable);
+        var sepInfo = calcBonusSeparateTax(b);
+        var sepTotalTax = round2(salaryOnlyInfo.tax + sepInfo.tax);
+
+        var mergedTaxable = Math.max(0, rawAnnualSalaryTaxable + b);
+        var mergedInfo = calcAnnualTax(mergedTaxable);
+        var mergedBonusMarginalTax = round2(Math.max(0, mergedInfo.tax - salaryOnlyInfo.tax));
+        var mergedBonusNet = round2(b - mergedBonusMarginalTax);
+        var mergedTotalTax = mergedInfo.tax;
+
+        var diff = round2(mergedTotalTax - sepTotalTax);
+        var winner = diff > 0.005 ? "separate" : diff < -0.005 ? "merged" : "tie";
+        var saving = round2(Math.abs(diff));
+
+        var blindSpot = null;
+        for (var i = 0; i < BONUS_BLIND_SPOTS.length; i++) {
+          var bs = BONUS_BLIND_SPOTS[i];
+          if (b > bs.threshold && b <= bs.maxTrap) {
+            var thrInfo = calcBonusSeparateTax(bs.threshold);
+            var netLoss = round2(thrInfo.net - sepInfo.net);
+            if (netLoss > 0) {
+              blindSpot = {
+                label: bs.label,
+                threshold: bs.threshold,
+                maxTrap: bs.maxTrap,
+                thresholdNet: thrInfo.net,
+                currentNet: sepInfo.net,
+                netLoss: netLoss,
+                extraTax: round2(sepInfo.tax - thrInfo.tax)
+              };
+            }
+            break;
+          }
+        }
+
+        return {
+          bonus: b,
+          salaryOnlyTax: salaryOnlyInfo.tax,
+          separate: {
+            avgMonthly: sepInfo.avgMonthly,
+            rate: sepInfo.rate,
+            qd: sepInfo.qd,
+            bonusTax: sepInfo.tax,
+            bonusNet: sepInfo.net,
+            totalTax: sepTotalTax
+          },
+          merged: {
+            taxable: mergedTaxable,
+            rate: mergedInfo.rate,
+            bonusTax: mergedBonusMarginalTax,
+            bonusNet: mergedBonusNet,
+            totalTax: mergedTotalTax
+          },
+          winner: winner,
+          saving: saving,
+          blindSpot: blindSpot
+        };
+      }
+
+      function computeRealHourly(params) {
+        var cash = Math.max(0, params.takeHome) + (params.includeFund ? Math.max(0, params.monthlyFundBoth) : 0);
+        var workDays = Math.max(1, params.workDays);
+        var dailyHours = Math.max(1, params.dailyHours);
+        var commuteHours = Math.max(0, params.commuteHours);
+        var overtimeMonthly = Math.max(0, params.overtimeWeek) * 4.33;
+        var monthlyCost = Math.max(0, params.monthlyCost);
+
+        var nominalHours = 21.75 * 8; // 174h legal standard
+        var nominalHourly = round2(cash / nominalHours);
+
+        var totalHours = round2(workDays * (dailyHours + commuteHours) + overtimeMonthly);
+        var netAfterCost = round2(Math.max(0, cash - monthlyCost));
+        var realHourly = totalHours > 0 ? round2(netAfterCost / totalHours) : 0;
+        var shrinkPct = nominalHourly > 0 ? round2(((nominalHourly - realHourly) / nominalHourly) * 100) : 0;
+        var extraHiddenHours = round2(workDays * commuteHours + overtimeMonthly);
+
+        var grade, verdict;
+        if (realHourly >= 150) {
+          grade = "神仙外企 / 顶配级";
+          verdict = "时间单价极高，单位小时产值跑赢绝大多数打工人。";
+        } else if (realHourly >= 85) {
+          grade = "体面稳健级";
+          verdict = "时薪健康，建议继续守住下班边界、压缩通勤损耗。";
+        } else if (realHourly >= 50) {
+          grade = "温水煮青蛙级";
+          verdict = "月薪看着尚可，但通勤与隐形加班正在悄悄稀释时薪。";
+        } else if (realHourly >= 30) {
+          grade = "福报高危预警";
+          verdict = "扣除硬支出与工时后性价比偏低，建议评估晋升或副业杠杆。";
+        } else {
+          grade = "建议立刻看机会";
+          verdict = "真实时薪接近兼职门槛，请优先保护身体与寻找跃迁窗口。";
+        }
+
+        return {
+          effectiveMonthlyIncome: cash,
+          nominalHourly: nominalHourly,
+          realHourly: realHourly,
+          shrinkPct: shrinkPct,
+          totalHours: totalHours,
+          extraHiddenHours: extraHiddenHours,
+          netAfterCost: netAfterCost,
+          dailyNet: round2(netAfterCost / workDays),
+          coffeePerHr: round2(realHourly / 9.9),
+          mealPerHr: round2(realHourly / 35),
+          hoursForFeast: realHourly > 0 ? round2(260 / realHourly) : 0,
+          grade: grade,
+          verdict: verdict
+        };
+      }
+
+      /* =====================================================================
+         Formatting & Privacy Helper
+         ===================================================================== */
+
+      function fmtMoney(v, decimals) {
+        var d = decimals === undefined ? 2 : decimals;
+        var neg = v < 0;
+        var s = Math.abs(v).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return (neg ? "-¥ " : "¥ ") + s;
+      }
+
+      function maskMoney(v, isPrivate) {
+        if (!isPrivate) return fmtMoney(v, 0);
+        var abs = Math.round(Math.abs(v));
+        if (abs < 1000) return "¥ ***";
+        var s = String(abs);
+        return "¥ " + s.charAt(0) + "*," + "***";
+      }
+
+      /* =====================================================================
+         State & DOM Wiring
+         ===================================================================== */
+
+      var state = {
+        grossMonthly: 15000,
+        ssBase: 0,
+        pensionPct: 8,
+        medicalPct: 2,
+        unempPct: 0.5,
+        fundPct: 10,
+        deducts: {
+          rent1500: true,
+          loan1000: false,
+          elder3000: false,
+          elder1500: false,
+          child2000: false,
+          edu400: false
+        },
+        bonus: 36000,
+        manualAnnualTaxable: null,
+        xrayTakeHomeManual: null,
+        xrayIncludeFund: false,
+        workDays: 21.75,
+        dailyHours: 9,
+        commuteHours: 1.5,
+        overtimeWeek: 5,
+        monthlyCost: 1200,
+        privacyBlur: false
+      };
+
+      var DEDUCT_AMOUNTS = {
+        rent1500: 1500,
+        loan1000: 1000,
+        elder3000: 3000,
+        elder1500: 1500,
+        child2000: 2000,
+        edu400: 400
+      };
+
+      function getSpecialDeductMonthly() {
+        var sum = 0;
+        Object.keys(state.deducts).forEach(function (k) {
+          if (state.deducts[k]) sum += DEDUCT_AMOUNTS[k];
+        });
+        return sum;
+      }
+
+      // Tabs
+      var tabBtns = document.querySelectorAll(".tab-btn");
+      var tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-tab");
+          tabBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          tabPanels.forEach(function (p) { p.classList.toggle("is-active", p.id === "panel-" + target); });
+          if (target === "bonus") renderBonusChart();
+        });
+      });
+
+      // DOM elements
+      var grossSalaryInput = document.getElementById("grossSalaryInput");
+      var grossSalaryRange = document.getElementById("grossSalaryRange");
+      var grossSalaryLabel = document.getElementById("grossSalaryLabel");
+      var ssBaseInput = document.getElementById("ssBaseInput");
+      var ssMonthlyTotalTag = document.getElementById("ssMonthlyTotalTag");
+      var ratePension = document.getElementById("ratePension");
+      var rateMedical = document.getElementById("rateMedical");
+      var rateUnemp = document.getElementById("rateUnemp");
+      var rateFund = document.getElementById("rateFund");
+      var specialDeductTag = document.getElementById("specialDeductTag");
+
+      var bonusAmountInput = document.getElementById("bonusAmountInput");
+      var bonusAmountLabel = document.getElementById("bonusAmountLabel");
+      var annualTaxableSyncInput = document.getElementById("annualTaxableSyncInput");
+
+      var xrayTakeHomeInput = document.getElementById("xrayTakeHomeInput");
+      var xrayIncludeFund = document.getElementById("xrayIncludeFund");
+      var xrayFundHint = document.getElementById("xrayFundHint");
+      var xrayWorkDays = document.getElementById("xrayWorkDays");
+      var xrayDailyHours = document.getElementById("xrayDailyHours");
+      var xrayCommuteHours = document.getElementById("xrayCommuteHours");
+      var xrayOvertimeWeek = document.getElementById("xrayOvertimeWeek");
+      var xrayMonthlyCost = document.getElementById("xrayMonthlyCost");
+
+      var topPrivacyCheck = document.getElementById("topPrivacyCheck");
+      var cardPrivacyCheck = document.getElementById("cardPrivacyCheck");
+      var modalPrivacyCheck = document.getElementById("modalPrivacyCheck");
+      var exportModal = document.getElementById("exportModal");
+      var exportPreviewImg = document.getElementById("exportPreviewImg");
+      var latestPngUrl = "";
+
+      var lastSalaryRes = null;
+      var lastBonusRes = null;
+      var lastHourlyRes = null;
+
+      function syncPrivacyChecks(val) {
+        state.privacyBlur = val;
+        topPrivacyCheck.checked = val;
+        cardPrivacyCheck.checked = val;
+        modalPrivacyCheck.checked = val;
+        if (exportModal.classList.contains("is-open")) {
+          exportPreviewImg.src = renderReportCardPng();
+        }
+      }
+
+      topPrivacyCheck.addEventListener("change", function () { syncPrivacyChecks(topPrivacyCheck.checked); });
+      cardPrivacyCheck.addEventListener("change", function () { syncPrivacyChecks(cardPrivacyCheck.checked); });
+      modalPrivacyCheck.addEventListener("change", function () { syncPrivacyChecks(modalPrivacyCheck.checked); });
+
+      function renderAll() {
+        var specialMonthly = getSpecialDeductMonthly();
+        specialDeductTag.textContent = fmtMoney(specialMonthly, 0) + "/月";
+
+        var salRes = computeYearSalarySchedule({
+          grossMonthly: state.grossMonthly,
+          ssBase: state.ssBase,
+          pensionPct: state.pensionPct,
+          medicalPct: state.medicalPct,
+          unempPct: state.unempPct,
+          fundPct: state.fundPct,
+          specialMonthly: specialMonthly
+        });
+        lastSalaryRes = salRes;
+
+        grossSalaryLabel.textContent = fmtMoney(state.grossMonthly, 0);
+        ssMonthlyTotalTag.textContent = "个人 " + fmtMoney(salRes.monthlySS, 0) + "/月";
+
+        var effRate = salRes.annualGross > 0 ? (salRes.annualTax / salRes.annualGross) * 100 : 0;
+        document.getElementById("effectiveTaxRateTag").textContent = "综合个税率 " + effRate.toFixed(2) + "%";
+        document.getElementById("avgNetMonthlyVal").textContent = fmtMoney(salRes.avgNetMonthly, 2);
+        document.getElementById("annualNetVal").textContent = "全年税后：" + fmtMoney(salRes.annualNet, 0);
+        document.getElementById("annualTaxVal").textContent = "全年个税：" + fmtMoney(salRes.annualTax, 0);
+        document.getElementById("annualFundBothVal").textContent = "双边公积金入账：" + fmtMoney(salRes.annualFundBoth, 0) + "/年";
+
+        document.getElementById("kpiAnnualGross").textContent = fmtMoney(salRes.annualGross, 0);
+        document.getElementById("kpiAnnualSS").textContent = fmtMoney(salRes.annualSS, 0);
+        document.getElementById("kpiMonthlySSNote").textContent = "每月扣除 " + fmtMoney(salRes.monthlySS, 2);
+        document.getElementById("kpiTaxableIncome").textContent = fmtMoney(salRes.annualTaxablePositive, 0);
+        document.getElementById("kpiMaxBracketNote").textContent = "最高适用边际税率 " + Math.round(salRes.maxRate * 100) + "%";
+
+        var swing = round2(salRes.months[0].net - salRes.months[11].net);
+        document.getElementById("kpiMonthSwing").textContent = fmtMoney(swing, 2);
+
+        var rowsHtml = "";
+        salRes.months.forEach(function (m) {
+          var cls = m.isJump ? ' class="is-jump"' : "";
+          var badge = m.isJump ? '<span class="jump-badge">跳档</span>' : "";
+          rowsHtml +=
+            "<tr" + cls + ">" +
+            "<td>" + m.month + " 月" + badge + "</td>" +
+            "<td>" + fmtMoney(m.gross, 0) + "</td>" +
+            "<td>" + fmtMoney(m.ss, 2) + "</td>" +
+            "<td>" + Math.round(m.rate * 100) + "%</td>" +
+            "<td>" + fmtMoney(m.tax, 2) + "</td>" +
+            '<td style="font-weight:700;">' + fmtMoney(m.net, 2) + "</td>" +
+            "</tr>";
+        });
+        document.getElementById("monthTableBody").innerHTML = rowsHtml;
+
+        // Tab 2: Bonus Comparator
+        var taxableForBonus = state.manualAnnualTaxable !== null ? state.manualAnnualTaxable : salRes.rawAnnualTaxable;
+        if (state.manualAnnualTaxable === null) {
+          annualTaxableSyncInput.value = String(Math.round(taxableForBonus));
+        }
+        bonusAmountLabel.textContent = fmtMoney(state.bonus, 0);
+
+        var bonusRes = compareBonusStrategies(state.bonus, taxableForBonus);
+        lastBonusRes = bonusRes;
+
+        var winnerBanner = document.getElementById("winnerBanner");
+        winnerBanner.classList.toggle("is-tie", bonusRes.winner === "tie");
+        document.getElementById("winnerTitle").textContent =
+          bonusRes.winner === "separate"
+            ? "推荐选择：方案 A · 年终奖单独计税"
+            : bonusRes.winner === "merged"
+            ? "推荐选择：方案 B · 并入当年综合所得"
+            : "两种方案个税完全一致";
+        document.getElementById("winnerDesc").textContent =
+          bonusRes.winner === "tie"
+            ? "当前薪资与奖金组合下，两种方式纳税总额相同。"
+            : "在次年 3–6 月个税 APP 年度汇算时可直接一键切换最优方式。";
+        document.getElementById("winnerSavingVal").textContent = fmtMoney(bonusRes.saving, 2);
+
+        document.getElementById("planSeparateCard").classList.toggle("is-winner", bonusRes.winner === "separate");
+        document.getElementById("planMergedCard").classList.toggle("is-winner", bonusRes.winner === "merged");
+        document.getElementById("planSeparateBadge").textContent = bonusRes.winner === "separate" ? "省税推荐" : "月均找档";
+        document.getElementById("planMergedBadge").textContent = bonusRes.winner === "merged" ? "省税推荐" : "合并汇算";
+
+        document.getElementById("sepAvgMonth").textContent = fmtMoney(bonusRes.separate.avgMonthly, 2);
+        document.getElementById("sepRateStr").textContent = Math.round(bonusRes.separate.rate * 100) + "% / ¥" + bonusRes.separate.qd;
+        document.getElementById("sepBonusTax").textContent = fmtMoney(bonusRes.separate.bonusTax, 2);
+        document.getElementById("sepBonusNet").textContent = fmtMoney(bonusRes.separate.bonusNet, 2);
+        document.getElementById("sepTotalTax").textContent = fmtMoney(bonusRes.separate.totalTax, 2);
+
+        document.getElementById("mrgTaxable").textContent = fmtMoney(bonusRes.merged.taxable, 0);
+        document.getElementById("mrgRateStr").textContent = Math.round(bonusRes.merged.rate * 100) + "%";
+        document.getElementById("mrgBonusTax").textContent = fmtMoney(bonusRes.merged.bonusTax, 2);
+        document.getElementById("mrgBonusNet").textContent = fmtMoney(bonusRes.merged.bonusNet, 2);
+        document.getElementById("mrgTotalTax").textContent = fmtMoney(bonusRes.merged.totalTax, 2);
+
+        var bsAlert = document.getElementById("blindspotAlert");
+        if (bonusRes.blindSpot) {
+          var bs = bonusRes.blindSpot;
+          bsAlert.classList.add("is-visible");
+          document.getElementById("blindspotHead").textContent =
+            "命中「" + bs.label + "」预警！（¥" + bs.threshold.toLocaleString() + " ~ ¥" + bs.maxTrap.toLocaleString() + "）";
+          document.getElementById("blindspotBody").textContent =
+            "按单独计税：当前发放 " + fmtMoney(state.bonus, 0) + " 税后仅到手 " + fmtMoney(bs.currentNet, 2) +
+            "；反而比只发 " + fmtMoney(bs.threshold, 0) + "（税后 " + fmtMoney(bs.thresholdNet, 2) +
+            "）少拿 " + fmtMoney(bs.netLoss, 2) + "！建议与 HR 协商将超出部分折入月薪、递延发放，或改选并入综合所得。";
+        } else {
+          bsAlert.classList.remove("is-visible");
+        }
+
+        renderBonusChart();
+
+        // Tab 3: True Hourly Rate X-Ray
+        var effectiveTakeHome = state.xrayTakeHomeManual !== null ? state.xrayTakeHomeManual : salRes.avgNetMonthly;
+        if (state.xrayTakeHomeManual === null) {
+          xrayTakeHomeInput.value = String(Math.round(effectiveTakeHome));
+        }
+        xrayFundHint.textContent = fmtMoney(salRes.monthlyFundBoth, 0);
+
+        document.getElementById("xrayWorkDaysTag").textContent = state.workDays + " 天/月";
+        document.getElementById("xrayDailyHoursTag").textContent = state.dailyHours.toFixed(1) + " 小时/天";
+        document.getElementById("xrayCommuteTag").textContent = state.commuteHours.toFixed(2) + " 小时/天";
+        document.getElementById("xrayOvertimeTag").textContent = state.overtimeWeek + " 小时/周";
+        document.getElementById("xrayCostTag").textContent = fmtMoney(state.monthlyCost, 0) + "/月";
+
+        var hRes = computeRealHourly({
+          takeHome: effectiveTakeHome,
+          includeFund: state.xrayIncludeFund,
+          monthlyFundBoth: salRes.monthlyFundBoth,
+          workDays: state.workDays,
+          dailyHours: state.dailyHours,
+          commuteHours: state.commuteHours,
+          overtimeWeek: state.overtimeWeek,
+          monthlyCost: state.monthlyCost
+        });
+        lastHourlyRes = hRes;
+
+        document.getElementById("xrayRealHourly").textContent = "¥ " + hRes.realHourly.toFixed(1) + " /时";
+        document.getElementById("xrayNominalHourly").textContent = "¥ " + hRes.nominalHourly.toFixed(1) + " /时";
+        document.getElementById("xrayShrinkTag").textContent = "真实时薪缩水 " + (hRes.shrinkPct >= 0 ? "-" : "+") + Math.abs(hRes.shrinkPct).toFixed(1) + "%";
+        document.getElementById("xrayGradeBadge").textContent = hRes.grade;
+        document.getElementById("xrayVerdictLine").textContent = hRes.verdict;
+
+        document.getElementById("xrayTotalHoursVal").textContent = hRes.totalHours.toFixed(0) + " 小时";
+        document.getElementById("xrayExtraDaysNote").textContent =
+          "其中通勤+加班吞噬 " + hRes.extraHiddenHours.toFixed(0) + " 小时（约多上 " + (hRes.extraHiddenHours / 8).toFixed(1) + " 天班）";
+        document.getElementById("xrayNetAfterCost").textContent = fmtMoney(hRes.netAfterCost, 0);
+        document.getElementById("xrayDailyNetNote").textContent = "折合有效日薪 " + fmtMoney(hRes.dailyNet, 0) + " / 天";
+
+        document.getElementById("scaleCoffee").textContent = hRes.coffeePerHr.toFixed(1) + " 杯";
+        document.getElementById("scaleMeal").textContent = hRes.mealPerHr.toFixed(1) + " 顿";
+        document.getElementById("scaleFeast").textContent = hRes.hoursForFeast.toFixed(1) + " 小时";
+      }
+
+      /* =====================================================================
+         Bonus Blind-Spot Cliff Canvas Chart
+         ===================================================================== */
+
+      function renderBonusChart() {
+        var canvas = document.getElementById("bonusCurveCanvas");
+        if (!canvas) return;
+        var ctx = canvas.getContext("2d");
+        var W = canvas.width;
+        var H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        ctx.fillStyle = "#FCFBF8";
+        ctx.fillRect(0, 0, W, H);
+
+        var padL = 62, padR = 26, padT = 26, padB = 38;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+        var maxX = Math.max(200000, Math.min(1200000, Math.ceil((state.bonus * 1.45) / 50000) * 50000));
+        var maxY = calcBonusSeparateTax(maxX).net * 1.08 || 100000;
+
+        // Grid
+        ctx.strokeStyle = "rgba(27,26,24,0.08)";
+        ctx.lineWidth = 1;
+        for (var g = 0; g <= 4; g++) {
+          var gy = padT + (plotH * g) / 4;
+          ctx.beginPath();
+          ctx.moveTo(padL, gy);
+          ctx.lineTo(W - padR, gy);
+          ctx.stroke();
+
+          var yVal = Math.round(((4 - g) / 4) * maxY / 10000);
+          ctx.fillStyle = "#868077";
+          ctx.font = '11px "SF Mono", Consolas, monospace';
+          ctx.textAlign = "right";
+          ctx.fillText(yVal + "万", padL - 8, gy + 4);
+        }
+
+        // Shade blind spot regions in soft vermilion
+        BONUS_BLIND_SPOTS.forEach(function (bs) {
+          if (bs.threshold > maxX) return;
+          var x1 = padL + (bs.threshold / maxX) * plotW;
+          var x2 = padL + (Math.min(bs.maxTrap, maxX) / maxX) * plotW;
+          ctx.fillStyle = "rgba(185, 56, 44, 0.14)";
+          ctx.fillRect(x1, padT, Math.max(3, x2 - x1), plotH);
+        });
+
+        // Net payout curve
+        ctx.strokeStyle = "#1B1A18";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        var steps = 320;
+        for (var i = 0; i <= steps; i++) {
+          var xVal = (i / steps) * maxX;
+          var yNet = calcBonusSeparateTax(xVal).net;
+          var px = padL + (xVal / maxX) * plotW;
+          var py = padT + plotH - (yNet / maxY) * plotH;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // X ticks
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#868077";
+        ctx.font = '11px "SF Mono", Consolas, monospace';
+        for (var t = 0; t <= 4; t++) {
+          var xv = Math.round((t / 4) * maxX / 10000);
+          var tx = padL + (t / 4) * plotW;
+          ctx.fillText(xv + "万", tx, H - 14);
+        }
+
+        // Current bonus marker
+        if (state.bonus <= maxX) {
+          var curX = padL + (state.bonus / maxX) * plotW;
+          var curNet = calcBonusSeparateTax(state.bonus).net;
+          var curY = padT + plotH - (curNet / maxY) * plotH;
+
+          ctx.strokeStyle = "#C45B32";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(curX, padT);
+          ctx.lineTo(curX, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#C45B32";
+          ctx.beginPath();
+          ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.textAlign = "left";
+      }
+
+      /* =====================================================================
+         Input Event Listeners
+         ===================================================================== */
+
+      grossSalaryInput.addEventListener("input", function () {
+        state.grossMonthly = Math.max(0, parseFloat(grossSalaryInput.value) || 0);
+        grossSalaryRange.value = String(Math.min(60000, Math.max(3000, state.grossMonthly)));
+        state.manualAnnualTaxable = null;
+        state.xrayTakeHomeManual = null;
+        renderAll();
+      });
+
+      grossSalaryRange.addEventListener("input", function () {
+        state.grossMonthly = parseFloat(grossSalaryRange.value) || 0;
+        grossSalaryInput.value = String(state.grossMonthly);
+        state.manualAnnualTaxable = null;
+        state.xrayTakeHomeManual = null;
+        renderAll();
+      });
+
+      document.getElementById("salaryPresets").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-sal]");
+        if (!btn) return;
+        state.grossMonthly = Number(btn.getAttribute("data-sal"));
+        grossSalaryInput.value = String(state.grossMonthly);
+        grossSalaryRange.value = String(Math.min(60000, state.grossMonthly));
+        document.querySelectorAll("#salaryPresets .chip-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        state.manualAnnualTaxable = null;
+        state.xrayTakeHomeManual = null;
+        renderAll();
+      });
+
+      ssBaseInput.addEventListener("input", function () {
+        state.ssBase = Math.max(0, parseFloat(ssBaseInput.value) || 0);
+        state.manualAnnualTaxable = null;
+        state.xrayTakeHomeManual = null;
+        renderAll();
+      });
+
+      [ratePension, rateMedical, rateUnemp, rateFund].forEach(function (el) {
+        el.addEventListener("input", function () {
+          state.pensionPct = Math.max(0, parseFloat(ratePension.value) || 0);
+          state.medicalPct = Math.max(0, parseFloat(rateMedical.value) || 0);
+          state.unempPct = Math.max(0, parseFloat(rateUnemp.value) || 0);
+          state.fundPct = Math.max(0, parseFloat(rateFund.value) || 0);
+          state.manualAnnualTaxable = null;
+          state.xrayTakeHomeManual = null;
+          renderAll();
+        });
+      });
+
+      document.getElementById("fundPresets").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-fund]");
+        if (!btn) return;
+        state.fundPct = Number(btn.getAttribute("data-fund"));
+        rateFund.value = String(state.fundPct);
+        document.querySelectorAll("#fundPresets .chip-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        state.manualAnnualTaxable = null;
+        state.xrayTakeHomeManual = null;
+        renderAll();
+      });
+
+      document.getElementById("deductGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-deduct]");
+        if (!btn) return;
+        var key = btn.getAttribute("data-deduct");
+        var next = !state.deducts[key];
+        // Mutual exclusions: rent vs loan, elder3000 vs elder1500
+        if (next && key === "rent1500") state.deducts.loan1000 = false;
+        if (next && key === "loan1000") state.deducts.rent1500 = false;
+        if (next && key === "elder3000") state.deducts.elder1500 = false;
+        if (next && key === "elder1500") state.deducts.elder3000 = false;
+        state.deducts[key] = next;
+
+        document.querySelectorAll("#deductGrid .deduct-chip").forEach(function (el) {
+          el.classList.toggle("is-active", !!state.deducts[el.getAttribute("data-deduct")]);
+        });
+        state.manualAnnualTaxable = null;
+        state.xrayTakeHomeManual = null;
+        renderAll();
+      });
+
+      bonusAmountInput.addEventListener("input", function () {
+        state.bonus = Math.max(0, parseFloat(bonusAmountInput.value) || 0);
+        renderAll();
+      });
+
+      document.getElementById("bonusPresets").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-bonus]");
+        if (!btn) return;
+        state.bonus = Number(btn.getAttribute("data-bonus"));
+        bonusAmountInput.value = String(state.bonus);
+        document.querySelectorAll("#bonusPresets .chip-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        renderAll();
+      });
+
+      annualTaxableSyncInput.addEventListener("input", function () {
+        var v = parseFloat(annualTaxableSyncInput.value);
+        state.manualAnnualTaxable = isNaN(v) ? 0 : v;
+        renderAll();
+      });
+
+      document.getElementById("resyncSalaryBtn").addEventListener("click", function () {
+        state.manualAnnualTaxable = null;
+        renderAll();
+      });
+
+      xrayTakeHomeInput.addEventListener("input", function () {
+        state.xrayTakeHomeManual = Math.max(0, parseFloat(xrayTakeHomeInput.value) || 0);
+        renderAll();
+      });
+
+      document.getElementById("syncTakeHomeBtn").addEventListener("click", function () {
+        state.xrayTakeHomeManual = null;
+        renderAll();
+      });
+
+      xrayIncludeFund.addEventListener("change", function () {
+        state.xrayIncludeFund = xrayIncludeFund.checked;
+        renderAll();
+      });
+
+      xrayWorkDays.addEventListener("input", function () {
+        state.workDays = Math.max(1, Math.min(31, parseFloat(xrayWorkDays.value) || 21.75));
+        renderAll();
+      });
+
+      document.getElementById("workDaysPresets").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-days]");
+        if (!btn) return;
+        state.workDays = Number(btn.getAttribute("data-days"));
+        xrayWorkDays.value = String(state.workDays);
+        document.querySelectorAll("#workDaysPresets .chip-btn").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        renderAll();
+      });
+
+      xrayDailyHours.addEventListener("input", function () {
+        state.dailyHours = parseFloat(xrayDailyHours.value) || 9;
+        renderAll();
+      });
+
+      xrayCommuteHours.addEventListener("input", function () {
+        state.commuteHours = parseFloat(xrayCommuteHours.value) || 0;
+        renderAll();
+      });
+
+      xrayOvertimeWeek.addEventListener("input", function () {
+        state.overtimeWeek = parseFloat(xrayOvertimeWeek.value) || 0;
+        renderAll();
+      });
+
+      xrayMonthlyCost.addEventListener("input", function () {
+        state.monthlyCost = Math.max(0, parseFloat(xrayMonthlyCost.value) || 0);
+        renderAll();
+      });
+
+      /* =====================================================================
+         3:4 Salary Diagnostic Report Card PNG (900 x 1200) with Privacy Mask
+         ===================================================================== */
+
+      function renderReportCardPng() {
+        var W = 900;
+        var H = 1200;
+        var oc = document.createElement("canvas");
+        oc.width = W;
+        oc.height = H;
+        var c = oc.getContext("2d");
+
+        var priv = state.privacyBlur;
+        var sal = lastSalaryRes;
+        var bon = lastBonusRes;
+        var hr = lastHourlyRes;
+
+        c.fillStyle = "#F5F2EB";
+        c.fillRect(0, 0, W, H);
+
+        var pad = 48;
+        var left = pad + 34;
+        var right = W - pad - 34;
+        var innerW = right - left;
+
+        c.fillStyle = "#FCFBF8";
+        c.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+        c.strokeStyle = "rgba(27,26,24,0.14)";
+        c.lineWidth = 1.5;
+        c.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        c.fillStyle = "#1B1A18";
+        c.fillRect(pad, pad, W - pad * 2, 10);
+
+        var y = pad + 56;
+        c.fillStyle = "#868077";
+        c.font = '600 14px "SF Mono", Consolas, monospace';
+        c.fillText("2026 WORKER COMPENSATION X-RAY REPORT", left, y);
+
+        c.textAlign = "right";
+        c.fillStyle = priv ? "#3D6B55" : "#C45B32";
+        c.fillText(priv ? "PRIVACY MASKED · 隐私已脱敏" : "FULL REPORT · 完整数据", right, y);
+        c.textAlign = "left";
+
+        y += 46;
+        c.fillStyle = "#1B1A18";
+        c.font = '700 36px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("2026 薪资与真实时薪体检报告", left, y);
+
+        y += 28;
+        c.strokeStyle = "rgba(27,26,24,0.12)";
+        c.beginPath();
+        c.moveTo(left, y);
+        c.lineTo(right, y);
+        c.stroke();
+
+        // Block 1: Dark Hero — Real Hourly Wage
+        y += 24;
+        c.fillStyle = "#1B1A18";
+        c.fillRect(left, y, innerW, 240);
+
+        c.fillStyle = "rgba(246,244,239,0.72)";
+        c.font = '600 15px "SF Mono", Consolas, monospace';
+        c.fillText("01 / 真实净时薪照妖镜（扣通勤 · 扣加班 · 扣工作支出）", left + 28, y + 40);
+
+        var hourlyText = "¥ " + hr.realHourly.toFixed(1);
+        c.fillStyle = "#E8835B";
+        c.font = '700 68px "SF Mono", Consolas, monospace';
+        var hourlyW = c.measureText(hourlyText).width;
+        c.fillText(hourlyText, left + 28, y + 128);
+        c.fillStyle = "rgba(246,244,239,0.72)";
+        c.font = '500 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("/ 小时", left + 28 + hourlyW + 14, y + 125);
+
+        // Right metric inside dark box
+        c.textAlign = "right";
+        c.fillStyle = "rgba(246,244,239,0.68)";
+        c.font = '15px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("名义时薪 ¥" + hr.nominalHourly.toFixed(1) + "/时", right - 28, y + 86);
+        c.fillStyle = "#F5B092";
+        c.font = '700 22px "SF Mono", Consolas, monospace';
+        c.fillText("缩水 " + (hr.shrinkPct >= 0 ? "-" : "+") + Math.abs(hr.shrinkPct).toFixed(1) + "%", right - 28, y + 122);
+        c.textAlign = "left";
+
+        // Verdict pill line
+        c.fillStyle = "rgba(255,255,255,0.09)";
+        c.fillRect(left + 28, y + 162, innerW - 56, 52);
+        c.fillStyle = "#F5B092";
+        c.font = '700 18px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("评级：" + hr.grade, left + 46, y + 194);
+        c.textAlign = "right";
+        c.fillStyle = "#F6F4EF";
+        c.font = '500 15px "SF Mono", Consolas, monospace';
+        c.fillText("月耗 " + hr.totalHours.toFixed(0) + "h · 隐形损耗 " + hr.extraHiddenHours.toFixed(0) + "h", right - 46, y + 194);
+        c.textAlign = "left";
+
+        // Block 2: Monthly Take-home & Tax Summary
+        y += 276;
+        c.fillStyle = "#868077";
+        c.font = '600 14px "SF Mono", Consolas, monospace';
+        c.fillText("02 / 2026 月薪税后与五险一金结构", left, y);
+
+        y += 18;
+        var boxW = (innerW - 20) / 2;
+        var effRate = sal.annualGross > 0 ? (sal.annualTax / sal.annualGross) * 100 : 0;
+        var stats = [
+          { k: "税前月薪", v: maskMoney(sal.grossMonthly, priv), sub: "公积金个人 " + state.fundPct + "%" },
+          { k: "月均税后到手", v: maskMoney(sal.avgNetMonthly, priv), sub: "全年实际税负率 " + effRate.toFixed(2) + "%" },
+          { k: "全年个人个税", v: maskMoney(sal.annualTax, priv), sub: "最高适用税率 " + Math.round(sal.maxRate * 100) + "%" },
+          { k: "全年双边公积金", v: maskMoney(sal.annualFundBoth, priv), sub: "隐形免税储蓄池" }
+        ];
+
+        stats.forEach(function (st, idx) {
+          var sx = left + (idx % 2) * (boxW + 20);
+          var sy = y + Math.floor(idx / 2) * 114;
+          c.fillStyle = "#F4F1EA";
+          c.fillRect(sx, sy, boxW, 98);
+          c.fillStyle = "#58544D";
+          c.font = '500 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.fillText(st.k, sx + 20, sy + 30);
+          c.fillStyle = "#1B1A18";
+          c.font = '700 28px "SF Mono", Consolas, monospace';
+          c.fillText(st.v, sx + 20, sy + 66);
+          c.fillStyle = "#868077";
+          c.font = '13px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.fillText(st.sub, sx + 20, sy + 88);
+        });
+
+        // Block 3: Annual Bonus Tax Strategy Winner
+        y += 256;
+        c.fillStyle = "#868077";
+        c.font = '600 14px "SF Mono", Consolas, monospace';
+        c.fillText("03 / 年终奖最优省税方案（单独计税 vs 并入综合所得）", left, y);
+
+        y += 18;
+        c.fillStyle = "#EDF4F0";
+        c.fillRect(left, y, innerW, 138);
+        c.strokeStyle = "rgba(61,107,85,0.35)";
+        c.strokeRect(left, y, innerW, 138);
+
+        c.fillStyle = "#3D6B55";
+        c.font = '700 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+        var recText = bon.winner === "separate"
+          ? "推荐：年终奖单独计税"
+          : bon.winner === "merged"
+          ? "推荐：并入当年综合所得"
+          : "两种计税方式税额一致";
+        c.fillText(recText, left + 24, y + 48);
+
+        c.fillStyle = "#58544D";
+        c.font = '16px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("年终奖基数：" + maskMoney(state.bonus, priv) + "   ·   专项附加扣除：¥" + getSpecialDeductMonthly() + "/月", left + 24, y + 84);
+        c.fillStyle = bon.blindSpot ? "#B9382C" : "#58544D";
+        c.fillText(
+          bon.blindSpot
+            ? "盲区提示：已触发「" + bon.blindSpot.label + "」，避坑可多到手 ¥" + bon.blindSpot.netLoss.toFixed(0)
+            : "盲区检测：安全，未落入 6 大年终奖倒挂盲区",
+          left + 24,
+          y + 114
+        );
+
+        c.textAlign = "right";
+        c.fillStyle = "#3D6B55";
+        c.font = '600 14px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("对比立省个税", right - 24, y + 40);
+        c.font = '700 32px "SF Mono", Consolas, monospace';
+        c.fillText(fmtMoney(bon.saving, 0), right - 24, y + 80);
+        c.textAlign = "left";
+
+        // Block 4: Purchasing Power Strip
+        y += 174;
+        c.fillStyle = "#F4F1EA";
+        c.fillRect(left, y, innerW, 74);
+        c.fillStyle = "#1B1A18";
+        c.font = '600 17px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText(
+          "1 小时真实劳动 = " + hr.coffeePerHr.toFixed(1) + " 杯咖啡  ·  " + hr.mealPerHr.toFixed(1) + " 顿工作餐  ·  吃顿大餐需 " + hr.hoursForFeast.toFixed(1) + " 小时",
+          left + 22,
+          y + 44
+        );
+
+        // Footer
+        var footY = H - pad - 34;
+        c.strokeStyle = "rgba(27,26,24,0.12)";
+        c.beginPath();
+        c.moveTo(left, footY - 26);
+        c.lineTo(right, footY - 26);
+        c.stroke();
+
+        var domainLabel = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+        c.fillStyle = "#58544D";
+        c.font = '600 16px "Songti SC", "Microsoft YaHei", serif';
+        c.fillText("2026 薪资税后与真实时薪体检卡", left, footY + 4);
+        c.textAlign = "right";
+        c.fillStyle = "#868077";
+        c.font = '14px "SF Mono", Consolas, monospace';
+        c.fillText(domainLabel + " · 3:4 CARD", right, footY + 4);
+        c.textAlign = "left";
+
+        latestPngUrl = oc.toDataURL("image/png");
+        return latestPngUrl;
+      }
+
+      function openExportModal() {
+        exportPreviewImg.src = renderReportCardPng();
+        exportModal.classList.add("is-open");
+      }
+
+      document.getElementById("topExportBtn").addEventListener("click", openExportModal);
+      document.getElementById("bottomExportBtn").addEventListener("click", openExportModal);
+      document.getElementById("closeModalBtn").addEventListener("click", function () {
+        exportModal.classList.remove("is-open");
+      });
+      exportModal.addEventListener("click", function (e) {
+        if (e.target === exportModal) exportModal.classList.remove("is-open");
+      });
+      document.getElementById("downloadPngBtn").addEventListener("click", function () {
+        if (!latestPngUrl) renderReportCardPng();
+        var a = document.createElement("a");
+        a.href = latestPngUrl;
+        a.download = state.privacyBlur ? "2026-salary-report-masked-3x4.png" : "2026-salary-report-3x4.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      // Init
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

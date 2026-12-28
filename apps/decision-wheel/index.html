@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纠结终结大转盘 · 博朗极简物理转盘 · XiaoShu Lab</title>
+  <meta name="description" content="瑞士博朗工业设计风格的物理惯性决策大转盘，支持指针拨钉力学与 WebAudio 机械拨片声效、五大日常纠结题库、自定义选项实时保存与今日决策签 PNG 导出。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --dw-bg: #E7E4DD;
+      --dw-chassis: #F6F4EE;
+      --dw-inset: #EAE6DD;
+      --dw-lcd-bg: #1B1C1E;
+      --dw-lcd-ink: #F5F2EA;
+      --dw-lcd-muted: #8E9096;
+      --dw-ink: #1B1A18;
+      --dw-secondary: #5B5750;
+      --dw-muted: #878178;
+      --dw-border: rgba(27, 26, 24, 0.11);
+      --dw-border-strong: rgba(27, 26, 24, 0.22);
+      --dw-orange: #D45526;
+      --dw-sage: #387556;
+      --dw-shadow: 0 2px 4px rgba(27, 26, 24, 0.05), 0 18px 44px rgba(27, 26, 24, 0.08);
+    }
+
+    body {
+      background: var(--dw-bg);
+      color: var(--dw-ink);
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .dw-topbar {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dw-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dw-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--dw-border-strong);
+      background: var(--dw-chassis);
+      color: var(--dw-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 170ms var(--ease-out);
+    }
+
+    .dw-pill:hover {
+      border-color: var(--dw-ink);
+    }
+
+    .dw-pill.is-accent {
+      background: var(--dw-orange);
+      border-color: var(--dw-orange);
+      color: #FAF7F2;
+    }
+
+    .dw-pill.is-accent:hover {
+      background: #BD481D;
+    }
+
+    .dw-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Main Container */
+    .dw-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 8px 24px 52px;
+    }
+
+    .braun-chassis {
+      background: var(--dw-chassis);
+      border: 1px solid var(--dw-border);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: var(--dw-shadow);
+    }
+
+    .dw-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--dw-border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .dw-title {
+      margin: 6px 0 4px;
+      font-size: clamp(24px, 3.2vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .dw-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--dw-secondary);
+    }
+
+    .dw-serial {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--dw-muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--dw-border);
+      background: var(--dw-inset);
+    }
+
+    /* Deck Presets Strip */
+    .deck-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .deck-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--dw-border-strong);
+      background: var(--dw-bg);
+      color: var(--dw-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .deck-btn:hover {
+      border-color: var(--dw-ink);
+      color: var(--dw-ink);
+    }
+
+    .deck-btn.is-active {
+      background: var(--dw-ink);
+      border-color: var(--dw-ink);
+      color: #F6F4EE;
+    }
+
+    /* Workspace Grid */
+    .dw-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Left: Physical Spinner Stage */
+    .wheel-stage {
+      background: var(--dw-inset);
+      border: 1px solid var(--dw-border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stage-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--dw-muted);
+      margin-bottom: 10px;
+    }
+
+    .wheel-canvas-wrap {
+      width: 100%;
+      max-width: 430px;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .spin-action-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .braun-spin-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      height: 44px;
+      padding: 0 28px;
+      border-radius: 11px;
+      border: 1px solid #B54319;
+      background: var(--dw-orange);
+      color: #FAF7F2;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: 0 2px 0 #9D3712, 0 8px 20px rgba(212, 85, 38, 0.22);
+      transition: transform 120ms var(--ease-out), background 160ms;
+    }
+
+    .braun-spin-btn:hover {
+      background: #C44A1D;
+    }
+
+    .braun-spin-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #9D3712;
+    }
+
+    .braun-spin-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .braun-sec-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: 1px solid var(--dw-border-strong);
+      background: var(--dw-chassis);
+      color: var(--dw-ink);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 150ms;
+    }
+
+    .braun-sec-btn:hover {
+      border-color: var(--dw-ink);
+    }
+
+    /* Right: LCD Result + Editor + History */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Braun Obsidian LCD Readout */
+    .lcd-screen {
+      background: var(--dw-lcd-bg);
+      color: var(--dw-lcd-ink);
+      border-radius: 16px;
+      padding: 20px 22px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .lcd-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      color: var(--dw-lcd-muted);
+      margin-bottom: 10px;
+    }
+
+    .lcd-led {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lcd-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4E9E75;
+    }
+
+    .lcd-dot.is-spinning {
+      background: var(--dw-orange);
+      box-shadow: 0 0 8px rgba(212, 85, 38, 0.8);
+    }
+
+    .lcd-verdict {
+      font-size: clamp(24px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.25;
+      color: var(--dw-lcd-ink);
+      margin: 0 0 8px;
+      min-height: 38px;
+      word-break: break-word;
+    }
+
+    .lcd-nudge {
+      margin: 0;
+      font-size: 12.5px;
+      color: rgba(245, 242, 234, 0.65);
+      line-height: 1.55;
+    }
+
+    /* Sub-panels */
+    .sub-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--dw-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .sub-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sub-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .sub-action {
+      font-size: 12px;
+      color: var(--dw-muted);
+      background: transparent;
+      border: none;
+      padding: 3px 8px;
+      border-radius: 6px;
+      transition: all 140ms;
+    }
+
+    .sub-action:hover {
+      background: var(--dw-inset);
+      color: var(--dw-ink);
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .dw-input {
+      flex: 1;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--dw-border-strong);
+      background: var(--dw-chassis);
+      color: var(--dw-ink);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .dw-input:focus {
+      border-color: var(--dw-ink);
+      background: #FFFFFF;
+    }
+
+    .dw-small-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--dw-ink);
+      background: var(--dw-ink);
+      color: #FAF7F2;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .dw-small-btn:hover {
+      background: #302E2B;
+    }
+
+    .option-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-height: 168px;
+      overflow-y: auto;
+    }
+
+    .opt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 31px;
+      padding: 0 8px 0 11px;
+      border-radius: 8px;
+      background: var(--dw-chassis);
+      border: 1px solid var(--dw-border);
+      font-size: 12.5px;
+      color: var(--dw-ink);
+    }
+
+    .opt-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .opt-del {
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--dw-muted);
+      font-size: 14px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .opt-del:hover {
+      background: rgba(212, 85, 38, 0.14);
+      color: var(--dw-orange);
+    }
+
+    .opt-hint {
+      margin: 10px 0 0;
+      font-size: 11.5px;
+      color: var(--dw-muted);
+    }
+
+    /* History Log */
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--dw-chassis);
+      border: 1px solid var(--dw-border);
+      font-size: 12.5px;
+    }
+
+    .history-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .history-deck {
+      font-size: 11px;
+      color: var(--dw-muted);
+    }
+
+    .history-res {
+      font-weight: 600;
+      color: var(--dw-ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--dw-muted);
+      flex-shrink: 0;
+    }
+
+    .history-empty {
+      font-size: 12.5px;
+      color: var(--dw-muted);
+      text-align: center;
+      padding: 14px 8px;
+      border: 1px dashed var(--dw-border-strong);
+      border-radius: 10px;
+    }
+
+    @media (max-width: 880px) {
+      .dw-topbar {
+        padding: 14px 16px 8px;
+      }
+      .dw-wrap {
+        padding: 8px 16px 40px;
+      }
+      .braun-chassis {
+        padding: 18px;
+      }
+      .dw-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="dw-topbar">
+    <div class="dw-bar-group">
+      <a class="dw-pill" href="../../index.html">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回实验室</span>
+      </a>
+      <button id="muteBtn" class="dw-pill" type="button">
+        <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="muteLabel">拨片声效：开</span>
+      </button>
+    </div>
+
+    <div class="dw-bar-group">
+      <button id="topExportBtn" class="dw-pill is-accent" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>导出今日决策签 PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="dw-wrap">
+    <div class="braun-chassis">
+      <section class="dw-head">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-bar"></span>
+            <span>BRAUN TACTILE INSTRUMENT · DECISION WHEEL</span>
+          </div>
+          <h1 class="dw-title">纠结终结大转盘</h1>
+          <p class="dw-sub">真实物理角动量与拨钉回弹阻尼，把消耗心神的小事干脆交给转盘。</p>
+        </div>
+        <div class="dw-serial">MODEL DW-05 · DETENT PHYSICS</div>
+      </section>
+
+      <div id="deckStrip" class="deck-strip" role="tablist" aria-label="内置场景题库"></div>
+
+      <div class="dw-grid">
+        <!-- Left: Physical Spinner -->
+        <section class="wheel-stage">
+          <div class="stage-meta">
+            <span id="stageDeckLabel">DECK · 今天吃什么</span>
+            <span id="stageOptionCount">8 OPTIONS</span>
+          </div>
+
+          <div id="wheelTapZone" class="wheel-canvas-wrap" role="button" tabindex="0" aria-label="点击旋转决策转盘">
+            <canvas id="wheelCanvas" width="430" height="430"></canvas>
+          </div>
+
+          <div class="spin-action-row">
+            <button id="spinBtn" class="braun-spin-btn" type="button">转动转盘 · 终结纠结</button>
+            <button id="cardExportBtn" class="braun-sec-btn" type="button">导出决策签 PNG</button>
+          </div>
+        </section>
+
+        <!-- Right: LCD Readout + Option Editor + History -->
+        <div class="right-col">
+          <section class="lcd-screen" aria-live="polite">
+            <div class="lcd-top">
+              <span id="lcdDeckMeta">TODAY DECISION</span>
+              <span class="lcd-led">
+                <span id="lcdDot" class="lcd-dot"></span>
+                <span id="lcdStateText">READY</span>
+              </span>
+            </div>
+            <h2 id="lcdVerdict" class="lcd-verdict">按下按钮，交给转盘</h2>
+            <p id="lcdNudge" class="lcd-nudge">点击转盘中心轴、主按钮或按 Space 键启动旋转。所有自定义选项自动保存于本地浏览器。</p>
+          </section>
+
+          <section class="sub-panel">
+            <div class="sub-head">
+              <h3 class="sub-title">自定义选项编辑器</h3>
+              <button id="resetDeckBtn" class="sub-action" type="button">恢复默认选项</button>
+            </div>
+
+            <div class="add-row">
+              <input id="newOptionInput" class="dw-input" type="text" maxlength="16" placeholder="输入新选项，按回车添加（2 - 12 项）">
+              <button id="addOptionBtn" class="dw-small-btn" type="button">添加</button>
+            </div>
+
+            <div id="optionChips" class="option-chips"></div>
+            <p class="opt-hint">至少保留 2 个选项，最多支持 12 个扇区均匀排布。</p>
+          </section>
+
+          <section class="sub-panel">
+            <div class="sub-head">
+              <h3 class="sub-title">最近决策记录</h3>
+              <button id="clearHistoryBtn" class="sub-action" type="button">清空记录</button>
+            </div>
+            <div id="historyWrap">
+              <div class="history-empty">尚未转动转盘，结果将自动记录于此。</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Decision Card Export Modal -->
+  <div id="exportModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="export-dialog">
+      <div class="export-dialog-head">
+        <h2 id="exportModalTitle" class="export-dialog-title">今日决策签预览 (3:4 PNG)</h2>
+        <button id="closeExportModal" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="exportPreviewImg" class="export-preview-img" alt="今日决策签 PNG 预览">
+      </div>
+      <div class="export-dialog-foot">
+        <span class="export-hint">移动端可长按图片直接保存</span>
+        <button id="downloadExportBtn" class="btn btn-primary btn-sm" type="button">下载 PNG 卡片</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================================================================
+         1. Built-in 5 Relatable Decks & Tactile Dieter Rams Palette
+         ================================================================ */
+      var STORAGE_KEY = "xiaoshu_decision_wheel_v1";
+
+      var DEFAULT_DECKS = [
+        {
+          id: "eat",
+          name: "今天吃什么",
+          subtitle: "DINNER & LUNCH",
+          items: ["轻食沙拉", "番茄牛腩面", "脆皮烧鸭饭", "日式豚骨拉面", "热汤麻辣烫", "广式煲仔饭", "酸菜鱼米饭", "便利店饭团"]
+        },
+        {
+          id: "sleep",
+          name: "熬夜还是立刻睡",
+          subtitle: "LATE NIGHT CALL",
+          items: ["立刻关灯睡觉", "洗个热水澡再睡", "听10分钟白噪音", "先喝口温水躺平", "明天早起再处理", "只看最后5分钟"]
+        },
+        {
+          id: "weekend",
+          name: "周末去哪放空",
+          subtitle: "WEEKEND ESCAPE",
+          items: ["逛独立书店", "去公园草坪发呆", "找家安静咖啡馆", "在家整理房间", "骑行十公里", "看一场午后电影"]
+        },
+        {
+          id: "drink",
+          name: "喝什么提神",
+          subtitle: "CAFFEINE & TEA",
+          items: ["冰美式", "燕麦拿铁", "无糖乌龙茶", "手冲耶加雪菲", "柠檬气泡水", "热抹茶拿铁"]
+        },
+        {
+          id: "procrastinate",
+          name: "拖延症先干哪件",
+          subtitle: "FIRST ACTION",
+          items: ["先做最简单的5分钟", "回复积压消息", "清理桌面再开工", "直接啃最硬那块骨头", "手写3条待办清单", "开启25分钟番茄钟"]
+        }
+      ];
+
+      // Restrained Swiss architectural / Muji palette (never neon rainbow)
+      var SEGMENT_PALETTE = [
+        { bg: "#F4F0E7", ink: "#1E1C1A" },
+        { bg: "#E3DDD0", ink: "#1E1C1A" },
+        { bg: "#C85A32", ink: "#FAF6EE" },
+        { bg: "#3E5263", ink: "#F5F2EB" },
+        { bg: "#C2A174", ink: "#1E1C1A" },
+        { bg: "#496D59", ink: "#F5F2EB" },
+        { bg: "#D7CFC0", ink: "#1E1C1A" },
+        { bg: "#2B2D30", ink: "#F3EFE7" },
+        { bg: "#AD6A4E", ink: "#FAF6EE" },
+        { bg: "#7B877D", ink: "#FAF6EE" },
+        { bg: "#DFC8A6", ink: "#1E1C1A" },
+        { bg: "#5A5550", ink: "#F5F2EB" }
+      ];
+
+      function cloneDecks() {
+        return DEFAULT_DECKS.map(function (d) {
+          return { id: d.id, name: d.name, subtitle: d.subtitle, items: d.items.slice() };
+        });
+      }
+
+      var state = {
+        activeDeckId: "eat",
+        decks: cloneDecks(),
+        history: [],
+        muted: false,
+        lastResult: null
+      };
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed.activeDeckId) state.activeDeckId = parsed.activeDeckId;
+          if (typeof parsed.muted === "boolean") state.muted = parsed.muted;
+          if (Array.isArray(parsed.history)) state.history = parsed.history.slice(0, 10);
+          if (parsed.lastResult && parsed.lastResult.text) state.lastResult = parsed.lastResult;
+          if (Array.isArray(parsed.decks) && parsed.decks.length === DEFAULT_DECKS.length) {
+            state.decks = DEFAULT_DECKS.map(function (def, idx) {
+              var saved = parsed.decks[idx];
+              if (saved && saved.id === def.id && Array.isArray(saved.items) && saved.items.length >= 2) {
+                return {
+                  id: def.id,
+                  name: def.name,
+                  subtitle: def.subtitle,
+                  items: saved.items.slice(0, 12).map(function (s) { return String(s).trim().slice(0, 16); }).filter(Boolean)
+                };
+              }
+              return { id: def.id, name: def.name, subtitle: def.subtitle, items: def.items.slice() };
+            });
+          }
+        } catch (e) {
+          // Ignore corrupted local storage
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function getActiveDeck() {
+        for (var i = 0; i < state.decks.length; i++) {
+          if (state.decks[i].id === state.activeDeckId) return state.decks[i];
+        }
+        state.activeDeckId = state.decks[0].id;
+        return state.decks[0];
+      }
+
+      loadState();
+
+      /* ================================================================
+         2. Pure WebAudio Soft Mechanical Peg Click Synthesizer
+         ================================================================ */
+      var audioCtx = null;
+
+      function ensureAudio() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playPegClick(speedRatio) {
+        if (state.muted) return;
+        try {
+          var ctx = ensureAudio();
+          if (!ctx) return;
+          var t = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var filter = ctx.createBiquadFilter();
+          var gain = ctx.createGain();
+
+          var pitch = 820 + Math.min(1, speedRatio) * 520;
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(pitch, t);
+          osc.frequency.exponentialRampToValueAtTime(240, t + 0.018);
+
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(1400, t);
+          filter.Q.setValueAtTime(2.4, t);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.24, t + 0.002);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.024);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.03);
+        } catch (e) {}
+      }
+
+      function playSettleChime() {
+        if (state.muted) return;
+        try {
+          var ctx = ensureAudio();
+          if (!ctx) return;
+          var t = ctx.currentTime;
+          [523.25, 659.25].forEach(function (freq, idx) {
+            var osc = ctx.createOscillator();
+            var g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, t + idx * 0.065);
+            g.gain.setValueAtTime(0.0001, t + idx * 0.065);
+            g.gain.linearRampToValueAtTime(0.14, t + idx * 0.065 + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + idx * 0.065 + 0.42);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(t + idx * 0.065);
+            osc.stop(t + idx * 0.065 + 0.45);
+          });
+        } catch (e) {}
+      }
+
+      /* ================================================================
+         3. HiDPI Canvas2D Dieter Rams Wheel + Pointer-Peg Detent Physics
+         ================================================================ */
+      var canvas = document.getElementById("wheelCanvas");
+      var ctx = canvas.getContext("2d");
+      var logicalSize = 430;
+
+      function resizeCanvas() {
+        var rect = canvas.getBoundingClientRect();
+        logicalSize = Math.max(260, Math.round(rect.width || 430));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(logicalSize * dpr);
+        canvas.height = Math.round(logicalSize * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      var wheelAngle = 0; // radians
+      var angularVel = 0; // rad/s
+      var isSpinning = false;
+      var pointerDeflect = 0;
+      var pointerVel = 0;
+      var lastPegIndex = -1;
+      var highlightIndex = -1;
+
+      function normalizeAngle(rad) {
+        var twoPi = Math.PI * 2;
+        return ((rad % twoPi) + twoPi) % twoPi;
+      }
+
+      function getCurrentSliceIndex(angle, count) {
+        // Pointer is fixed at top (-PI/2). Slice 0 starts at `angle`.
+        var sliceArc = (Math.PI * 2) / count;
+        var pointerLocal = normalizeAngle(-Math.PI / 2 - angle);
+        return Math.floor(pointerLocal / sliceArc) % count;
+      }
+
+      function spinWheel() {
+        if (isSpinning) return;
+        var deck = getActiveDeck();
+        if (deck.items.length < 2) return;
+
+        isSpinning = true;
+        highlightIndex = -1;
+        // High-momentum random impulse (12 to 19 rad/s)
+        angularVel = 12.5 + Math.random() * 6.8;
+        lastPegIndex = getCurrentSliceIndex(wheelAngle, deck.items.length);
+
+        document.getElementById("spinBtn").disabled = true;
+        document.getElementById("lcdDot").classList.add("is-spinning");
+        document.getElementById("lcdStateText").textContent = "SPINNING";
+        document.getElementById("lcdVerdict").textContent = "转盘惯性旋转中...";
+        document.getElementById("lcdNudge").textContent = "聆听指针拨片落位，即将为你终结纠结。";
+      }
+
+      function finishSpin() {
+        isSpinning = false;
+        angularVel = 0;
+        var deck = getActiveDeck();
+        var winIdx = getCurrentSliceIndex(wheelAngle, deck.items.length);
+        var winText = deck.items[winIdx] || deck.items[0];
+        highlightIndex = winIdx;
+
+        playSettleChime();
+
+        var now = new Date();
+        var hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+        state.lastResult = {
+          deckId: deck.id,
+          deckName: deck.name,
+          text: winText,
+          winIdx: winIdx,
+          time: hhmm,
+          items: deck.items.slice()
+        };
+
+        state.history.unshift({
+          deckName: deck.name,
+          text: winText,
+          time: hhmm
+        });
+        if (state.history.length > 10) state.history.length = 10;
+        saveState();
+
+        document.getElementById("spinBtn").disabled = false;
+        document.getElementById("lcdDot").classList.remove("is-spinning");
+        document.getElementById("lcdStateText").textContent = "LOCKED";
+        document.getElementById("lcdVerdict").textContent = winText;
+        document.getElementById("lcdNudge").textContent =
+          "如果看到这个结果你暗暗松了口气，就按它执行；如果心里有点抗拒，说明你早就偏向了另一个选择。";
+
+        renderHistory();
+      }
+
+      function updatePhysics(dt) {
+        var deck = getActiveDeck();
+        var count = Math.max(2, deck.items.length);
+        var sliceArc = (Math.PI * 2) / count;
+
+        if (isSpinning) {
+          wheelAngle = normalizeAngle(wheelAngle + angularVel * dt);
+
+          // Viscous aerodynamic drag + dry bearing friction
+          var drag = 0.88 * angularVel + 0.52;
+          angularVel -= drag * dt;
+
+          // Subtle physical peg detent torque when nearly stopped
+          if (angularVel < 2.4 && angularVel > 0.01) {
+            var pointerLocal = normalizeAngle(-Math.PI / 2 - wheelAngle);
+            var distInSlice = (pointerLocal % sliceArc) / sliceArc; // 0..1
+            // Push gently away from pegs (0 and 1) toward slice center (0.5)
+            var detentForce = Math.sin(distInSlice * Math.PI * 2) * 0.45;
+            angularVel += detentForce * dt;
+          }
+
+          // Detect peg boundary crossing under top pointer
+          var pegIdx = getCurrentSliceIndex(wheelAngle, count);
+          if (pegIdx !== lastPegIndex) {
+            lastPegIndex = pegIdx;
+            pointerDeflect = -Math.min(0.46, 0.16 + angularVel * 0.025);
+            pointerVel = 0;
+            playPegClick(angularVel / 16);
+          }
+
+          if (angularVel <= 0.06) {
+            finishSpin();
+          }
+        }
+
+        // Pointer spring return physics
+        var pAcc = -280 * pointerDeflect - 18 * pointerVel;
+        pointerVel += pAcc * dt;
+        pointerDeflect += pointerVel * dt;
+        if (Math.abs(pointerDeflect) < 0.0005 && Math.abs(pointerVel) < 0.001) {
+          pointerDeflect = 0;
+          pointerVel = 0;
+        }
+      }
+
+      function drawWheel() {
+        var size = logicalSize;
+        var cx = size / 2;
+        var cy = size / 2 + 6;
+        var outerR = size * 0.445;
+        var wheelR = outerR - 14;
+        var deck = getActiveDeck();
+        var items = deck.items;
+        var count = Math.max(2, items.length);
+        var sliceArc = (Math.PI * 2) / count;
+
+        ctx.clearRect(0, 0, size, size);
+
+        // Soft table drop shadow
+        ctx.save();
+        ctx.fillStyle = "rgba(27, 26, 24, 0.11)";
+        ctx.beginPath();
+        ctx.arc(cx, cy + 7, outerR + 1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Machined Braun anodized obsidian outer bezel
+        ctx.save();
+        var bezelGrad = ctx.createLinearGradient(cx - outerR, cy - outerR, cx + outerR, cy + outerR);
+        bezelGrad.addColorStop(0, "#2F3135");
+        bezelGrad.addColorStop(0.5, "#1E2023");
+        bezelGrad.addColorStop(1, "#141517");
+        ctx.fillStyle = bezelGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fine degree calibration ticks on bezel
+        ctx.strokeStyle = "rgba(246, 244, 238, 0.22)";
+        for (var t = 0; t < 60; t++) {
+          var a = (t / 60) * Math.PI * 2;
+          var isMajor = t % 5 === 0;
+          var r1 = outerR - 2;
+          var r2 = outerR - (isMajor ? 9 : 5);
+          ctx.lineWidth = isMajor ? 1.4 : 0.9;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+          ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Rotating Wheel Disk
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(wheelAngle);
+
+        for (var i = 0; i < count; i++) {
+          var startA = i * sliceArc;
+          var endA = startA + sliceArc;
+          var pal = SEGMENT_PALETTE[i % SEGMENT_PALETTE.length];
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, wheelR, startA, endA);
+          ctx.closePath();
+          ctx.fillStyle = pal.bg;
+          ctx.fill();
+
+          // Crisp architectural slice hairline
+          ctx.strokeStyle = "rgba(27, 26, 24, 0.14)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Highlight locked winning wedge with subtle inner ring accent
+          if (!isSpinning && highlightIndex === i) {
+            ctx.save();
+            ctx.strokeStyle = "#D45526";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(0, 0, wheelR - 3, startA + 0.02, endA - 0.02);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Option Label along radial bisector
+          var midA = startA + sliceArc / 2;
+          ctx.save();
+          ctx.rotate(midA);
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = pal.ink;
+
+          var label = items[i] || "";
+          var fontSize = count <= 6 ? 15 : (count <= 9 ? 13.5 : 12);
+          ctx.font = '600 ' + fontSize + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
+
+          var maxW = wheelR - 58;
+          while (label.length > 2 && ctx.measureText(label).width > maxW) {
+            label = label.slice(0, -1);
+          }
+          if (label !== items[i]) label = label.slice(0, -1) + "…";
+          ctx.fillText(label, wheelR - 22, 0);
+          ctx.restore();
+        }
+
+        // Brass physical detent pegs at every slice boundary
+        for (var p = 0; p < count; p++) {
+          var pegA = p * sliceArc;
+          var px = Math.cos(pegA) * (wheelR - 5);
+          var py = Math.sin(pegA) * (wheelR - 5);
+          ctx.fillStyle = "#E8DEC8";
+          ctx.beginPath();
+          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#5A5349";
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+
+        // Inner hairline ring
+        ctx.strokeStyle = "rgba(27, 26, 24, 0.12)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, 42, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Fixed Center Machined Hub Cap
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = "rgba(27, 26, 24, 0.22)";
+        ctx.beginPath();
+        ctx.arc(0, 3, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        var hubGrad = ctx.createRadialGradient(-8, -10, 4, 0, 0, 34);
+        hubGrad.addColorStop(0, "#35373B");
+        hubGrad.addColorStop(1, "#191B1E");
+        ctx.fillStyle = hubGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 33, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(246, 244, 238, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Braun Orange indicator dot inside center hub
+        ctx.fillStyle = "#D45526";
+        ctx.beginPath();
+        ctx.arc(0, -11, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#F5F2EA";
+        ctx.font = '600 11px "SF Mono", Consolas, monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("SPIN", 0, 6);
+        ctx.restore();
+
+        // Top Spring-Loaded Braun Signal Orange Pointer Needle
+        ctx.save();
+        ctx.translate(cx, cy - outerR - 2);
+        ctx.rotate(pointerDeflect);
+
+        // Pointer shadow
+        ctx.fillStyle = "rgba(27, 26, 24, 0.22)";
+        ctx.beginPath();
+        ctx.moveTo(0, 32);
+        ctx.lineTo(-10, 2);
+        ctx.lineTo(10, 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pointer body
+        ctx.fillStyle = "#D45526";
+        ctx.beginPath();
+        ctx.moveTo(0, 30);
+        ctx.lineTo(-9.5, 0);
+        ctx.arc(0, 0, 9.5, Math.PI, 0, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#8C300E";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Metallic pivot pin
+        ctx.fillStyle = "#F6F4EE";
+        ctx.beginPath();
+        ctx.arc(0, 1, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      var lastFrame = performance.now();
+      function frame(ts) {
+        var dt = Math.min(0.05, Math.max(0.001, (ts - lastFrame) / 1000));
+        lastFrame = ts;
+        updatePhysics(dt);
+        drawWheel();
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+
+      /* ================================================================
+         4. UI Rendering: Decks, Option Chips, History
+         ================================================================ */
+      var deckStrip = document.getElementById("deckStrip");
+      var optionChipsEl = document.getElementById("optionChips");
+      var historyWrap = document.getElementById("historyWrap");
+      var stageDeckLabel = document.getElementById("stageDeckLabel");
+      var stageOptionCount = document.getElementById("stageOptionCount");
+      var lcdDeckMeta = document.getElementById("lcdDeckMeta");
+      var muteLabel = document.getElementById("muteLabel");
+      var newOptionInput = document.getElementById("newOptionInput");
+
+      function renderDecks() {
+        deckStrip.innerHTML = "";
+        state.decks.forEach(function (d) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "deck-btn" + (d.id === state.activeDeckId ? " is-active" : "");
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", String(d.id === state.activeDeckId));
+          btn.textContent = d.name;
+          btn.addEventListener("click", function () {
+            if (isSpinning) return;
+            state.activeDeckId = d.id;
+            highlightIndex = -1;
+            saveState();
+            renderAll();
+          });
+          deckStrip.appendChild(btn);
+        });
+      }
+
+      function renderOptions() {
+        var deck = getActiveDeck();
+        stageDeckLabel.textContent = "DECK · " + deck.name;
+        stageOptionCount.textContent = deck.items.length + " OPTIONS";
+        lcdDeckMeta.textContent = deck.subtitle + " · " + deck.name;
+        muteLabel.textContent = state.muted ? "拨片声效：静音" : "拨片声效：开";
+
+        optionChipsEl.innerHTML = "";
+        deck.items.forEach(function (item, idx) {
+          var pal = SEGMENT_PALETTE[idx % SEGMENT_PALETTE.length];
+          var chip = document.createElement("span");
+          chip.className = "opt-chip";
+
+          var sw = document.createElement("span");
+          sw.className = "opt-swatch";
+          sw.style.background = pal.bg;
+          sw.style.border = "1px solid rgba(27,26,24,0.22)";
+
+          var txt = document.createElement("span");
+          txt.textContent = item;
+
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "opt-del";
+          del.title = "删除此项";
+          del.textContent = "×";
+          del.disabled = deck.items.length <= 2;
+          del.addEventListener("click", function () {
+            if (isSpinning || deck.items.length <= 2) return;
+            deck.items.splice(idx, 1);
+            highlightIndex = -1;
+            saveState();
+            renderOptions();
+          });
+
+          chip.appendChild(sw);
+          chip.appendChild(txt);
+          chip.appendChild(del);
+          optionChipsEl.appendChild(chip);
+        });
+      }
+
+      function renderHistory() {
+        if (!state.history.length) {
+          historyWrap.innerHTML = '<div class="history-empty">尚未转动转盘，结果将自动记录于此。</div>';
+          return;
+        }
+        var ul = document.createElement("ul");
+        ul.className = "history-list";
+        state.history.forEach(function (h) {
+          var li = document.createElement("li");
+          li.className = "history-item";
+
+          var left = document.createElement("div");
+          left.className = "history-left";
+          var dSpan = document.createElement("span");
+          dSpan.className = "history-deck";
+          dSpan.textContent = h.deckName;
+          var rSpan = document.createElement("span");
+          rSpan.className = "history-res";
+          rSpan.textContent = h.text;
+          left.appendChild(dSpan);
+          left.appendChild(rSpan);
+
+          var tSpan = document.createElement("span");
+          tSpan.className = "history-time";
+          tSpan.textContent = h.time;
+
+          li.appendChild(left);
+          li.appendChild(tSpan);
+          ul.appendChild(li);
+        });
+        historyWrap.innerHTML = "";
+        historyWrap.appendChild(ul);
+      }
+
+      function renderAll() {
+        renderDecks();
+        renderOptions();
+        renderHistory();
+      }
+
+      function addOption() {
+        if (isSpinning) return;
+        var deck = getActiveDeck();
+        if (deck.items.length >= 12) return;
+        var val = (newOptionInput.value || "").trim().slice(0, 16);
+        if (!val) return;
+        deck.items.push(val);
+        newOptionInput.value = "";
+        highlightIndex = -1;
+        saveState();
+        renderOptions();
+      }
+
+      document.getElementById("spinBtn").addEventListener("click", spinWheel);
+      document.getElementById("wheelTapZone").addEventListener("click", spinWheel);
+      document.getElementById("addOptionBtn").addEventListener("click", addOption);
+      newOptionInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addOption();
+        }
+      });
+
+      document.getElementById("resetDeckBtn").addEventListener("click", function () {
+        if (isSpinning) return;
+        var deck = getActiveDeck();
+        for (var i = 0; i < DEFAULT_DECKS.length; i++) {
+          if (DEFAULT_DECKS[i].id === deck.id) {
+            deck.items = DEFAULT_DECKS[i].items.slice();
+            break;
+          }
+        }
+        highlightIndex = -1;
+        saveState();
+        renderOptions();
+      });
+
+      document.getElementById("clearHistoryBtn").addEventListener("click", function () {
+        state.history = [];
+        saveState();
+        renderHistory();
+      });
+
+      document.getElementById("muteBtn").addEventListener("click", function () {
+        state.muted = !state.muted;
+        saveState();
+        renderOptions();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.code === "Space" || e.key === " ") {
+          var el = document.activeElement;
+          if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return;
+          if (document.getElementById("exportModal").classList.contains("is-open")) return;
+          e.preventDefault();
+          spinWheel();
+        }
+      });
+
+      /* ================================================================
+         5. Clean 3:4 Swiss Braun Decision Card PNG Exporter (900x1200)
+         ================================================================ */
+      var exportModal = document.getElementById("exportModal");
+      var exportPreviewImg = document.getElementById("exportPreviewImg");
+      var latestCardUrl = "";
+
+      function wrapText(c, text, maxW) {
+        var chars = String(text || "").split("");
+        var lines = [];
+        var line = "";
+        for (var i = 0; i < chars.length; i++) {
+          var test = line + chars[i];
+          if (c.measureText(test).width > maxW && line.length > 0) {
+            lines.push(line);
+            line = chars[i];
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function renderDecisionCardPng() {
+        var deck = getActiveDeck();
+        var res = state.lastResult && state.lastResult.deckId === deck.id
+          ? state.lastResult
+          : {
+              deckName: deck.name,
+              text: deck.items[getCurrentSliceIndex(wheelAngle, deck.items.length)] || deck.items[0],
+              winIdx: getCurrentSliceIndex(wheelAngle, deck.items.length),
+              items: deck.items.slice()
+            };
+
+        var w = 900;
+        var h = 1200;
+        var oc = document.createElement("canvas");
+        oc.width = w;
+        oc.height = h;
+        var c = oc.getContext("2d");
+
+        // Warm Dieter Rams stone base
+        c.fillStyle = "#F4F1EA";
+        c.fillRect(0, 0, w, h);
+
+        // Architectural outer hairline frame
+        c.strokeStyle = "#CFCAC0";
+        c.lineWidth = 2;
+        c.strokeRect(44, 44, w - 88, h - 88);
+
+        var left = 92;
+        var right = w - 92;
+        var innerW = right - left;
+
+        var now = new Date();
+        var dateStr =
+          now.getFullYear() + "." +
+          String(now.getMonth() + 1).padStart(2, "0") + "." +
+          String(now.getDate()).padStart(2, "0") + "  " +
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0");
+
+        // Top Swiss grid header
+        c.fillStyle = "#D45526";
+        c.fillRect(left, 94, 28, 4);
+        c.fillStyle = "#7D776D";
+        c.font = '600 17px "SF Mono", Consolas, monospace';
+        c.fillText("DECISION CARD · DW-05", left + 40, 102);
+
+        c.textAlign = "right";
+        c.fillText(dateStr, right, 102);
+        c.textAlign = "left";
+
+        c.strokeStyle = "#DCD7CC";
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(left, 132);
+        c.lineTo(right, 132);
+        c.stroke();
+
+        // Topic Pill
+        c.fillStyle = "#1B1C1E";
+        c.fillRect(left, 172, 230, 42);
+        c.fillStyle = "#F5F2EA";
+        c.font = '600 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("主题 · " + res.deckName, left + 18, 200);
+
+        // Minimalist geometric wheel diagram on right side of upper area
+        var dcx = right - 104;
+        var dcy = 278;
+        var dr = 94;
+        var items = res.items && res.items.length ? res.items : deck.items;
+        var cnt = Math.max(2, items.length);
+        var arc = (Math.PI * 2) / cnt;
+
+        c.save();
+        c.translate(dcx, dcy);
+        for (var i = 0; i < cnt; i++) {
+          var a0 = -Math.PI / 2 - arc / 2 + i * arc;
+          var a1 = a0 + arc;
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.arc(0, 0, dr, a0, a1);
+          c.closePath();
+          c.fillStyle = i === 0 ? "#D45526" : (i % 2 === 0 ? "#E4DFD4" : "#D5CFC3");
+          c.fill();
+          c.strokeStyle = "#F4F1EA";
+          c.lineWidth = 2;
+          c.stroke();
+        }
+        c.fillStyle = "#1B1C1E";
+        c.beginPath();
+        c.arc(0, 0, 20, 0, Math.PI * 2);
+        c.fill();
+        // Top pointer triangle
+        c.fillStyle = "#1B1C1E";
+        c.beginPath();
+        c.moveTo(0, -dr + 10);
+        c.lineTo(-9, -dr - 12);
+        c.lineTo(9, -dr - 12);
+        c.closePath();
+        c.fill();
+        c.restore();
+
+        // Giant Verdict Readout
+        c.fillStyle = "#857F75";
+        c.font = '600 18px "SF Mono", Consolas, monospace';
+        c.fillText("SELECTED VERDICT / 今日决策结果", left, 276);
+
+        c.fillStyle = "#1B1A18";
+        c.font = '700 66px "PingFang SC", "Microsoft YaHei", sans-serif';
+        var verdictLines = wrapText(c, res.text, innerW - 230);
+        var vy = 358;
+        verdictLines.slice(0, 3).forEach(function (ln) {
+          c.fillText(ln, left, vy);
+          vy += 80;
+        });
+
+        // Dark Obsidian Braun Takeaway Strip
+        var stripY = Math.max(545, vy + 28);
+        c.fillStyle = "#1B1C1E";
+        c.fillRect(left, stripY, innerW, 146);
+        c.fillStyle = "#D45526";
+        c.fillRect(left, stripY, 8, 146);
+
+        c.fillStyle = "#F5F2EA";
+        c.font = '500 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+        var noteLines = wrapText(c, "如果看到这个结果你暗暗松了口气，就听它的；如果心里有些不甘，说明你早已知道答案。", innerW - 64);
+        var ny = stripY + 58;
+        noteLines.forEach(function (ln) {
+          c.fillText(ln, left + 34, ny);
+          ny += 42;
+        });
+
+        // Candidate Roster Panel
+        var candY = stripY + 190;
+        c.fillStyle = "#857F75";
+        c.font = '600 15px "SF Mono", Consolas, monospace';
+        c.fillText("CANDIDATE POOL (" + items.length + " OPTIONS)", left, candY);
+
+        var pillX = left;
+        var pillY = candY + 26;
+        c.font = '500 19px "PingFang SC", "Microsoft YaHei", sans-serif';
+        items.forEach(function (opt) {
+          var isWin = opt === res.text;
+          var tw = c.measureText(opt).width + 32;
+          if (pillX + tw > right) {
+            pillX = left;
+            pillY += 50;
+          }
+          if (pillY > 1010) return;
+          c.fillStyle = isWin ? "#D45526" : "#EAE6DD";
+          c.fillRect(pillX, pillY, tw, 38);
+          c.fillStyle = isWin ? "#FAF7F2" : "#3E3B36";
+          c.fillText(opt, pillX + 16, pillY + 26);
+          pillX += tw + 12;
+        });
+
+        // Footer Colophon
+        c.strokeStyle = "#DCD7CC";
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(left, 1068);
+        c.lineTo(right, 1068);
+        c.stroke();
+
+        var domainLabel = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+        c.fillStyle = "#5B5750";
+        c.font = '600 19px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("纠结终结大转盘 · 博朗极简物理转盘", left, 1114);
+
+        c.textAlign = "right";
+        c.fillStyle = "#878178";
+        c.font = '16px "SF Mono", Consolas, monospace';
+        c.fillText(domainLabel + " · 3:4 EDITION", right, 1114);
+        c.textAlign = "left";
+
+        latestCardUrl = oc.toDataURL("image/png");
+        return latestCardUrl;
+      }
+
+      function openExportModal() {
+        exportPreviewImg.src = renderDecisionCardPng();
+        exportModal.classList.add("is-open");
+      }
+
+      document.getElementById("topExportBtn").addEventListener("click", openExportModal);
+      document.getElementById("cardExportBtn").addEventListener("click", openExportModal);
+      document.getElementById("closeExportModal").addEventListener("click", function () {
+        exportModal.classList.remove("is-open");
+      });
+      exportModal.addEventListener("click", function (e) {
+        if (e.target === exportModal) exportModal.classList.remove("is-open");
+      });
+      document.getElementById("downloadExportBtn").addEventListener("click", function () {
+        if (!latestCardUrl) renderDecisionCardPng();
+        var a = document.createElement("a");
+        a.href = latestCardUrl;
+        a.download = "decision-card-" + Date.now() + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      renderAll();
+      if (state.lastResult && state.lastResult.deckId === state.activeDeckId) {
+        document.getElementById("lcdVerdict").textContent = state.lastResult.text;
+      }
+    })();
+  </script>
+</body>
+</html>

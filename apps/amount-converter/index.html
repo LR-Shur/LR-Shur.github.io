@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>财务金额大小写转换与含税/不含税反推计算器 · XiaoShu Lab</title>
+  <meta name="description" content="零广告纯本地财务实用工具：人民币金额大小写双向精准转换（支持零位边界与红字负数）、含税与不含税价税反推（1%/3%/6%/9%/13%/自定义）、批量多行发票累加清单及一键导出财务核算便签 PNG。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --ac-bg: #F6F4EF;
+      --ac-card: #FCFBF8;
+      --ac-inset: #EFECE5;
+      --ac-ink: #1B1A18;
+      --ac-soft: #58544D;
+      --ac-muted: #868077;
+      --ac-border: rgba(27, 26, 24, 0.1);
+      --ac-border-strong: rgba(27, 26, 24, 0.2);
+      --ac-accent: #C45B32;
+      --ac-accent-soft: rgba(196, 91, 50, 0.1);
+      --ac-sage: #3D6B55;
+      --ac-sage-soft: rgba(61, 107, 85, 0.1);
+      --ac-red: #B9382C;
+      --ac-red-soft: rgba(185, 56, 44, 0.1);
+      --ac-hinoki: #9A7A50;
+    }
+
+    body {
+      background: var(--ac-bg);
+      color: var(--ac-ink);
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .ac-topbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ac-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ac-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--ac-border-strong);
+      background: var(--ac-card);
+      color: var(--ac-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .ac-pill:hover {
+      border-color: var(--ac-ink);
+    }
+
+    .ac-pill.is-accent {
+      background: var(--ac-ink);
+      border-color: var(--ac-ink);
+      color: #F6F4EF;
+    }
+
+    .ac-pill.is-accent:hover {
+      background: #2F2D29;
+    }
+
+    .ac-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ac-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 24px 64px;
+    }
+
+    .ac-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 0 22px;
+      border-bottom: 1px solid var(--ac-border);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .ac-title {
+      margin: 8px 0 6px;
+      font-size: clamp(24px, 3.4vw, 35px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .ac-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ac-soft);
+    }
+
+    .ac-card {
+      background: var(--ac-card);
+      border: 1px solid var(--ac-border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 2px 4px rgba(27, 26, 24, 0.03), 0 12px 32px rgba(27, 26, 24, 0.045);
+      margin-bottom: 22px;
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--ac-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      color: var(--ac-muted);
+      text-transform: uppercase;
+      flex-wrap: wrap;
+    }
+
+    /* Uppercase Converter Section */
+    .converter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ac-soft);
+      margin-bottom: 8px;
+    }
+
+    .field-hint {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 11px;
+      color: var(--ac-muted);
+    }
+
+    .money-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--ac-bg);
+      border: 1.5px solid var(--ac-border-strong);
+      border-radius: 14px;
+      padding: 0 16px;
+      transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .money-input-wrap:focus-within {
+      border-color: var(--ac-ink);
+      box-shadow: 0 0 0 3px rgba(27, 26, 24, 0.07);
+      background: #FFFFFF;
+    }
+
+    .money-input-wrap.is-negative {
+      border-color: var(--ac-red);
+      background: #FFF9F8;
+    }
+
+    .money-prefix {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--ac-muted);
+      margin-right: 8px;
+      user-select: none;
+    }
+
+    .money-input-wrap.is-negative .money-prefix {
+      color: var(--ac-red);
+    }
+
+    .money-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      height: 58px;
+      font-family: var(--font-mono);
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 700;
+      color: var(--ac-ink);
+      outline: none;
+      letter-spacing: -0.02em;
+    }
+
+    .money-input-wrap.is-negative .money-input {
+      color: var(--ac-red);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .chip-btn {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--ac-border-strong);
+      background: var(--ac-bg);
+      color: var(--ac-soft);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      transition: all 150ms var(--ease-out);
+    }
+
+    .chip-btn:hover {
+      border-color: var(--ac-ink);
+      color: var(--ac-ink);
+      background: #FFFFFF;
+    }
+
+    .chip-btn.is-red {
+      color: var(--ac-red);
+      border-color: rgba(185, 56, 44, 0.3);
+      background: var(--ac-red-soft);
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--ac-border-strong);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--ac-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-label input {
+      accent-color: var(--ac-ink);
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Uppercase Output Voucher Box */
+    .voucher-output {
+      background: #FAF6EC;
+      border: 1.5px solid rgba(154, 122, 80, 0.35);
+      border-radius: 14px;
+      padding: 18px 20px;
+      position: relative;
+      transition: border-color 180ms var(--ease-out), background 180ms var(--ease-out);
+    }
+
+    .voucher-output.is-negative {
+      background: #FDF4F2;
+      border-color: rgba(185, 56, 44, 0.42);
+    }
+
+    .voucher-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .voucher-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      background: var(--ac-sage-soft);
+      color: var(--ac-sage);
+    }
+
+    .voucher-output.is-negative .voucher-badge {
+      background: var(--ac-red-soft);
+      color: var(--ac-red);
+    }
+
+    .uppercase-textarea {
+      width: 100%;
+      min-height: 76px;
+      border: 1px dashed rgba(27, 26, 24, 0.16);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 12px 14px;
+      font-family: var(--font-serif);
+      font-size: clamp(19px, 2.4vw, 24px);
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--ac-ink);
+      resize: vertical;
+      outline: none;
+    }
+
+    .uppercase-textarea:focus {
+      border-style: solid;
+      border-color: var(--ac-ink);
+      background: #FFFFFF;
+    }
+
+    .voucher-output.is-negative .uppercase-textarea {
+      color: var(--ac-red);
+    }
+
+    .voucher-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .formatted-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ac-soft);
+    }
+
+    .voucher-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .parse-status {
+      font-size: 12px;
+      color: var(--ac-muted);
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    .parse-status.is-error {
+      color: var(--ac-red);
+      font-weight: 500;
+    }
+
+    /* Ledger Ruler Grid (亿仟佰拾万仟佰拾元角分) */
+    .ledger-ruler {
+      margin-top: 18px;
+      border: 1px solid var(--ac-border-strong);
+      border-radius: 12px;
+      overflow-x: auto;
+      background: #FFFFFF;
+    }
+
+    .ledger-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .ledger-table th,
+    .ledger-table td {
+      border-right: 1px solid var(--ac-border);
+      text-align: center;
+      padding: 6px 2px;
+    }
+
+    .ledger-table th:last-child,
+    .ledger-table td:last-child {
+      border-right: none;
+    }
+
+    .ledger-table th {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ac-muted);
+      background: var(--ac-inset);
+      border-bottom: 1px solid var(--ac-border-strong);
+    }
+
+    .ledger-table th.is-unit-sep,
+    .ledger-table td.is-unit-sep {
+      border-right: 1.5px solid rgba(196, 91, 50, 0.45);
+    }
+
+    .ledger-table td.cell-num {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ac-ink);
+      padding-top: 9px;
+      padding-bottom: 4px;
+    }
+
+    .ledger-table td.cell-cn {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      color: var(--ac-soft);
+      padding-top: 0;
+      padding-bottom: 8px;
+    }
+
+    .ledger-table td.is-empty {
+      color: rgba(27, 26, 24, 0.18);
+      font-weight: 400;
+    }
+
+    .ledger-table.is-negative td.cell-num,
+    .ledger-table.is-negative td.cell-cn {
+      color: var(--ac-red);
+    }
+
+    .ledger-table.is-negative td.is-empty {
+      color: rgba(185, 56, 44, 0.2);
+    }
+
+    /* VAT Calculator Section */
+    .vat-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .seg-switch {
+      display: inline-flex;
+      background: var(--ac-inset);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--ac-border);
+      width: 100%;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ac-soft);
+      transition: all 160ms var(--ease-out);
+    }
+
+    .seg-btn.is-active {
+      background: var(--ac-ink);
+      color: #F6F4EF;
+      box-shadow: 0 2px 8px rgba(27, 26, 24, 0.14);
+    }
+
+    .rate-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .rate-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: 1px solid var(--ac-border-strong);
+      background: var(--ac-bg);
+      color: var(--ac-ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 150ms var(--ease-out);
+    }
+
+    .rate-btn:hover {
+      border-color: var(--ac-ink);
+    }
+
+    .rate-btn.is-active {
+      background: var(--ac-accent);
+      border-color: var(--ac-accent);
+      color: #FFFFFF;
+    }
+
+    .custom-rate-wrap {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--ac-border-strong);
+      background: #FFFFFF;
+      gap: 4px;
+    }
+
+    .custom-rate-input {
+      width: 54px;
+      border: none;
+      outline: none;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: right;
+      background: transparent;
+    }
+
+    .vat-input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--ac-border-strong);
+      background: #FFFFFF;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 150ms var(--ease-out);
+    }
+
+    .text-input:focus {
+      border-color: var(--ac-ink);
+    }
+
+    .vat-results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .vat-metric {
+      background: var(--ac-bg);
+      border: 1px solid var(--ac-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vat-metric.is-highlight {
+      background: var(--ac-ink);
+      border-color: var(--ac-ink);
+      color: #F6F4EF;
+    }
+
+    .vat-metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ac-soft);
+    }
+
+    .vat-metric.is-highlight .vat-metric-head {
+      color: rgba(246, 244, 239, 0.72);
+    }
+
+    .vat-metric-val {
+      font-family: var(--font-mono);
+      font-size: clamp(20px, 2.5vw, 26px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .vat-metric-cn {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      color: var(--ac-muted);
+      line-height: 1.4;
+      word-break: break-all;
+    }
+
+    .vat-metric.is-highlight .vat-metric-cn {
+      color: rgba(246, 244, 239, 0.76);
+    }
+
+    .vat-metric-foot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .mini-link-btn {
+      border: 1px solid var(--ac-border-strong);
+      background: transparent;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      color: inherit;
+      opacity: 0.85;
+      transition: opacity 150ms;
+    }
+
+    .mini-link-btn:hover {
+      opacity: 1;
+    }
+
+    .vat-metric.is-highlight .mini-link-btn {
+      border-color: rgba(246, 244, 239, 0.28);
+    }
+
+    .formula-bar {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--ac-inset);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ac-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Batch Tally Table */
+    .batch-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .batch-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--ac-border);
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    .batch-table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .batch-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ac-muted);
+      background: var(--ac-inset);
+      border-bottom: 1px solid var(--ac-border);
+    }
+
+    .batch-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--ac-border);
+      vertical-align: middle;
+    }
+
+    .batch-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .batch-table .col-num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .batch-table tr.is-neg td.col-num {
+      color: var(--ac-red);
+    }
+
+    .batch-empty {
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--ac-muted);
+    }
+
+    .batch-summary-bar {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--ac-bg);
+      border: 1px solid var(--ac-border-strong);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .sum-item-label {
+      font-size: 11.5px;
+      color: var(--ac-muted);
+      margin-bottom: 4px;
+    }
+
+    .sum-item-val {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ac-ink);
+    }
+
+    .sum-item-val.is-accent {
+      color: var(--ac-accent);
+    }
+
+    .batch-cn-total {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #FAF6EC;
+      border: 1px solid rgba(154, 122, 80, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .batch-cn-text {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ac-ink);
+    }
+
+    .del-row-btn {
+      border: none;
+      background: transparent;
+      color: var(--ac-muted);
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .del-row-btn:hover {
+      background: var(--ac-red-soft);
+      color: var(--ac-red);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ac-ink);
+      color: #F6F4EF;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      box-shadow: 0 10px 28px rgba(27, 26, 24, 0.25);
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .converter-grid,
+      .vat-controls,
+      .vat-results-grid,
+      .batch-summary-bar {
+        grid-template-columns: 1fr;
+      }
+      .vat-input-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .ac-topbar {
+        padding: 14px 16px 8px;
+      }
+      .ac-wrap {
+        padding: 8px 16px 48px;
+      }
+      .ac-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="ac-topbar">
+    <div class="ac-bar-group">
+      <a class="ac-pill" href="../../index.html">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回实验室</span>
+      </a>
+      <span class="tag tag-live">纯本地离线核算 · 零上传</span>
+    </div>
+    <div class="ac-bar-group">
+      <button id="topExportBtn" class="ac-pill is-accent" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>导出财务核算便签 PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="ac-wrap">
+    <section class="ac-header">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-bar"></span>
+          <span>FINANCIAL LEDGER · RMB UPPERCASE &amp; VAT CALCULATOR</span>
+        </div>
+        <h1 class="ac-title">财务金额大小写转换与含税/不含税反推计算器</h1>
+        <p class="ac-sub">遵循票据填写规范的双向大写转换（支持零位边界与红字冲销），内置增值税价税反推与多行报销累加清单。</p>
+      </div>
+    </section>
+
+    <!-- 1. Bidirectional RMB Uppercase Converter -->
+    <section class="ac-card">
+      <div class="card-kicker">
+        <span>01 · BIDIRECTIONAL RMB UPPERCASE CONVERTER</span>
+        <span>INTEGER-CENT PRECISION · UP TO 9,999 亿</span>
+      </div>
+
+      <div class="converter-grid">
+        <div>
+          <label class="field-label" for="amountInput">
+            <span>小写数字金额（支持负数红字）</span>
+            <span class="field-hint">实时转换 · 最多两位小数</span>
+          </label>
+          <div id="moneyInputWrap" class="money-input-wrap">
+            <span class="money-prefix">¥</span>
+            <input id="amountInput" class="money-input num" type="text" inputmode="decimal" value="12345.67" autocomplete="off" placeholder="例如 12345.67 或 -330.00">
+          </div>
+
+          <div class="quick-chips" id="sampleChips">
+            <button class="chip-btn" type="button" data-val="12345.67">12345.67</button>
+            <button class="chip-btn" type="button" data-val="10005.08">10005.08</button>
+            <button class="chip-btn" type="button" data-val="100000.00">100000.00</button>
+            <button class="chip-btn" type="button" data-val="0.50">0.50</button>
+            <button class="chip-btn is-red" type="button" data-val="-330.00">-330.00 红字</button>
+            <button class="chip-btn" type="button" data-val="1080050.09">1080050.09</button>
+            <button class="chip-btn" type="button" id="clearAmountBtn">清空</button>
+          </div>
+
+          <div class="toggle-row">
+            <label class="check-label">
+              <input id="optUseYuanFormal" type="checkbox">
+              <span>使用「圆」替代「元」</span>
+            </label>
+            <label class="check-label">
+              <input id="optPrefixRmb" type="checkbox">
+              <span>复制时附带「人民币」前缀</span>
+            </label>
+            <label class="check-label">
+              <input id="optJiaoZheng" type="checkbox" checked>
+              <span>角位结尾加「整」</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="voucherBox" class="voucher-output">
+          <div class="voucher-top">
+            <span id="voucherBadge" class="voucher-badge">标准蓝字 · 票据大写</span>
+            <span class="field-hint">可直接粘贴或编辑大写反查数字</span>
+          </div>
+
+          <textarea id="uppercaseOutput" class="uppercase-textarea" rows="2" spellcheck="false" aria-label="人民币大写金额"></textarea>
+
+          <div class="voucher-meta-row">
+            <span id="formattedAmountDisplay" class="formatted-num num">千分位：¥ 12,345.67</span>
+            <div class="voucher-actions">
+              <button id="copyUpperBtn" class="btn btn-primary btn-sm" type="button">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>一键复制大写</span>
+              </button>
+              <button id="sendToVatBtn" class="btn btn-secondary btn-sm" type="button">带入价税反推</button>
+            </div>
+          </div>
+          <div id="parseStatus" class="parse-status">已按《正确填写票据和结算凭证的基本规定》完成零位核验。</div>
+        </div>
+      </div>
+
+      <!-- Classic Accounting Voucher Digit Ruler -->
+      <div class="ledger-ruler" aria-label="支票数位对照尺">
+        <table id="ledgerTable" class="ledger-table">
+          <thead>
+            <tr>
+              <th>仟亿</th>
+              <th>佰亿</th>
+              <th>拾亿</th>
+              <th class="is-unit-sep">亿</th>
+              <th>仟万</th>
+              <th>佰万</th>
+              <th>拾万</th>
+              <th class="is-unit-sep">万</th>
+              <th>仟</th>
+              <th>佰</th>
+              <th>拾</th>
+              <th class="is-unit-sep">元</th>
+              <th>角</th>
+              <th>分</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="ledgerNumRow"></tr>
+            <tr id="ledgerCnRow"></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. VAT Tax-Inclusive / Tax-Exclusive Calculator -->
+    <section class="ac-card">
+      <div class="card-kicker">
+        <span>02 · VAT INCLUSIVE &amp; EXCLUSIVE CALCULATOR</span>
+        <span>EXACT CENT BALANCE · 含税 = 不含税 + 税额</span>
+      </div>
+
+      <div class="vat-controls">
+        <div>
+          <div class="field-label">
+            <span>计算方向</span>
+            <span class="field-hint">切换反推或正算</span>
+          </div>
+          <div class="seg-switch" role="tablist">
+            <button id="modeInclBtn" class="seg-btn is-active" type="button" data-mode="inclusive">含税价 → 反推不含税与税额</button>
+            <button id="modeExclBtn" class="seg-btn" type="button" data-mode="exclusive">不含税价 → 正算税额与价税合计</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span>增值税税率</span>
+            <span id="rateNoteHint" class="field-hint">现代服务 / 咨询 / 技术开发常见 6%</span>
+          </div>
+          <div class="rate-grid" id="rateBtnGroup">
+            <button class="rate-btn" type="button" data-rate="1">1%</button>
+            <button class="rate-btn" type="button" data-rate="3">3%</button>
+            <button class="rate-btn is-active" type="button" data-rate="6">6%</button>
+            <button class="rate-btn" type="button" data-rate="9">9%</button>
+            <button class="rate-btn" type="button" data-rate="13">13%</button>
+            <label class="custom-rate-wrap">
+              <span class="field-hint">自定义</span>
+              <input id="customRateInput" class="custom-rate-input num" type="number" step="0.1" min="0" max="100" value="6" aria-label="自定义税率">
+              <span class="mono" style="font-size:12px;">%</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="vat-input-row">
+        <div>
+          <label id="vatAmountLabel" class="field-label" for="vatAmountInput">
+            <span>输入含税金额（价税合计）</span>
+            <span class="field-hint">支持红字负数</span>
+          </label>
+          <input id="vatAmountInput" class="text-input mono num" type="text" inputmode="decimal" value="12345.67" placeholder="输入金额">
+        </div>
+        <div>
+          <label class="field-label" for="vatItemNameInput">
+            <span>明细摘要 / 发票备注（加入清单时使用）</span>
+            <span class="field-hint">可选</span>
+          </label>
+          <input id="vatItemNameInput" class="text-input" type="text" maxlength="28" placeholder="如：技术服务费 / 办公设备采购">
+        </div>
+        <div>
+          <button id="addToBatchBtn" class="btn btn-primary" type="button" style="height:44px;">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>加入核算清单</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="vat-results-grid">
+        <article class="vat-metric">
+          <div class="vat-metric-head">
+            <span>不含税金额 (NET)</span>
+            <span class="mono">EXCL. TAX</span>
+          </div>
+          <div id="vatNetVal" class="vat-metric-val num">¥ 0.00</div>
+          <div id="vatNetCn" class="vat-metric-cn">零元整</div>
+          <div class="vat-metric-foot">
+            <button class="mini-link-btn" type="button" data-copy-target="net">复制数字</button>
+            <button class="mini-link-btn" type="button" data-sync-target="net">转至大写</button>
+          </div>
+        </article>
+
+        <article class="vat-metric">
+          <div class="vat-metric-head">
+            <span>增值税额 (VAT)</span>
+            <span id="vatRateTag" class="mono">RATE 6%</span>
+          </div>
+          <div id="vatTaxVal" class="vat-metric-val num">¥ 0.00</div>
+          <div id="vatTaxCn" class="vat-metric-cn">零元整</div>
+          <div class="vat-metric-foot">
+            <button class="mini-link-btn" type="button" data-copy-target="tax">复制数字</button>
+            <button class="mini-link-btn" type="button" data-sync-target="tax">转至大写</button>
+          </div>
+        </article>
+
+        <article class="vat-metric is-highlight">
+          <div class="vat-metric-head">
+            <span>价税合计 (GROSS)</span>
+            <span class="mono">INCL. TAX</span>
+          </div>
+          <div id="vatGrossVal" class="vat-metric-val num">¥ 0.00</div>
+          <div id="vatGrossCn" class="vat-metric-cn">零元整</div>
+          <div class="vat-metric-foot">
+            <button class="mini-link-btn" type="button" data-copy-target="gross">复制数字</button>
+            <button class="mini-link-btn" type="button" data-sync-target="gross">转至大写</button>
+          </div>
+        </article>
+      </div>
+
+      <div id="vatFormulaBar" class="formula-bar num">
+        <span>公式：不含税 = 含税 ÷ (1 + 6%)，税额 = 含税 − 不含税</span>
+        <span>分位平账校验：通过</span>
+      </div>
+    </section>
+
+    <!-- 3. Multi-Line Batch Invoice Tally -->
+    <section class="ac-card">
+      <div class="card-kicker">
+        <span>03 · BATCH MULTI-LINE VOUCHER TALLY</span>
+        <div class="batch-head-actions">
+          <button id="loadDemoBatchBtn" class="btn btn-secondary btn-sm" type="button">填入示例报销单</button>
+          <button id="clearBatchBtn" class="btn btn-ghost btn-sm" type="button">清空清单</button>
+          <button id="cardExportBtn" class="btn btn-primary btn-sm" type="button">导出财务核算便签 PNG</button>
+        </div>
+      </div>
+
+      <div class="batch-table-wrap">
+        <table class="batch-table">
+          <thead>
+            <tr>
+              <th style="width:46px;">#</th>
+              <th>摘要 / 项目</th>
+              <th style="width:74px;">税率</th>
+              <th class="col-num">不含税金额</th>
+              <th class="col-num">税额</th>
+              <th class="col-num">价税合计</th>
+              <th style="width:64px;text-align:center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="batchTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="batch-summary-bar">
+        <div>
+          <div class="sum-item-label">汇总不含税金额</div>
+          <div id="batchTotalNet" class="sum-item-val num">¥ 0.00</div>
+        </div>
+        <div>
+          <div class="sum-item-label">汇总增值税额</div>
+          <div id="batchTotalTax" class="sum-item-val num">¥ 0.00</div>
+        </div>
+        <div>
+          <div class="sum-item-label">汇总价税合计（<span id="batchCountNum">0</span> 笔）</div>
+          <div id="batchTotalGross" class="sum-item-val is-accent num">¥ 0.00</div>
+        </div>
+      </div>
+
+      <div class="batch-cn-total">
+        <div>
+          <div class="sum-item-label">汇总价税合计大写</div>
+          <div id="batchTotalUpper" class="batch-cn-text">零元整</div>
+        </div>
+        <button id="copyBatchUpperBtn" class="btn btn-secondary btn-sm" type="button">复制汇总大写</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- PNG Export Modal -->
+  <div id="exportModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="export-dialog">
+      <div class="export-dialog-head">
+        <h2 id="exportModalTitle" class="export-dialog-title">财务核算便签 PNG 预览</h2>
+        <button id="closeModalBtn" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="exportPreviewImg" class="export-preview-img" alt="财务核算便签 PNG 预览">
+      </div>
+      <div class="export-dialog-foot">
+        <span class="export-hint">纯本地 Canvas2D 渲染 · 适合微信核对留底</span>
+        <button id="downloadPngBtn" class="btn btn-primary btn-sm" type="button">保存高清 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "xiaoshu_amount_converter_v1";
+      var CN_DIGITS = ["零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"];
+      var SMALL_UNITS = ["", "拾", "佰", "仟"];
+      var BIG_UNITS = ["", "万", "亿"];
+
+      var RATE_HINTS = {
+        "1": "小规模纳税人减按 1% 征收率",
+        "3": "小规模纳税人常规 3% 征收率",
+        "6": "现代服务 / 咨询 / 技术开发常见 6%",
+        "9": "建筑 / 交通运输 / 不动产租赁常见 9%",
+        "13": "一般纳税人销售货物 / 加工修理 13%"
+      };
+
+      /* =====================================================================
+         Pure Financial Math & Conversion Core (Integer-Cent Exact Arithmetic)
+         ===================================================================== */
+
+      function parseNumericStringToCents(raw) {
+        if (raw === null || raw === undefined) return null;
+        var s = String(raw).trim().replace(/[,，\s¥￥]/g, "");
+        if (!s || s === "-" || s === "+" || s === ".") return null;
+        if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+
+        var negative = s.charAt(0) === "-";
+        if (s.charAt(0) === "-" || s.charAt(0) === "+") s = s.slice(1);
+        var parts = s.split(".");
+        var intStr = (parts[0] || "0").replace(/^0+(?=\d)/, "");
+        if (intStr.length > 12) return { error: "金额超出 12 位整数上限（最大支持 9,999 亿级）" };
+
+        var decStr = parts[1] || "";
+        var padded = (decStr + "000").slice(0, 3);
+        var cents = parseInt(intStr, 10) * 100 + parseInt(padded.slice(0, 2), 10);
+        if (parseInt(padded.charAt(2), 10) >= 5) {
+          cents += 1;
+        }
+        if (cents > 99999999999999) {
+          return { error: "金额超出 999,999,999,999.99 上限" };
+        }
+        if (cents === 0) negative = false;
+        return { cents: negative ? -cents : cents, negative: negative };
+      }
+
+      function centsToPlainString(cents) {
+        var neg = cents < 0;
+        var abs = Math.abs(Math.round(cents));
+        var intPart = Math.floor(abs / 100);
+        var decPart = String(abs % 100).padStart(2, "0");
+        return (neg ? "-" : "") + String(intPart) + "." + decPart;
+      }
+
+      function centsToFormatted(cents) {
+        var neg = cents < 0;
+        var abs = Math.abs(Math.round(cents));
+        var intPart = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        var decPart = String(abs % 100).padStart(2, "0");
+        return (neg ? "-¥ " : "¥ ") + intPart + "." + decPart;
+      }
+
+      function numberToChineseUppercase(cents, options) {
+        options = options || {};
+        var yuanChar = options.useFormalYuan ? "圆" : "元";
+        var jiaoZheng = options.jiaoZheng !== false;
+        var withPrefix = !!options.withPrefix;
+
+        if (!Number.isFinite(cents)) return "零" + yuanChar + "整";
+        var rounded = Math.round(cents);
+        if (rounded === 0) {
+          return (withPrefix ? "人民币" : "") + "零" + yuanChar + "整";
+        }
+
+        var neg = rounded < 0;
+        var abs = Math.abs(rounded);
+        var intVal = Math.floor(abs / 100);
+        var jiao = Math.floor((abs % 100) / 10);
+        var fen = abs % 10;
+
+        var intResult = "";
+        if (intVal > 0) {
+          var intStr = String(intVal);
+          var groups = [];
+          while (intStr.length > 0) {
+            groups.unshift(intStr.slice(-4));
+            intStr = intStr.slice(0, -4);
+          }
+
+          var groupCount = groups.length;
+          var needCrossZero = false;
+
+          for (var g = 0; g < groupCount; g++) {
+            var seg = groups[g];
+            var segNum = parseInt(seg, 10);
+            var unitIdx = groupCount - 1 - g;
+
+            if (segNum === 0) {
+              if (intResult.length > 0) {
+                needCrossZero = true;
+              }
+              continue;
+            }
+
+            if (intResult.length > 0 && (needCrossZero || seg.length === 4 && seg.charAt(0) === "0")) {
+              intResult += "零";
+            }
+            needCrossZero = false;
+
+            var segStr = "";
+            var zeroPending = false;
+            for (var i = 0; i < seg.length; i++) {
+              var d = parseInt(seg.charAt(i), 10);
+              var pos = seg.length - 1 - i;
+              if (d === 0) {
+                if (segStr.length > 0) zeroPending = true;
+              } else {
+                if (zeroPending) {
+                  segStr += "零";
+                  zeroPending = false;
+                }
+                segStr += CN_DIGITS[d] + SMALL_UNITS[pos];
+              }
+            }
+
+            intResult += segStr + BIG_UNITS[unitIdx];
+          }
+          intResult += yuanChar;
+        }
+
+        var decResult = "";
+        if (jiao === 0 && fen === 0) {
+          decResult = "整";
+        } else if (jiao > 0 && fen === 0) {
+          decResult = CN_DIGITS[jiao] + "角" + (jiaoZheng ? "整" : "");
+        } else if (jiao === 0 && fen > 0) {
+          decResult = (intVal > 0 ? "零" : "") + CN_DIGITS[fen] + "分";
+        } else {
+          decResult = CN_DIGITS[jiao] + "角" + CN_DIGITS[fen] + "分";
+        }
+
+        return (withPrefix ? "人民币" : "") + (neg ? "负" : "") + intResult + decResult;
+      }
+
+      function chineseUppercaseToCents(text) {
+        if (!text || !String(text).trim()) return { error: "请输入大写金额" };
+        var s = String(text).trim().replace(/\s+/g, "");
+        s = s.replace(/^人民币/, "");
+
+        var neg = false;
+        if (s.charAt(0) === "负" || s.charAt(0) === "-") {
+          neg = true;
+          s = s.slice(1);
+        }
+        s = s.replace(/[整正]+$/g, "");
+
+        var digitMap = {
+          "零": 0, "〇": 0, "0": 0,
+          "壹": 1, "一": 1, "1": 1,
+          "贰": 2, "二": 2, "两": 2, "2": 2,
+          "叁": 3, "三": 3, "3": 3,
+          "肆": 4, "四": 4, "4": 4,
+          "伍": 5, "五": 5, "5": 5,
+          "陆": 6, "六": 6, "6": 6,
+          "柒": 7, "七": 7, "7": 7,
+          "捌": 8, "八": 8, "8": 8,
+          "玖": 9, "九": 9, "9": 9
+        };
+        var smallUnitMap = { "拾": 10, "十": 10, "佰": 100, "百": 100, "仟": 1000, "千": 1000 };
+        var bigUnitMap = { "万": 10000, "亿": 100000000 };
+
+        if (!s || s === "零元" || s === "零圆" || s === "零") {
+          return { cents: 0, negative: false };
+        }
+
+        var intPartStr = "";
+        var decPartStr = "";
+        var yuanIdx = s.indexOf("元");
+        if (yuanIdx === -1) yuanIdx = s.indexOf("圆");
+
+        if (yuanIdx !== -1) {
+          intPartStr = s.slice(0, yuanIdx);
+          decPartStr = s.slice(yuanIdx + 1);
+        } else if (s.indexOf("角") !== -1 || s.indexOf("分") !== -1) {
+          decPartStr = s;
+        } else {
+          intPartStr = s;
+        }
+
+        function parseIntChinese(str) {
+          if (!str) return 0;
+          var total = 0;
+          var section = 0;
+          var number = 0;
+          var hasNum = false;
+          for (var i = 0; i < str.length; i++) {
+            var ch = str.charAt(i);
+            if (Object.prototype.hasOwnProperty.call(digitMap, ch)) {
+              number = digitMap[ch];
+              hasNum = true;
+            } else if (Object.prototype.hasOwnProperty.call(smallUnitMap, ch)) {
+              var su = smallUnitMap[ch];
+              if (!hasNum && su === 10) number = 1;
+              section += number * su;
+              number = 0;
+              hasNum = false;
+            } else if (Object.prototype.hasOwnProperty.call(bigUnitMap, ch)) {
+              var bu = bigUnitMap[ch];
+              section += number;
+              if (section === 0) section = 1;
+              if (bu === 100000000) {
+                total = (total + section) * bu;
+              } else {
+                total += section * bu;
+              }
+              section = 0;
+              number = 0;
+              hasNum = false;
+            } else {
+              return NaN;
+            }
+          }
+          return total + section + number;
+        }
+
+        var intVal = parseIntChinese(intPartStr);
+        if (isNaN(intVal) || intVal > 999999999999) {
+          return { error: "大写整数部分格式无法识别，请检查汉字是否规范" };
+        }
+
+        var jiao = 0;
+        var fen = 0;
+        if (decPartStr) {
+          var cleanDec = decPartStr.replace(/[零〇]/g, "");
+          var curDigit = null;
+          for (var j = 0; j < cleanDec.length; j++) {
+            var c = cleanDec.charAt(j);
+            if (Object.prototype.hasOwnProperty.call(digitMap, c)) {
+              curDigit = digitMap[c];
+            } else if (c === "角") {
+              if (curDigit === null) return { error: "角位缺少数字" };
+              jiao = curDigit;
+              curDigit = null;
+            } else if (c === "分") {
+              if (curDigit === null) return { error: "分位缺少数字" };
+              fen = curDigit;
+              curDigit = null;
+            } else {
+              return { error: "小数部分包含无法识别的字符：" + c };
+            }
+          }
+          if (curDigit !== null) {
+            return { error: "角/分单位缺失，请补全「角」或「分」" };
+          }
+        }
+
+        var totalCents = intVal * 100 + jiao * 10 + fen;
+        if (totalCents === 0) neg = false;
+        return { cents: neg ? -totalCents : totalCents, negative: neg };
+      }
+
+      function computeVatCents(inputCents, ratePct, mode) {
+        var r = Math.max(0, Number(ratePct) || 0) / 100;
+        var netCents, taxCents, grossCents;
+        if (mode === "exclusive") {
+          netCents = Math.round(inputCents);
+          taxCents = Math.round(netCents * r);
+          grossCents = netCents + taxCents;
+        } else {
+          grossCents = Math.round(inputCents);
+          netCents = Math.round(grossCents / (1 + r));
+          taxCents = grossCents - netCents;
+        }
+        return {
+          mode: mode,
+          ratePct: Number((r * 100).toFixed(4)),
+          netCents: netCents,
+          taxCents: taxCents,
+          grossCents: grossCents
+        };
+      }
+
+      /* =====================================================================
+         App State & DOM Bindings
+         ===================================================================== */
+
+      var state = {
+        cents: 1234567,
+        useFormalYuan: false,
+        withPrefix: false,
+        jiaoZheng: true,
+        vatMode: "inclusive",
+        vatRate: 6,
+        vatCents: 1234567,
+        batch: []
+      };
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var saved = JSON.parse(raw);
+          if (saved && Array.isArray(saved.batch)) {
+            state.batch = saved.batch.slice(0, 50);
+          }
+          if (typeof saved.vatRate === "number" && saved.vatRate >= 0 && saved.vatRate <= 100) {
+            state.vatRate = saved.vatRate;
+          }
+        } catch (e) {
+          // ignore storage error
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            vatRate: state.vatRate,
+            batch: state.batch
+          }));
+        } catch (e) {
+          // ignore storage error
+        }
+      }
+
+      var amountInput = document.getElementById("amountInput");
+      var moneyInputWrap = document.getElementById("moneyInputWrap");
+      var voucherBox = document.getElementById("voucherBox");
+      var voucherBadge = document.getElementById("voucherBadge");
+      var uppercaseOutput = document.getElementById("uppercaseOutput");
+      var formattedAmountDisplay = document.getElementById("formattedAmountDisplay");
+      var parseStatus = document.getElementById("parseStatus");
+      var ledgerTable = document.getElementById("ledgerTable");
+      var ledgerNumRow = document.getElementById("ledgerNumRow");
+      var ledgerCnRow = document.getElementById("ledgerCnRow");
+
+      var optUseYuanFormal = document.getElementById("optUseYuanFormal");
+      var optPrefixRmb = document.getElementById("optPrefixRmb");
+      var optJiaoZheng = document.getElementById("optJiaoZheng");
+
+      var modeInclBtn = document.getElementById("modeInclBtn");
+      var modeExclBtn = document.getElementById("modeExclBtn");
+      var customRateInput = document.getElementById("customRateInput");
+      var rateNoteHint = document.getElementById("rateNoteHint");
+      var vatAmountLabel = document.getElementById("vatAmountLabel");
+      var vatAmountInput = document.getElementById("vatAmountInput");
+      var vatItemNameInput = document.getElementById("vatItemNameInput");
+      var vatNetVal = document.getElementById("vatNetVal");
+      var vatNetCn = document.getElementById("vatNetCn");
+      var vatTaxVal = document.getElementById("vatTaxVal");
+      var vatTaxCn = document.getElementById("vatTaxCn");
+      var vatGrossVal = document.getElementById("vatGrossVal");
+      var vatGrossCn = document.getElementById("vatGrossCn");
+      var vatRateTag = document.getElementById("vatRateTag");
+      var vatFormulaBar = document.getElementById("vatFormulaBar");
+
+      var batchTableBody = document.getElementById("batchTableBody");
+      var batchTotalNet = document.getElementById("batchTotalNet");
+      var batchTotalTax = document.getElementById("batchTotalTax");
+      var batchTotalGross = document.getElementById("batchTotalGross");
+      var batchCountNum = document.getElementById("batchCountNum");
+      var batchTotalUpper = document.getElementById("batchTotalUpper");
+
+      var exportModal = document.getElementById("exportModal");
+      var exportPreviewImg = document.getElementById("exportPreviewImg");
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+      var latestPngUrl = "";
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("is-show");
+        }, 2100);
+      }
+
+      function copyText(str, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(str).then(function () {
+            showToast("已复制" + (label || "内容"));
+          }).catch(function () {
+            fallbackCopy(str, label);
+          });
+        } else {
+          fallbackCopy(str, label);
+        }
+      }
+
+      function fallbackCopy(str, label) {
+        var ta = document.createElement("textarea");
+        ta.value = str;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("已复制" + (label || "内容"));
+        } catch (e) {
+          showToast("复制失败，请手动选中复制");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function getCurrentOptions() {
+        return {
+          useFormalYuan: state.useFormalYuan,
+          withPrefix: false,
+          jiaoZheng: state.jiaoZheng
+        };
+      }
+
+      function renderLedgerRuler(cents) {
+        var neg = cents < 0;
+        var abs = Math.abs(Math.round(cents));
+        var str = String(abs).padStart(14, " ");
+        var firstNonSpace = str.search(/\S/);
+        if (abs === 0) firstNonSpace = 11; // show 0 at 元角分
+
+        ledgerTable.classList.toggle("is-negative", neg);
+        var numHtml = "";
+        var cnHtml = "";
+        for (var i = 0; i < 14; i++) {
+          var ch = str.charAt(i);
+          var isSep = (i === 3 || i === 7 || i === 11);
+          var clsSep = isSep ? " is-unit-sep" : "";
+          if (i < firstNonSpace) {
+            var isMark = (i === firstNonSpace - 1 && abs > 0);
+            numHtml += '<td class="cell-num is-empty' + clsSep + '">' + (isMark ? (neg ? "-" : "¥") : "·") + "</td>";
+            cnHtml += '<td class="cell-cn is-empty' + clsSep + '">-</td>';
+          } else {
+            var digit = ch === " " ? 0 : parseInt(ch, 10);
+            numHtml += '<td class="cell-num' + clsSep + '">' + digit + "</td>";
+            cnHtml += '<td class="cell-cn' + clsSep + '">' + CN_DIGITS[digit] + "</td>";
+          }
+        }
+        ledgerNumRow.innerHTML = numHtml;
+        ledgerCnRow.innerHTML = cnHtml;
+      }
+
+      function renderConverter(source) {
+        var cents = state.cents;
+        var neg = cents < 0;
+        moneyInputWrap.classList.toggle("is-negative", neg);
+        voucherBox.classList.toggle("is-negative", neg);
+        voucherBadge.textContent = neg ? "红字冲销 · 负数票据大写" : "标准蓝字 · 票据大写";
+
+        var upper = numberToChineseUppercase(cents, getCurrentOptions());
+        if (source !== "uppercase") {
+          uppercaseOutput.value = upper;
+        }
+        if (source !== "numeric") {
+          amountInput.value = centsToPlainString(cents);
+        }
+        formattedAmountDisplay.textContent = "千分位：" + centsToFormatted(cents);
+        renderLedgerRuler(cents);
+      }
+
+      function renderVat() {
+        var res = computeVatCents(state.vatCents, state.vatRate, state.vatMode);
+        var opts = getCurrentOptions();
+
+        vatNetVal.textContent = centsToFormatted(res.netCents);
+        vatNetCn.textContent = numberToChineseUppercase(res.netCents, opts);
+
+        vatTaxVal.textContent = centsToFormatted(res.taxCents);
+        vatTaxCn.textContent = numberToChineseUppercase(res.taxCents, opts);
+
+        vatGrossVal.textContent = centsToFormatted(res.grossCents);
+        vatGrossCn.textContent = numberToChineseUppercase(res.grossCents, opts);
+
+        vatRateTag.textContent = "RATE " + res.ratePct + "%";
+
+        var formulaText = state.vatMode === "inclusive"
+          ? "公式：不含税 = 价税合计 ÷ (1 + " + res.ratePct + "%)，税额 = 价税合计 − 不含税"
+          : "公式：税额 = 不含税 × " + res.ratePct + "%，价税合计 = 不含税 + 税额";
+        var balanced = (res.netCents + res.taxCents === res.grossCents);
+        vatFormulaBar.innerHTML =
+          "<span>" + formulaText + "</span>" +
+          "<span>分位平账校验：" + (balanced ? "精准平账 (误差 ¥0.00)" : "待核对") + "</span>";
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderBatch() {
+        if (state.batch.length === 0) {
+          batchTableBody.innerHTML =
+            '<tr><td colspan="7" class="batch-empty">清单暂无明细 — 在上方输入金额并点击「加入核算清单」，即可自动汇总多张发票与报销合计。</td></tr>';
+        } else {
+          var rowsHtml = "";
+          for (var i = 0; i < state.batch.length; i++) {
+            var item = state.batch[i];
+            var negCls = item.grossCents < 0 ? ' class="is-neg"' : "";
+            rowsHtml +=
+              "<tr" + negCls + ">" +
+              '<td class="mono">' + String(i + 1).padStart(2, "0") + "</td>" +
+              "<td>" + escapeHtml(item.name) + "</td>" +
+              '<td class="mono">' + item.ratePct + "%</td>" +
+              '<td class="col-num">' + centsToFormatted(item.netCents) + "</td>" +
+              '<td class="col-num">' + centsToFormatted(item.taxCents) + "</td>" +
+              '<td class="col-num" style="font-weight:700;">' + centsToFormatted(item.grossCents) + "</td>" +
+              '<td style="text-align:center;"><button class="del-row-btn" type="button" data-del-idx="' + i + '">移除</button></td>' +
+              "</tr>";
+          }
+          batchTableBody.innerHTML = rowsHtml;
+        }
+
+        var sumNet = 0;
+        var sumTax = 0;
+        var sumGross = 0;
+        for (var k = 0; k < state.batch.length; k++) {
+          sumNet += state.batch[k].netCents;
+          sumTax += state.batch[k].taxCents;
+          sumGross += state.batch[k].grossCents;
+        }
+
+        batchCountNum.textContent = String(state.batch.length);
+        batchTotalNet.textContent = centsToFormatted(sumNet);
+        batchTotalTax.textContent = centsToFormatted(sumTax);
+        batchTotalGross.textContent = centsToFormatted(sumGross);
+        batchTotalUpper.textContent = numberToChineseUppercase(sumGross, getCurrentOptions());
+      }
+
+      /* =====================================================================
+         Event Handlers
+         ===================================================================== */
+
+      amountInput.addEventListener("input", function () {
+        var raw = amountInput.value.trim();
+        if (!raw) {
+          state.cents = 0;
+          parseStatus.textContent = "已清空，当前默认显示零元整。";
+          parseStatus.classList.remove("is-error");
+          renderConverter("numeric");
+          return;
+        }
+        var parsed = parseNumericStringToCents(raw);
+        if (!parsed || parsed.error) {
+          parseStatus.textContent = (parsed && parsed.error) || "请输入有效的阿拉伯数字金额（例如 12345.67 或 -330.00）";
+          parseStatus.classList.add("is-error");
+          return;
+        }
+        state.cents = parsed.cents;
+        parseStatus.textContent = parsed.negative
+          ? "已识别为负数红字冲销金额，票据填写请按财务规范加注「负」字。"
+          : "已按《正确填写票据和结算凭证的基本规定》完成零位核验。";
+        parseStatus.classList.remove("is-error");
+        renderConverter("numeric");
+      });
+
+      uppercaseOutput.addEventListener("input", function () {
+        var parsed = chineseUppercaseToCents(uppercaseOutput.value);
+        if (parsed.error) {
+          parseStatus.textContent = parsed.error;
+          parseStatus.classList.add("is-error");
+          return;
+        }
+        state.cents = parsed.cents;
+        parseStatus.textContent = "反向解析成功：大写与数字核对一致。";
+        parseStatus.classList.remove("is-error");
+        renderConverter("uppercase");
+      });
+
+      document.getElementById("sampleChips").addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        if (btn.id === "clearAmountBtn") {
+          state.cents = 0;
+          amountInput.value = "";
+          parseStatus.textContent = "已清空金额。";
+          parseStatus.classList.remove("is-error");
+          renderConverter("numeric");
+          return;
+        }
+        var val = btn.getAttribute("data-val");
+        if (val !== null) {
+          var parsed = parseNumericStringToCents(val);
+          if (parsed && !parsed.error) {
+            state.cents = parsed.cents;
+            amountInput.value = val;
+            parseStatus.textContent = "已载入边界测试示例：" + val;
+            parseStatus.classList.remove("is-error");
+            renderConverter("numeric");
+          }
+        }
+      });
+
+      optUseYuanFormal.addEventListener("change", function () {
+        state.useFormalYuan = optUseYuanFormal.checked;
+        renderConverter("options");
+        renderVat();
+        renderBatch();
+      });
+
+      optPrefixRmb.addEventListener("change", function () {
+        state.withPrefix = optPrefixRmb.checked;
+      });
+
+      optJiaoZheng.addEventListener("change", function () {
+        state.jiaoZheng = optJiaoZheng.checked;
+        renderConverter("options");
+        renderVat();
+        renderBatch();
+      });
+
+      document.getElementById("copyUpperBtn").addEventListener("click", function () {
+        var text = numberToChineseUppercase(state.cents, {
+          useFormalYuan: state.useFormalYuan,
+          withPrefix: state.withPrefix,
+          jiaoZheng: state.jiaoZheng
+        });
+        copyText(text, "人民币大写");
+      });
+
+      document.getElementById("sendToVatBtn").addEventListener("click", function () {
+        state.vatCents = state.cents;
+        vatAmountInput.value = centsToPlainString(state.vatCents);
+        renderVat();
+        showToast("已带入下方含税/不含税计算器");
+      });
+
+      function setVatMode(mode) {
+        state.vatMode = mode;
+        modeInclBtn.classList.toggle("is-active", mode === "inclusive");
+        modeExclBtn.classList.toggle("is-active", mode === "exclusive");
+        vatAmountLabel.querySelector("span").textContent =
+          mode === "inclusive" ? "输入含税金额（价税合计）" : "输入不含税金额";
+        renderVat();
+      }
+
+      modeInclBtn.addEventListener("click", function () { setVatMode("inclusive"); });
+      modeExclBtn.addEventListener("click", function () { setVatMode("exclusive"); });
+
+      function setVatRate(rate) {
+        var r = Math.max(0, Math.min(100, Number(rate) || 0));
+        state.vatRate = r;
+        customRateInput.value = String(r);
+        var btns = document.querySelectorAll("#rateBtnGroup .rate-btn");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("is-active", Number(btns[i].getAttribute("data-rate")) === r);
+        }
+        rateNoteHint.textContent = RATE_HINTS[String(r)] || ("当前自定义税率 " + r + "%");
+        saveState();
+        renderVat();
+      }
+
+      document.getElementById("rateBtnGroup").addEventListener("click", function (e) {
+        var btn = e.target.closest(".rate-btn");
+        if (!btn) return;
+        setVatRate(Number(btn.getAttribute("data-rate")));
+      });
+
+      customRateInput.addEventListener("input", function () {
+        var v = parseFloat(customRateInput.value);
+        if (!isNaN(v) && v >= 0 && v <= 100) {
+          state.vatRate = v;
+          var btns = document.querySelectorAll("#rateBtnGroup .rate-btn");
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].classList.toggle("is-active", Number(btns[i].getAttribute("data-rate")) === v);
+          }
+          rateNoteHint.textContent = RATE_HINTS[String(v)] || ("当前自定义税率 " + v + "%");
+          saveState();
+          renderVat();
+        }
+      });
+
+      vatAmountInput.addEventListener("input", function () {
+        var parsed = parseNumericStringToCents(vatAmountInput.value);
+        if (!parsed || parsed.error) return;
+        state.vatCents = parsed.cents;
+        renderVat();
+      });
+
+      document.querySelector(".vat-results-grid").addEventListener("click", function (e) {
+        var copyBtn = e.target.closest("[data-copy-target]");
+        var syncBtn = e.target.closest("[data-sync-target]");
+        if (!copyBtn && !syncBtn) return;
+        var res = computeVatCents(state.vatCents, state.vatRate, state.vatMode);
+        var key = (copyBtn || syncBtn).getAttribute(copyBtn ? "data-copy-target" : "data-sync-target");
+        var centsVal = key === "net" ? res.netCents : key === "tax" ? res.taxCents : res.grossCents;
+
+        if (copyBtn) {
+          copyText(centsToPlainString(centsVal), key === "net" ? "不含税金额" : key === "tax" ? "税额" : "价税合计");
+        } else {
+          state.cents = centsVal;
+          renderConverter("sync");
+          showToast("已同步至上方大写转换器");
+        }
+      });
+
+      document.getElementById("addToBatchBtn").addEventListener("click", function () {
+        var res = computeVatCents(state.vatCents, state.vatRate, state.vatMode);
+        var label = (vatItemNameInput.value || "").trim() || ("核算项目 #" + (state.batch.length + 1));
+        state.batch.push({
+          name: label,
+          ratePct: res.ratePct,
+          netCents: res.netCents,
+          taxCents: res.taxCents,
+          grossCents: res.grossCents
+        });
+        vatItemNameInput.value = "";
+        saveState();
+        renderBatch();
+        showToast("已加入批量核算清单");
+      });
+
+      batchTableBody.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-del-idx]");
+        if (!btn) return;
+        var idx = parseInt(btn.getAttribute("data-del-idx"), 10);
+        if (!isNaN(idx) && idx >= 0 && idx < state.batch.length) {
+          state.batch.splice(idx, 1);
+          saveState();
+          renderBatch();
+        }
+      });
+
+      document.getElementById("loadDemoBatchBtn").addEventListener("click", function () {
+        state.batch = [
+          Object.assign({ name: "云端软件技术服务费" }, computeVatCents(680000, 6, "inclusive")),
+          Object.assign({ name: "办公显示器与外设采购" }, computeVatCents(359900, 13, "inclusive")),
+          Object.assign({ name: "差旅住宿电子专票" }, computeVatCents(128000, 6, "inclusive")),
+          Object.assign({ name: "退货红字冲销单" }, computeVatCents(-33000, 13, "inclusive"))
+        ];
+        saveState();
+        renderBatch();
+        showToast("已载入 4 笔示例报销明细");
+      });
+
+      document.getElementById("clearBatchBtn").addEventListener("click", function () {
+        state.batch = [];
+        saveState();
+        renderBatch();
+        showToast("已清空清单");
+      });
+
+      document.getElementById("copyBatchUpperBtn").addEventListener("click", function () {
+        var sumGross = state.batch.reduce(function (acc, it) { return acc + it.grossCents; }, 0);
+        var txt = numberToChineseUppercase(sumGross, {
+          useFormalYuan: state.useFormalYuan,
+          withPrefix: state.withPrefix,
+          jiaoZheng: state.jiaoZheng
+        });
+        copyText(txt, "汇总价税合计大写");
+      });
+
+      /* =====================================================================
+         Canvas2D PNG Financial Slip Export
+         ===================================================================== */
+
+      function wrapCanvasText(ctx, text, maxW) {
+        var lines = [];
+        var cur = "";
+        for (var i = 0; i < text.length; i++) {
+          var ch = text.charAt(i);
+          if (ctx.measureText(cur + ch).width > maxW && cur.length > 0) {
+            lines.push(cur);
+            cur = ch;
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function renderFinancialSlipPng() {
+        var W = 900;
+        var hasBatch = state.batch.length > 0;
+        var shownRows = state.batch.slice(0, 8);
+        var H = hasBatch ? Math.max(1200, 920 + shownRows.length * 46) : 1200;
+
+        var oc = document.createElement("canvas");
+        oc.width = W;
+        oc.height = H;
+        var c = oc.getContext("2d");
+
+        var bg = "#F5F1E8";
+        var card = "#FCFBF7";
+        var ink = "#1B1A18";
+        var soft = "#58544D";
+        var muted = "#868077";
+        var border = "rgba(27, 26, 24, 0.14)";
+        var accent = "#C45B32";
+        var red = "#B9382C";
+        var sage = "#3D6B55";
+
+        c.fillStyle = bg;
+        c.fillRect(0, 0, W, H);
+
+        // Subtle ledger frame
+        var pad = 52;
+        var left = pad + 32;
+        var right = W - pad - 32;
+        var innerW = right - left;
+
+        c.fillStyle = card;
+        c.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+        c.strokeStyle = border;
+        c.lineWidth = 1.5;
+        c.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        // Top accent bar
+        c.fillStyle = state.cents < 0 ? red : ink;
+        c.fillRect(pad, pad, W - pad * 2, 8);
+
+        var now = new Date();
+        var dateStr =
+          now.getFullYear() + "-" +
+          String(now.getMonth() + 1).padStart(2, "0") + "-" +
+          String(now.getDate()).padStart(2, "0") + " " +
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0");
+
+        var y = pad + 56;
+        c.fillStyle = muted;
+        c.font = '600 15px "SF Mono", Consolas, monospace';
+        c.fillText("FINANCIAL VOUCHER SLIP · 财务核算便签", left, y);
+
+        c.textAlign = "right";
+        c.fillText(dateStr, right, y);
+        c.textAlign = "left";
+
+        y += 42;
+        c.fillStyle = ink;
+        c.font = '700 34px "PingFang SC", "Microsoft YaHei", sans-serif';
+        c.fillText("金额大写与价税核算单", left, y);
+
+        // Circular Verification Stamp on top-right
+        var stampColor = state.cents < 0 ? red : sage;
+        c.save();
+        c.translate(right - 56, y - 6);
+        c.rotate(-0.14);
+        c.strokeStyle = stampColor;
+        c.lineWidth = 2.5;
+        c.strokeRect(-56, -22, 112, 42);
+        c.fillStyle = stampColor;
+        c.font = '700 18px "Songti SC", "Microsoft YaHei", serif';
+        c.textAlign = "center";
+        c.fillText(state.cents < 0 ? "红字冲销" : "核对无误", 0, 6);
+        c.restore();
+        c.textAlign = "left";
+
+        y += 26;
+        c.strokeStyle = border;
+        c.beginPath();
+        c.moveTo(left, y);
+        c.lineTo(right, y);
+        c.stroke();
+
+        // Section 1: RMB Uppercase Box
+        y += 34;
+        c.fillStyle = muted;
+        c.font = '600 14px "SF Mono", Consolas, monospace';
+        c.fillText("01 / 人民币大小写核对", left, y);
+
+        y += 16;
+        var boxH = 176;
+        c.fillStyle = state.cents < 0 ? "#FDF3F1" : "#F8F3E8";
+        c.fillRect(left, y, innerW, boxH);
+        c.strokeStyle = state.cents < 0 ? "rgba(185,56,44,0.35)" : "rgba(154,122,80,0.35)";
+        c.lineWidth = 1.5;
+        c.strokeRect(left, y, innerW, boxH);
+
+        c.fillStyle = state.cents < 0 ? red : ink;
+        c.font = '700 42px "SF Mono", Consolas, monospace';
+        c.fillText(centsToFormatted(state.cents), left + 26, y + 60);
+
+        var upperStr = numberToChineseUppercase(state.cents, {
+          useFormalYuan: state.useFormalYuan,
+          withPrefix: true,
+          jiaoZheng: state.jiaoZheng
+        });
+        c.font = '700 25px "Songti SC", "STSong", "Microsoft YaHei", serif';
+        var uLines = wrapCanvasText(c, upperStr, innerW - 52);
+        var uy = y + 108;
+        uLines.slice(0, 2).forEach(function (ln) {
+          c.fillText(ln, left + 26, uy);
+          uy += 36;
+        });
+
+        // Section 2: Current VAT Breakdown
+        y += boxH + 46;
+        var vatRes = computeVatCents(state.vatCents, state.vatRate, state.vatMode);
+        c.fillStyle = muted;
+        c.font = '600 14px "SF Mono", Consolas, monospace';
+        c.fillText("02 / 增值税价税拆解 (" + (state.vatMode === "inclusive" ? "含税反推" : "不含税正算") + " · 税率 " + vatRes.ratePct + "%)", left, y);
+
+        y += 18;
+        var colW = (innerW - 24) / 3;
+        var vatCards = [
+          { title: "不含税金额", val: centsToFormatted(vatRes.netCents), bg: "#F4F1EA", fg: ink },
+          { title: "增值税额 (" + vatRes.ratePct + "%)", val: centsToFormatted(vatRes.taxCents), bg: "#F4F1EA", fg: accent },
+          { title: "价税合计", val: centsToFormatted(vatRes.grossCents), bg: ink, fg: "#F6F4EF" }
+        ];
+        vatCards.forEach(function (vc, idx) {
+          var cx = left + idx * (colW + 12);
+          c.fillStyle = vc.bg;
+          c.fillRect(cx, y, colW, 108);
+          c.fillStyle = idx === 2 ? "rgba(246,244,239,0.72)" : soft;
+          c.font = '500 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.fillText(vc.title, cx + 18, y + 34);
+          c.fillStyle = vc.fg;
+          c.font = '700 24px "SF Mono", Consolas, monospace';
+          c.fillText(vc.val, cx + 18, y + 78);
+        });
+
+        // Section 3: Batch Tally or Standard Rules
+        y += 154;
+        if (hasBatch) {
+          c.fillStyle = muted;
+          c.font = '600 14px "SF Mono", Consolas, monospace';
+          c.fillText("03 / 批量多行累加清单（共 " + state.batch.length + " 笔）", left, y);
+          y += 22;
+
+          // Header strip
+          c.fillStyle = "#EFECE5";
+          c.fillRect(left, y, innerW, 38);
+          c.fillStyle = soft;
+          c.font = '600 14px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.fillText("摘要", left + 14, y + 24);
+          c.fillText("税率", left + 270, y + 24);
+          c.textAlign = "right";
+          c.fillText("不含税", left + 470, y + 24);
+          c.fillText("税额", left + 590, y + 24);
+          c.fillText("价税合计", right - 14, y + 24);
+          c.textAlign = "left";
+          y += 38;
+
+          shownRows.forEach(function (row) {
+            c.strokeStyle = "rgba(27,26,24,0.08)";
+            c.beginPath();
+            c.moveTo(left, y + 42);
+            c.lineTo(right, y + 42);
+            c.stroke();
+
+            var label = row.name.length > 13 ? row.name.slice(0, 12) + "…" : row.name;
+            c.fillStyle = ink;
+            c.font = '500 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+            c.fillText(label, left + 14, y + 27);
+
+            c.fillStyle = muted;
+            c.font = '500 14px "SF Mono", Consolas, monospace';
+            c.fillText(row.ratePct + "%", left + 270, y + 27);
+
+            c.textAlign = "right";
+            c.fillStyle = row.grossCents < 0 ? red : ink;
+            c.fillText(centsToPlainString(row.netCents), left + 470, y + 27);
+            c.fillText(centsToPlainString(row.taxCents), left + 590, y + 27);
+            c.font = '700 15px "SF Mono", Consolas, monospace';
+            c.fillText(centsToPlainString(row.grossCents), right - 14, y + 27);
+            c.textAlign = "left";
+            y += 42;
+          });
+
+          var sumNet = state.batch.reduce(function (a, b) { return a + b.netCents; }, 0);
+          var sumTax = state.batch.reduce(function (a, b) { return a + b.taxCents; }, 0);
+          var sumGross = state.batch.reduce(function (a, b) { return a + b.grossCents; }, 0);
+
+          y += 22;
+          c.fillStyle = "#F8F3E8";
+          c.fillRect(left, y, innerW, 96);
+          c.fillStyle = soft;
+          c.font = '600 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.fillText("清单汇总价税合计", left + 20, y + 32);
+          c.textAlign = "right";
+          c.fillStyle = accent;
+          c.font = '700 24px "SF Mono", Consolas, monospace';
+          c.fillText(centsToFormatted(sumGross), right - 20, y + 34);
+          c.textAlign = "left";
+
+          c.fillStyle = ink;
+          c.font = '700 18px "Songti SC", "Microsoft YaHei", serif';
+          c.fillText("大写：" + numberToChineseUppercase(sumGross, getCurrentOptions()), left + 20, y + 68);
+          c.fillStyle = muted;
+          c.font = '13px "SF Mono", Consolas, monospace';
+          c.textAlign = "right";
+          c.fillText("不含税 " + centsToPlainString(sumNet) + " / 税额 " + centsToPlainString(sumTax), right - 20, y + 70);
+          c.textAlign = "left";
+        } else {
+          c.fillStyle = muted;
+          c.font = '600 14px "SF Mono", Consolas, monospace';
+          c.fillText("03 / 支票数位分解对照", left, y);
+          y += 22;
+
+          var units = ["仟亿", "佰亿", "拾亿", "亿", "仟万", "佰万", "拾万", "万", "仟", "佰", "拾", "元", "角", "分"];
+          var cellW = innerW / 14;
+          var abs = Math.abs(Math.round(state.cents));
+          var digitsStr = String(abs).padStart(14, " ");
+          var firstIdx = abs === 0 ? 11 : digitsStr.search(/\S/);
+
+          c.strokeStyle = border;
+          c.strokeRect(left, y, innerW, 112);
+          for (var u = 0; u < 14; u++) {
+            var ux = left + u * cellW;
+            if (u > 0) {
+              c.beginPath();
+              c.moveTo(ux, y);
+              c.lineTo(ux, y + 112);
+              c.stroke();
+            }
+            c.fillStyle = "#EFECE5";
+            c.fillRect(ux + 1, y + 1, cellW - 2, 34);
+            c.fillStyle = muted;
+            c.font = '600 13px "PingFang SC", "Microsoft YaHei", sans-serif';
+            c.textAlign = "center";
+            c.fillText(units[u], ux + cellW / 2, y + 23);
+
+            if (u < firstIdx) {
+              c.fillStyle = "rgba(27,26,24,0.22)";
+              c.font = '600 18px "SF Mono", Consolas, monospace';
+              c.fillText(u === firstIdx - 1 && abs > 0 ? (state.cents < 0 ? "-" : "¥") : "·", ux + cellW / 2, y + 74);
+            } else {
+              var dg = digitsStr.charAt(u) === " " ? 0 : parseInt(digitsStr.charAt(u), 10);
+              c.fillStyle = state.cents < 0 ? red : ink;
+              c.font = '700 22px "SF Mono", Consolas, monospace';
+              c.fillText(String(dg), ux + cellW / 2, y + 70);
+              c.font = '600 14px "Songti SC", "Microsoft YaHei", serif';
+              c.fillText(CN_DIGITS[dg], ux + cellW / 2, y + 98);
+            }
+          }
+          c.textAlign = "left";
+
+          y += 148;
+          c.fillStyle = soft;
+          c.font = '15px "PingFang SC", "Microsoft YaHei", sans-serif';
+          c.fillText("填写提示：金额到「元」或「角」为止时，末尾加注「整」；到「分」为止不加「整」。", left, y);
+          c.fillText("本便签由浏览器本地即时核算生成，数据不经过任何云端服务器。", left, y + 28);
+        }
+
+        // Footer colophon
+        var footY = H - pad - 44;
+        c.strokeStyle = border;
+        c.beginPath();
+        c.moveTo(left, footY - 28);
+        c.lineTo(right, footY - 28);
+        c.stroke();
+
+        var domainLabel = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+        c.fillStyle = soft;
+        c.font = '600 16px "Songti SC", "Microsoft YaHei", serif';
+        c.fillText("财务金额大小写与价税核算便签", left, footY + 4);
+
+        c.textAlign = "right";
+        c.fillStyle = muted;
+        c.font = '14px "SF Mono", Consolas, monospace';
+        c.fillText(domainLabel + " · ZERO-UPLOAD", right, footY + 4);
+        c.textAlign = "left";
+
+        latestPngUrl = oc.toDataURL("image/png");
+        return latestPngUrl;
+      }
+
+      function openExportModal() {
+        exportPreviewImg.src = renderFinancialSlipPng();
+        exportModal.classList.add("is-open");
+      }
+
+      document.getElementById("topExportBtn").addEventListener("click", openExportModal);
+      document.getElementById("cardExportBtn").addEventListener("click", openExportModal);
+      document.getElementById("closeModalBtn").addEventListener("click", function () {
+        exportModal.classList.remove("is-open");
+      });
+      exportModal.addEventListener("click", function (e) {
+        if (e.target === exportModal) exportModal.classList.remove("is-open");
+      });
+      document.getElementById("downloadPngBtn").addEventListener("click", function () {
+        if (!latestPngUrl) renderFinancialSlipPng();
+        var a = document.createElement("a");
+        a.href = latestPngUrl;
+        a.download = "financial-voucher-slip.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("财务核算便签 PNG 已开始下载");
+      });
+
+      // Init
+      loadState();
+      setVatRate(state.vatRate);
+      renderConverter("init");
+      renderVat();
+      renderBatch();
+    })();
+  </script>
+</body>
+</html>

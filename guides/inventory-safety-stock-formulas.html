@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>仓库进销存安全库存、再订货点（ROP）与库存周转率预警公式 · 小沭实用速查库</title>
+  <meta name="description" content="中小微电商、实体店与供应链管理必备的进销存核心数学公式：安全库存（简易法与正态服务水平法）、再订货点 ROP、缺货预警红黄绿灯 Excel 写法与库存周转天数计算。">
+  <meta name="keywords" content="安全库存计算公式,再订货点ROP公式,进销存Excel预警公式,库存周转天数计算,补货提醒公式">
+  <link rel="canonical" href="https://lr-shur.github.io/guides/inventory-safety-stock-formulas.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="小沭工具工坊 · XiaoShu Studio">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="仓库进销存安全库存、再订货点（ROP）与库存周转率预警公式">
+  <meta property="og:description" content="中小微电商、实体店与供应链管理必备的进销存核心数学公式：安全库存（简易法与正态服务水平法）、再订货点 ROP、缺货预警红黄绿灯 Excel 写法与库存周转天数计算。">
+  <meta property="og:url" content="https://lr-shur.github.io/guides/inventory-safety-stock-formulas.html">
+  <link rel="stylesheet" href="./guides.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "仓库进销存安全库存、再订货点（ROP）与库存周转率预警公式",
+  "description": "中小微电商、实体店与供应链管理必备的进销存核心数学公式：安全库存（简易法与正态服务水平法）、再订货点 ROP、缺货预警红黄绿灯 Excel 写法与库存周转天数计算。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "author": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lr-shur.github.io/guides/inventory-safety-stock-formulas.html"
+  },
+  "articleSection": "办公表格与编码排坑",
+  "keywords": "安全库存计算公式,再订货点ROP公式,进销存Excel预警公式,库存周转天数计算,补货提醒公式"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "新上架的商品没有 30 天历史销量，安全库存怎么设？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "新品期可参考同类目老品的首月日均估算值，或直接采用“固定天数法”（如将安全库存暂设为 5–7 天预估销量），待上架满 14 天后改用真实滚动日均销量动态覆盖。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "大促前（如双 11、618、春节放假停工前）直接用平时 ROP 会断货吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "会的。大促或春节工厂放假期间，不仅日销量会放大 2–5 倍，采购前置期也会拉长。必须在节前 30–45 天手动把公式里的“交期天数”加上工厂停产天数，并对爆款 SKU 乘以大促倍率系数。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "小仓库怎么用低成本方式给货架和 SKU 贴扫码标签？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "把每个 SKU 编码或货位号批量生成永久静态二维码（SVG 矢量打印到不干胶热敏标签上），手机或普通蓝牙扫码枪即可直接往 Excel/飞书表格录入盘点数据，零月费且永不过期。"
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://lr-shur.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "实用速查百科",
+      "item": "https://lr-shur.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "进销存安全库存预警公式",
+      "item": "https://lr-shur.github.io/guides/inventory-safety-stock-formulas.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2.2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">GUIDES · 实用速查库</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/">治愈实验室</a>
+        <a class="nav-link is-active" href="./index.html">速查百科 (25)</a>
+        <a class="nav-link" href="/studio/#web-tools">零上传工具 (7)</a>
+        <a class="nav-link" href="/studio/#software">离线桌面软件</a>
+        <a class="nav-link" href="/studio/#b2b-services">定制交付</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html">实用速查百科</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html#office-data">办公表格与编码排坑</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>进销存安全库存预警公式</span>
+      </nav>
+
+      <header class="guide-hero">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>GUIDE 13 · 办公表格与编码排坑</span>
+        </div>
+        <h1>仓库进销存安全库存、再订货点（ROP）与库存周转率预警公式</h1>
+        <p class="guide-lead">进货太多压死现金流，进货太少大促断货掉权重。中小电商与仓库管理员无需昂贵 ERP，只需在 Excel 或飞书多维表格里配置“安全库存 + 再订货点（ROP）+ 缺货倒计时天数”三列公式，就能实现自动补货预警。</p>
+        <div class="meta-row">
+          <span class="badge badge--emerald">已核验 2026 标准</span>
+          <span class="badge">4 分钟速查</span>
+          <span>更新日期：2026-12-22</span>
+          <span>整理：小沭工具工坊编辑部</span>
+        </div>
+        <div class="facts-strip">
+          <div class="fact-cell">
+            <div class="fact-label">再订货点 (ROP)</div>
+            <div class="fact-value">日均销量 * 采购前置期 + 安全库存</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">简易安全库存</div>
+            <div class="fact-value">(最大日销 * 最大交期) - (平均日销 * 平均交期)</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">95% 服务水平系数 Z</div>
+            <div class="fact-value">1.65（99% 对应 2.33）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">库存周转天数</div>
+            <div class="fact-value">365 / 库存周转率</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="article-layout">
+        <article class="article-body">
+          <section id="core-formulas" class="content-section">
+            <h2>一、进销存五大核心指标公式对照表</h2>
+            <p>下方公式涵盖从“该什么时候补货”到“这批货压了多少天资金”的完整闭环：</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>指标名称</th><th>标准计算公式</th><th>业务含义与阈值参考</th></tr></thead>
+                <tbody>
+                  <tr><td>可用库存</td><td>现有实物库存 + 在途采购量 - 已下单待发锁定数</td><td>判断是否补货必须看“可用库存”，绝不能只看仓库货架数</td></tr>
+                  <tr><td>安全库存（简易实战法）</td><td>(历史最高日销量 * 最长采购交期) - (日均销量 * 平均交期)</td><td>适合中小微企业与电商，无需复杂统计背景，抗突发爆单和物流延误</td></tr>
+                  <tr><td>安全库存（正态分布法）</td><td>Z * 需求日标准差 * SQRT(平均交期)</td><td>适合数据积累 &gt; 60 天的标品；服务水平 90%/95%/98%/99% 对应 Z = 1.28 / 1.65 / 2.05 / 2.33</td></tr>
+                  <tr><td>再订货点 (ROP)</td><td>日均销量 * 平均采购前置期（天）+ 安全库存</td><td>当“可用库存 &lt;= ROP”时，系统立刻触发采购下单预警</td></tr>
+                  <tr><td>可售天数 (DOS)</td><td>可用库存 / 近 30 天日均销量</td><td>当可售天数 &lt;= 采购交期 + 3 天时亮红灯；&gt; 90 天需警惕滞销压资</td></tr>
+                  <tr><td>库存周转天数</td><td>统计周期天数 * 平均库存成本 / 周期销售成本</td><td>数值越小说明资金回笼越快；快消品通常追求 15–45 天</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="excel-alert" class="content-section">
+            <h2>二、Excel 红黄绿三色补货预警公式（直接复制）</h2>
+            <p>假设 B2=可用库存，C2=日均销量，D2=平均交期(天)，E2=安全库存，F2=再订货点(=C2*D2+E2)，可直接写入下方三列自动算预警状态与建议采购量：</p>
+            <div class="code-box">
+              <div class="code-head">
+                <span>Excel 补货预警模板</span>
+                <button class="copy-btn" type="button">复制内容</button>
+              </div>
+              <pre><code>1. 再订货点 ROP（F2）：
+   =ROUNDUP(C2*D2 + E2, 0)
+
+2. 库存预警等级（G2）：
+   =IF(B2&lt;=E2, &quot;紧急断货预警&quot;, IF(B2&lt;=F2, &quot;立即触发补货&quot;, IF(B2&gt;C2*90, &quot;滞销积压提醒&quot;, &quot;库存健康&quot;)))
+
+3. 建议本次采购量（H2，目标补齐至 30 天销量 + 安全库存）：
+   =IF(B2&lt;=F2, MAX(0, ROUNDUP(C2*30 + E2 - B2, 0)), 0)
+
+【实算示例】
+某 SKU 日均销 20 件，供应商交期 7 天，安全库存 60 件：
+ROP = 20 * 7 + 60 = 200 件。
+当可用库存降到 195 件时触发补货，本次建议下单 = 20*30 + 60 - 195 = 465 件。</code></pre>
+            </div>
+          </section>
+          <section id="faq" class="content-section">
+            <h2>高频问答与实操排坑 (FAQ)</h2>
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>新上架的商品没有 30 天历史销量，安全库存怎么设？</summary>
+                <div class="faq-answer">新品期可参考同类目老品的首月日均估算值，或直接采用“固定天数法”（如将安全库存暂设为 5–7 天预估销量），待上架满 14 天后改用真实滚动日均销量动态覆盖。</div>
+              </details>
+              <details class="faq-item">
+                <summary>大促前（如双 11、618、春节放假停工前）直接用平时 ROP 会断货吗？</summary>
+                <div class="faq-answer">会的。大促或春节工厂放假期间，不仅日销量会放大 2–5 倍，采购前置期也会拉长。必须在节前 30–45 天手动把公式里的“交期天数”加上工厂停产天数，并对爆款 SKU 乘以大促倍率系数。</div>
+              </details>
+              <details class="faq-item">
+                <summary>小仓库怎么用低成本方式给货架和 SKU 贴扫码标签？</summary>
+                <div class="faq-answer">把每个 SKU 编码或货位号批量生成永久静态二维码（SVG 矢量打印到不干胶热敏标签上），手机或普通蓝牙扫码枪即可直接往 Excel/飞书表格录入盘点数据，零月费且永不过期。</div>
+              </details>
+            </div>
+          </section>
+          <section id="recommended-tools" class="cta-panel">
+            <h2>配套零上传在线工具与离线桌面软件</h2>
+            <p class="cta-sub">上述规格与排坑步骤可直接搭配小沭工具工坊同源工具使用：数据均在本地处理，零云端上传，免费工具即开即用。</p>
+            <div class="cta-grid">
+              <a class="cta-card" href="/tools/excel-csv-cleaner.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">CSV 乱码修复与进销存表清洗器</div>
+                  <p class="cta-card-desc">把电商平台导出的多份订单 CSV 去重清洗，快速汇总 SKU 日均销量。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/tools/qrcode-studio.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">零追踪永久二维码生成器（货位/SKU 标签）</div>
+                  <p class="cta-card-desc">无过期活码套路，导出矢量 SVG 直接印制仓库货架与商品条码标签。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/studio/#b2b-services">
+                <div>
+                  <span class="badge badge--blue">按结果交付</span>
+                  <div class="cta-card-title">中小企业进销存与办公工作流定制</div>
+                  <p class="cta-card-desc">量身打造零年费的进销存飞书/Excel 看板与本地批处理对账工具。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+            </div>
+          </section>
+          <section class="related-section" aria-label="同专题延伸速查">
+            <h2>延伸速查指南</h2>
+            <div class="related-grid">
+              <a class="related-card" href="./excel-zero-vba-formulas-cheatsheet.html">
+                <div class="related-code">GUIDE 12 · 办公表格与编码排坑</div>
+                <div class="related-title">Excel 零 VBA 常用统计函数速查：SUMIFS / COUNTIFS / INDEX-MATCH / XLOOKUP</div>
+              </a>
+              <a class="related-card" href="./excel-utf8-csv-garbled-fix.html">
+                <div class="related-code">GUIDE 11 · 办公表格与编码排坑</div>
+                <div class="related-title">中文 Excel 打开 UTF-8 CSV 乱码原因分析与 UTF-8-BOM 根治方案</div>
+              </a>
+              <a class="related-card" href="./qrcode-version-capacity-ecc-table.html">
+                <div class="related-code">GUIDE 23 · 程序员与 2027 效率速查</div>
+                <div class="related-title">纯静态二维码 Version 1–40 字节容量与纠错等级 L/M/Q/H 选型对照</div>
+              </a>
+              <a class="related-card" href="./china-2027-public-holidays.html">
+                <div class="related-code">GUIDE 21 · 程序员与 2027 效率速查</div>
+                <div class="related-title">2027 年全年法定节假日与调休放假安排速查表（国办发明电〔2026〕10号）</div>
+              </a>
+            </div>
+          </section>
+        </article>
+
+        <aside class="sidebar" aria-label="页内导航与快捷工具">
+          <div class="side-box">
+            <h2 class="side-title">本页目录</h2>
+            <ul class="toc-list">
+            <li><a href="#core-formulas">一、进销存五大核心指标公式对照表</a></li>
+            <li><a href="#excel-alert">二、Excel 红黄绿三色补货预警公式（直接复制）</a></li>
+            <li><a href="#faq">高频问答 (FAQ)</a></li>
+            <li><a href="#recommended-tools">配套零上传工具</a></li>
+            </ul>
+          </div>
+          <div class="side-box side-cta">
+            <h2 class="side-title">直接动手处理</h2>
+            <p>把电商平台导出的多份订单 CSV 去重清洗，快速汇总 SKU 日均销量。</p>
+            <a class="side-btn" href="/tools/excel-csv-cleaner.html">打开：CSV 乱码修复与进销存表清洗器</a>
+          </div>
+          <div class="side-box">
+            <h2 class="side-title">全站速查分类</h2>
+            <ul class="toc-list">
+              <li><a href="./index.html#tax-invoice">01 · 财税与票据速查 (5)</a></li>
+              <li><a href="./index.html#photo-privacy">02 · 证件照与图片隐私 (5)</a></li>
+              <li><a href="./index.html#office-data">03 · 办公表格与编码排坑 (5)</a></li>
+              <li><a href="./index.html#media-creator">04 · 音视频与自媒体规格 (5)</a></li>
+              <li><a href="./index.html#dev-2027">05 · 程序员与 2027 效率 (5)</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>小沭工具工坊 · XiaoShu Studio</strong> — 纯本地离线软件、零上传浏览器工具与常青效率速查库 · 零外部 CDN · 零追踪广告
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">全部 25 篇速查指南</a>
+        <a href="/studio/#web-tools">7 款免费工具</a>
+        <a href="/studio/#software">桌面软件买断</a>
+        <a href="./sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.copy-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          var btn = this;
+          var pre = btn.closest('.code-box').querySelector('pre');
+          if (!pre) return;
+          var text = pre.innerText || pre.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

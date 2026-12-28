@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小红书 / 公众号极简文字长图与金句卡片排版器 · XiaoShu Lab</title>
+  <meta name="description" content="纯本地零上传 Markdown 文字长图与小红书卡片排版工坊：支持 6 款博物馆级极简审美主题、3:4 小红书自动分页、1:1 方形与自适应长图，一键导出 1080px 无损高清 PNG。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --mc-bg: #F6F4EF;
+      --mc-card: #FCFBF8;
+      --mc-inset: #EFECE5;
+      --mc-ink: #1B1A18;
+      --mc-soft: #58544D;
+      --mc-muted: #868077;
+      --mc-border: rgba(27, 26, 24, 0.1);
+      --mc-border-strong: rgba(27, 26, 24, 0.2);
+      --mc-accent: #C45B32;
+      --mc-sage: #3D6B55;
+    }
+
+    body {
+      background: var(--mc-bg);
+      color: var(--mc-ink);
+      min-height: 100vh;
+    }
+
+    .mc-topbar {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mc-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--mc-border-strong);
+      background: var(--mc-card);
+      color: var(--mc-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .mc-pill:hover { border-color: var(--mc-ink); }
+
+    .mc-pill.is-accent {
+      background: var(--mc-ink);
+      border-color: var(--mc-ink);
+      color: #F6F4EF;
+    }
+
+    .mc-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .mc-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 8px 24px 64px;
+    }
+
+    .mc-header {
+      padding: 12px 0 18px;
+      border-bottom: 1px solid var(--mc-border);
+      margin-bottom: 20px;
+    }
+
+    .mc-title {
+      margin: 8px 0 6px;
+      font-size: clamp(23px, 3.2vw, 33px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .mc-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--mc-soft);
+    }
+
+    /* Two-column Editorial Studio Layout */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .mc-card {
+      background: var(--mc-card);
+      border: 1px solid var(--mc-border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 2px 4px rgba(27, 26, 24, 0.03), 0 12px 32px rgba(27, 26, 24, 0.045);
+      margin-bottom: 18px;
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--mc-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--mc-muted);
+      text-transform: uppercase;
+      flex-wrap: wrap;
+    }
+
+    /* Theme Selector Swatches (6 Museum Themes) */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .theme-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1.5px solid var(--mc-border-strong);
+      background: var(--mc-bg);
+      text-align: left;
+      transition: all 150ms var(--ease-out);
+    }
+
+    .theme-card:hover {
+      border-color: var(--mc-ink);
+    }
+
+    .theme-card.is-active {
+      border-color: var(--mc-ink);
+      background: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(27, 26, 24, 0.09);
+    }
+
+    .theme-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid rgba(27, 26, 24, 0.16);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .theme-swatch-dot {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .theme-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--mc-ink);
+      display: block;
+      line-height: 1.25;
+    }
+
+    .theme-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--mc-muted);
+      display: block;
+    }
+
+    /* Segmented Controls & Form Controls */
+    .control-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .ctrl-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mc-soft);
+      margin-bottom: 6px;
+    }
+
+    .seg-group {
+      display: flex;
+      background: var(--mc-inset);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--mc-border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--mc-soft);
+      transition: all 140ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .seg-btn.is-active {
+      background: var(--mc-ink);
+      color: #F6F4EF;
+    }
+
+    .mc-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--mc-border-strong);
+      background: #FFFFFF;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .mc-input:focus {
+      border-color: var(--mc-ink);
+    }
+
+    /* Markdown Editor */
+    .md-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .md-tool-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--mc-border-strong);
+      background: var(--mc-bg);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--mc-soft);
+      transition: all 140ms;
+    }
+
+    .md-tool-btn:hover {
+      border-color: var(--mc-ink);
+      color: var(--mc-ink);
+      background: #FFFFFF;
+    }
+
+    .md-textarea {
+      width: 100%;
+      min-height: 290px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--mc-border-strong);
+      background: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.72;
+      color: var(--mc-ink);
+      resize: vertical;
+      outline: none;
+    }
+
+    .md-textarea:focus {
+      border-color: var(--mc-ink);
+    }
+
+    .editor-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--mc-muted);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Live Preview Stage */
+    .preview-stage {
+      position: sticky;
+      top: 16px;
+    }
+
+    .canvas-shell {
+      background: #E6E3DC;
+      border: 1px solid var(--mc-border-strong);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 460px;
+      max-height: 76vh;
+      overflow-y: auto;
+    }
+
+    #previewCanvas {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      box-shadow: 0 12px 34px rgba(27, 26, 24, 0.16);
+    }
+
+    .pager-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pager-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pager-info {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--mc-soft);
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .export-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--mc-soft);
+      cursor: pointer;
+    }
+
+    .check-inline input {
+      accent-color: var(--mc-ink);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--mc-ink);
+      color: #F6F4EF;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      transition: all 200ms var(--ease-out);
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .preview-stage {
+        position: static;
+      }
+      .canvas-shell {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .mc-topbar { padding: 14px 16px 8px; }
+      .mc-wrap { padding: 8px 16px 48px; }
+      .mc-card { padding: 16px; }
+      .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .control-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mc-topbar">
+    <div class="mc-bar-group">
+      <a class="mc-pill" href="../../index.html">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回实验室</span>
+      </a>
+      <span class="tag tag-live">1080px 原生高清 · 零水印收费</span>
+    </div>
+    <div class="mc-bar-group">
+      <button id="topDownloadCurrentBtn" class="mc-pill is-accent" type="button">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>下载当前高清 PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="mc-wrap">
+    <section class="mc-header">
+      <div class="eyebrow">
+        <span class="eyebrow-bar"></span>
+        <span>EDITORIAL TYPESETTER · MARKDOWN TO HD CARD STUDIO</span>
+      </div>
+      <h1 class="mc-title">小红书 / 公众号极简文字长图与金句卡片排版器</h1>
+      <p class="mc-sub">粘贴 Markdown 或纯文本，实时渲染 6 款零俗气博物馆级图文主题；支持 3:4 自动多页分页与自适应长图，100% 本地导出 1080px 无损 PNG。</p>
+    </section>
+
+    <div class="studio-grid">
+      <!-- Left: Controls & Markdown Editor -->
+      <div>
+        <section class="mc-card">
+          <div class="card-kicker">
+            <span>01 · 6 MUSEUM-GRADE EDITORIAL THEMES</span>
+            <span id="activeThemeTag">宣纸宋刻</span>
+          </div>
+
+          <div class="theme-grid" id="themeGrid">
+            <button class="theme-card is-active" type="button" data-theme="xuan">
+              <span class="theme-swatch" style="background:#F3EDE0;"><span class="theme-swatch-dot" style="background:#A93226;"></span></span>
+              <span><span class="theme-name">宣纸宋刻</span><span class="theme-sub">XUAN SERIF</span></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="journal">
+              <span class="theme-swatch" style="background:#FAF5EA;"><span class="theme-swatch-dot" style="background:#C46D3B;"></span></span>
+              <span><span class="theme-name">暖米手账</span><span class="theme-sub">DOT JOURNAL</span></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="swiss">
+              <span class="theme-swatch" style="background:#F4F4F1;"><span class="theme-swatch-dot" style="background:#D94E28;"></span></span>
+              <span><span class="theme-name">瑞士网格</span><span class="theme-sub">SWISS GRID</span></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="apple">
+              <span class="theme-swatch" style="background:#FCFBF7;"><span class="theme-swatch-dot" style="background:#D49B1A;"></span></span>
+              <span><span class="theme-name">苹果备忘录</span><span class="theme-sub">NOTES PAPER</span></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="terminal">
+              <span class="theme-swatch" style="background:#15171A;"><span class="theme-swatch-dot" style="background:#D99B52;"></span></span>
+              <span><span class="theme-name">暗夜代码终端</span><span class="theme-sub">DARK TERMINAL</span></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="magazine">
+              <span class="theme-swatch" style="background:#EEEBE4;"><span class="theme-swatch-dot" style="background:#365C4B;"></span></span>
+              <span><span class="theme-name">杂志书摘</span><span class="theme-sub">ISSUE QUOTE</span></span>
+            </button>
+          </div>
+
+          <div class="control-row">
+            <div>
+              <span class="ctrl-label">画幅比例（宽度固定 1080px）</span>
+              <div class="seg-group" id="ratioGroup">
+                <button class="seg-btn is-active" type="button" data-ratio="3:4">3:4 小红书</button>
+                <button class="seg-btn" type="button" data-ratio="1:1">1:1 方形</button>
+                <button class="seg-btn" type="button" data-ratio="long">自适应长图</button>
+              </div>
+            </div>
+            <div>
+              <span class="ctrl-label">字号与排版疏密</span>
+              <div class="seg-group" id="scaleGroup">
+                <button class="seg-btn" type="button" data-scale="compact">紧凑多字</button>
+                <button class="seg-btn is-active" type="button" data-scale="normal">标准舒适</button>
+                <button class="seg-btn" type="button" data-scale="airy">舒朗金句</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div>
+              <label class="ctrl-label" for="kickerInput">顶部眉题 / 栏目名</label>
+              <input id="kickerInput" class="mc-input" type="text" maxlength="36" value="READING NOTES · 2026.12">
+            </div>
+            <div>
+              <label class="ctrl-label" for="signatureInput">底部作者署名</label>
+              <input id="signatureInput" class="mc-input" type="text" maxlength="32" value="@XIAOSHU LAB">
+            </div>
+          </div>
+
+          <div class="control-row" style="margin-bottom:0;">
+            <div>
+              <label class="ctrl-label" for="pageOverrideInput">自定义页码（留空自动计算 01 / 04）</label>
+              <input id="pageOverrideInput" class="mc-input mono" type="text" maxlength="16" placeholder="自动分页，例如 01 / 04">
+            </div>
+            <div>
+              <span class="ctrl-label">对齐与页码显示</span>
+              <div style="display:flex;align-items:center;gap:12px;height:36px;">
+                <div class="seg-group" id="alignGroup" style="width:138px;">
+                  <button class="seg-btn is-active" type="button" data-align="left">左对齐</button>
+                  <button class="seg-btn" type="button" data-align="center">居中</button>
+                </div>
+                <label class="check-inline">
+                  <input id="showPageNumCheck" type="checkbox" checked>
+                  <span>显示页码</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mc-card" style="margin-bottom:0;">
+          <div class="card-kicker">
+            <span>02 · MARKDOWN &amp; TEXT EDITOR</span>
+            <span id="charCountTag" class="mono">0 字</span>
+          </div>
+
+          <div class="md-toolbar" id="mdToolbar">
+            <button class="md-tool-btn" type="button" data-insert="# "># 主标题</button>
+            <button class="md-tool-btn" type="button" data-insert="## ">## 小标题</button>
+            <button class="md-tool-btn" type="button" data-insert="- ">- 列表项</button>
+            <button class="md-tool-btn" type="button" data-insert="> ">&gt; 引用块</button>
+            <button class="md-tool-btn" type="button" data-wrap="**">**加粗**</button>
+            <button class="md-tool-btn" type="button" data-wrap="`">`代码`</button>
+            <button class="md-tool-btn" type="button" data-insert="\n---\n">--- 分割线</button>
+          </div>
+
+          <textarea id="mdInput" class="md-textarea" spellcheck="false" aria-label="Markdown 正文编辑区"></textarea>
+
+          <div class="editor-foot">
+            <div class="preset-row" id="presetGroup">
+              <button class="md-tool-btn" type="button" data-preset="xhs">示例：小红书干货</button>
+              <button class="md-tool-btn" type="button" data-preset="quote">示例：书摘金句</button>
+              <button class="md-tool-btn" type="button" data-preset="review">示例：年终复盘</button>
+              <button class="md-tool-btn" type="button" data-preset="code">示例：技术清单</button>
+            </div>
+            <button id="clearTextBtn" class="md-tool-btn" type="button">清空文本</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right: Live WYSIWYG HD Canvas Preview -->
+      <div class="preview-stage">
+        <section class="mc-card" style="margin-bottom:0;">
+          <div class="card-kicker">
+            <span>03 · LIVE WYSIWYG CANVAS2D PREVIEW</span>
+            <span id="canvasDimTag" class="mono">1080 × 1440 px</span>
+          </div>
+
+          <div class="canvas-shell">
+            <canvas id="previewCanvas" width="1080" height="1440"></canvas>
+          </div>
+
+          <div class="pager-bar">
+            <div class="pager-nav">
+              <button id="prevPageBtn" class="btn btn-secondary btn-sm" type="button">上一页</button>
+              <span id="pagerInfo" class="pager-info num">01 / 01</span>
+              <button id="nextPageBtn" class="btn btn-secondary btn-sm" type="button">下一页</button>
+            </div>
+            <div class="export-actions">
+              <button id="openModalPreviewBtn" class="btn btn-secondary btn-sm" type="button">放大预览</button>
+              <button id="downloadCurrentBtn" class="btn btn-primary btn-sm" type="button">导出本页 PNG</button>
+              <button id="downloadAllBtn" class="btn btn-secondary btn-sm" type="button" style="display:none;">逐页导出全部</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- HD Preview Modal -->
+  <div id="exportModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="export-dialog">
+      <div class="export-dialog-head">
+        <h2 id="exportModalTitle" class="export-dialog-title">高清卡片 PNG 预览</h2>
+        <button id="closeModalBtn" class="btn btn-ghost btn-sm" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="exportPreviewImg" class="export-preview-img" alt="极简文字卡片 PNG 预览">
+      </div>
+      <div class="export-dialog-foot">
+        <span id="modalDimHint" class="export-hint">1080px 无损 PNG · 可直接发布小红书</span>
+        <button id="modalDownloadBtn" class="btn btn-primary btn-sm" type="button">保存高清 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var PRESETS = {
+        xhs: [
+          "# 把日子过得轻盈的 5 个极简习惯",
+          "",
+          "很多时候我们感到疲惫，并不是因为事情太难，而是注意力被太多细碎的噪音反复切碎。",
+          "",
+          "## 一、先清理输入，再谈输出",
+          "- 每天只保留 **2 个核心待办**，其余全部放进待定清单",
+          "- 关闭手机非必要小红点，把主动权还给自己的节奏",
+          "- 睡前 30 分钟不刷信息流，只翻 10 页纸质书",
+          "",
+          "> 真正的效率不是把自己排满，而是把最清醒的两个小时，留给最重要的一件事。",
+          "",
+          "## 二、建立可复用的低摩擦系统",
+          "1. 每次做完一类高频工作，顺手留下一份 `标准模板`",
+          "2. 定期给桌面和文件夹做一次 10 分钟断舍离",
+          "3. 记录每天完成的小事，而不是只盯着没做完的清单",
+          "",
+          "---",
+          "慢慢来，反而比较快。把今天这一格涂满，就已经赢过昨天的自己。"
+        ].join("\n"),
+        quote: [
+          "# 凡是过往，皆为序章",
+          "",
+          "> 在隆冬，我终于知道，我身上有一个不可战胜的夏天。",
+          "",
+          "我们不必急着在一天之内想通整个人生。允许自己偶尔停下来喘口气，看看窗外的光影变化，把当下这一小时过得具体而诚实。",
+          "",
+          "---",
+          "摘自加缪《重返蒂帕萨》 · 冬日读书记"
+        ].join("\n"),
+        review: [
+          "# 2026 年度个人复盘：少即是多",
+          "",
+          "## 今年做对的三件事",
+          "- 坚持每周输出一篇复盘笔记，**倒逼自己把模糊感受写清楚**",
+          "- 学会拒绝消耗能量的无效社交，把周末留给运动与阅读",
+          "- 搭建了一套纯本地效率工具流，把重复事务缩短了一半",
+          "",
+          "## 2027 只聚焦三个关键词",
+          "1. **深耕**：只打磨两件真正能产生复利的长期作品",
+          "2. **健康**：保证每周 3 次有氧与 23:30 前入睡",
+          "3. **从容**：不被他人时间表裹挟，走好自己的节奏"
+        ].join("\n"),
+        code: [
+          "# 独立开发者发布前自查清单",
+          "",
+          "上线前用 5 分钟过完这 6 项，能避开 90% 的低级线上事故：",
+          "",
+          "## 核心质量门禁",
+          "- 零外部不可控 CDN，确保离线与弱网 `100% 秒开`",
+          "- 所有表单输入做好边界校验，特别是 **负数与极大值**",
+          "- 移动端 375px 宽度无横向滚动条、按钮可轻松点按",
+          "- 关键用户配置持久化至 `localStorage`，刷新不丢失",
+          "",
+          "> 先把最小闭环做到丝滑克制，再考虑增加第二个功能。"
+        ].join("\n")
+      };
+
+      var THEMES = {
+        xuan: {
+          name: "宣纸宋刻",
+          bg: "#F3EDE0",
+          panel: "#F7F2E7",
+          ink: "#221E1A",
+          soft: "#574F46",
+          muted: "#8C8276",
+          accent: "#A93226",
+          border: "rgba(34, 30, 26, 0.16)",
+          quoteBg: "rgba(169, 50, 38, 0.05)",
+          codeBg: "rgba(34, 30, 26, 0.07)",
+          titleFont: '"Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif',
+          bodyFont: '"Songti SC", "STSong", "PingFang SC", "Microsoft YaHei", serif',
+          style: "xuan"
+        },
+        journal: {
+          name: "暖米手账",
+          bg: "#F8F2E4",
+          panel: "#FCF9F2",
+          ink: "#362C25",
+          soft: "#65574C",
+          muted: "#958679",
+          accent: "#C46D3B",
+          border: "rgba(54, 44, 37, 0.13)",
+          quoteBg: "rgba(196, 109, 59, 0.08)",
+          codeBg: "rgba(196, 109, 59, 0.12)",
+          titleFont: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+          bodyFont: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+          style: "journal"
+        },
+        swiss: {
+          name: "瑞士网格",
+          bg: "#F4F4F1",
+          panel: "#F4F4F1",
+          ink: "#111111",
+          soft: "#474744",
+          muted: "#7B7B76",
+          accent: "#D94E28",
+          border: "rgba(17, 17, 17, 0.16)",
+          quoteBg: "#EAEAE5",
+          codeBg: "rgba(17, 17, 17, 0.08)",
+          titleFont: '-apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif',
+          bodyFont: '-apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif',
+          style: "swiss"
+        },
+        apple: {
+          name: "苹果备忘录",
+          bg: "#EFECE4",
+          panel: "#FCFBF7",
+          ink: "#1D1D1F",
+          soft: "#515154",
+          muted: "#86868B",
+          accent: "#CC920E",
+          border: "rgba(29, 29, 31, 0.1)",
+          quoteBg: "rgba(204, 146, 14, 0.08)",
+          codeBg: "rgba(29, 29, 31, 0.06)",
+          titleFont: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif',
+          bodyFont: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif',
+          style: "apple"
+        },
+        terminal: {
+          name: "暗夜代码终端",
+          bg: "#101215",
+          panel: "#171A1F",
+          ink: "#ECE9E1",
+          soft: "#B1AEA6",
+          muted: "#747882",
+          accent: "#DDA154",
+          border: "rgba(236, 233, 225, 0.12)",
+          quoteBg: "rgba(221, 161, 84, 0.09)",
+          codeBg: "rgba(236, 233, 225, 0.1)",
+          titleFont: '"SF Mono", "PingFang SC", "Microsoft YaHei", monospace',
+          bodyFont: '"PingFang SC", "Microsoft YaHei", "SF Mono", sans-serif',
+          style: "terminal"
+        },
+        magazine: {
+          name: "杂志书摘",
+          bg: "#ECE8DF",
+          panel: "#F5F2EB",
+          ink: "#1C1B19",
+          soft: "#4E4B45",
+          muted: "#847F75",
+          accent: "#365C4B",
+          border: "rgba(28, 27, 25, 0.15)",
+          quoteBg: "rgba(54, 92, 75, 0.07)",
+          codeBg: "rgba(54, 92, 75, 0.1)",
+          titleFont: '"Songti SC", "STSong", Georgia, "Microsoft YaHei", serif',
+          bodyFont: '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+          style: "magazine"
+        }
+      };
+
+      var SCALE_CONFIG = {
+        compact: { h1: 52, h2: 34, h3: 29, body: 27, lineH: 46, gap: 18, padX: 84 },
+        normal:  { h1: 60, h2: 38, h3: 32, body: 31, lineH: 54, gap: 24, padX: 96 },
+        airy:    { h1: 68, h2: 42, h3: 35, body: 36, lineH: 64, gap: 30, padX: 108 }
+      };
+
+      /* =====================================================================
+         Pure Markdown Parser & Inline Run Tokenizer
+         ===================================================================== */
+
+      function parseInlineRuns(text) {
+        var runs = [];
+        var regex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+        var lastIdx = 0;
+        var match;
+        while ((match = regex.exec(text)) !== null) {
+          if (match.index > lastIdx) {
+            runs.push({ text: text.slice(lastIdx, match.index), bold: false, code: false });
+          }
+          var token = match[0];
+          if (token.slice(0, 2) === "**") {
+            runs.push({ text: token.slice(2, -2), bold: true, code: false });
+          } else {
+            runs.push({ text: token.slice(1, -1), bold: false, code: true });
+          }
+          lastIdx = regex.lastIndex;
+        }
+        if (lastIdx < text.length) {
+          runs.push({ text: text.slice(lastIdx), bold: false, code: false });
+        }
+        if (runs.length === 0) runs.push({ text: "", bold: false, code: false });
+        return runs;
+      }
+
+      function parseMarkdownBlocks(raw) {
+        var lines = String(raw || "").replace(/\r\n/g, "\n").split("\n");
+        var blocks = [];
+        var quoteBuf = [];
+
+        function flushQuote() {
+          if (quoteBuf.length > 0) {
+            blocks.push({ type: "quote", runs: parseInlineRuns(quoteBuf.join(" ")) });
+            quoteBuf = [];
+          }
+        }
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line) {
+            flushQuote();
+            continue;
+          }
+          if (/^-{3,}$/.test(line) || /^\*{3,}$/.test(line)) {
+            flushQuote();
+            blocks.push({ type: "hr" });
+          } else if (line.indexOf("### ") === 0) {
+            flushQuote();
+            blocks.push({ type: "h3", runs: parseInlineRuns(line.slice(4).trim()) });
+          } else if (line.indexOf("## ") === 0) {
+            flushQuote();
+            blocks.push({ type: "h2", runs: parseInlineRuns(line.slice(3).trim()) });
+          } else if (line.indexOf("# ") === 0) {
+            flushQuote();
+            blocks.push({ type: "h1", runs: parseInlineRuns(line.slice(2).trim()) });
+          } else if (line.indexOf("> ") === 0 || line === ">") {
+            quoteBuf.push(line.slice(1).trim());
+          } else if (/^[-*•]\s+/.test(line)) {
+            flushQuote();
+            blocks.push({ type: "li", marker: "·", runs: parseInlineRuns(line.replace(/^[-*•]\s+/, "")) });
+          } else if (/^\d+\.\s+/.test(line)) {
+            flushQuote();
+            var m = line.match(/^(\d+\.)\s+(.*)$/);
+            blocks.push({ type: "li", marker: m[1], ordered: true, runs: parseInlineRuns(m[2]) });
+          } else {
+            flushQuote();
+            blocks.push({ type: "p", runs: parseInlineRuns(line) });
+          }
+        }
+        flushQuote();
+        return blocks;
+      }
+
+      /* =====================================================================
+         Layout & Multi-Page Canvas2D Renderer (1080px Native HD)
+         ===================================================================== */
+
+      var state = {
+        theme: "xuan",
+        ratio: "3:4",
+        scale: "normal",
+        align: "left",
+        kicker: "READING NOTES · 2026.12",
+        signature: "@XIAOSHU LAB",
+        pageOverride: "",
+        showPageNum: true,
+        markdown: PRESETS.xhs,
+        currentPage: 0,
+        totalPages: 1
+      };
+
+      var previewCanvas = document.getElementById("previewCanvas");
+      var mdInput = document.getElementById("mdInput");
+      var kickerInput = document.getElementById("kickerInput");
+      var signatureInput = document.getElementById("signatureInput");
+      var pageOverrideInput = document.getElementById("pageOverrideInput");
+      var showPageNumCheck = document.getElementById("showPageNumCheck");
+      var pagerInfo = document.getElementById("pagerInfo");
+      var canvasDimTag = document.getElementById("canvasDimTag");
+      var downloadAllBtn = document.getElementById("downloadAllBtn");
+      var exportModal = document.getElementById("exportModal");
+      var exportPreviewImg = document.getElementById("exportPreviewImg");
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("is-show");
+        }, 2000);
+      }
+
+      function fontStr(weight, size, family) {
+        return weight + " " + size + "px " + family;
+      }
+
+      function layoutRunsIntoLines(ctx, runs, maxW, baseSize, fontFamily, defaultWeight) {
+        // Split runs into character atoms (keeping ASCII words together where sensible)
+        var atoms = [];
+        runs.forEach(function (r) {
+          var str = r.text;
+          var i = 0;
+          while (i < str.length) {
+            if (/[A-Za-z0-9_.\-/:]/.test(str.charAt(i))) {
+              var start = i;
+              while (i < str.length && /[A-Za-z0-9_.\-/:]/.test(str.charAt(i))) i++;
+              atoms.push({ text: str.slice(start, i), bold: r.bold, code: r.code });
+            } else {
+              atoms.push({ text: str.charAt(i), bold: r.bold, code: r.code });
+              i++;
+            }
+          }
+        });
+
+        var lines = [];
+        var curSegs = [];
+        var curW = 0;
+
+        function measureAtom(atom) {
+          var w = atom.bold ? 700 : defaultWeight;
+          var fam = atom.code ? '"SF Mono", Consolas, monospace' : fontFamily;
+          var sz = atom.code ? Math.round(baseSize * 0.88) : baseSize;
+          ctx.font = fontStr(w, sz, fam);
+          return ctx.measureText(atom.text).width + (atom.code ? 14 : 0);
+        }
+
+        atoms.forEach(function (atom) {
+          var aw = measureAtom(atom);
+          if (curW + aw > maxW && curSegs.length > 0) {
+            lines.push({ segs: curSegs, width: curW });
+            curSegs = [];
+            curW = 0;
+            if (atom.text === " ") return;
+          }
+          // Merge adjacent atoms with same style
+          var last = curSegs[curSegs.length - 1];
+          if (last && last.bold === atom.bold && last.code === atom.code) {
+            last.text += atom.text;
+            last.width += aw;
+          } else {
+            curSegs.push({ text: atom.text, bold: atom.bold, code: atom.code, width: aw });
+          }
+          curW += aw;
+        });
+
+        if (curSegs.length > 0 || lines.length === 0) {
+          lines.push({ segs: curSegs, width: curW });
+        }
+        return lines;
+      }
+
+      function computeLaidOutBlocks(ctx, blocks, theme, sc, contentW) {
+        var out = [];
+        blocks.forEach(function (blk) {
+          if (blk.type === "hr") {
+            out.push({ type: "hr", height: 42, gapAfter: sc.gap });
+            return;
+          }
+          if (blk.type === "h1") {
+            var lines1 = layoutRunsIntoLines(ctx, blk.runs, contentW, sc.h1, theme.titleFont, 700);
+            var lh1 = Math.round(sc.h1 * 1.32);
+            out.push({ type: "h1", lines: lines1, fontSize: sc.h1, lineH: lh1, height: lines1.length * lh1 + 14, gapAfter: sc.gap + 8 });
+          } else if (blk.type === "h2") {
+            var lines2 = layoutRunsIntoLines(ctx, blk.runs, contentW, sc.h2, theme.titleFont, 700);
+            var lh2 = Math.round(sc.h2 * 1.42);
+            out.push({ type: "h2", lines: lines2, fontSize: sc.h2, lineH: lh2, height: lines2.length * lh2 + 12, gapAfter: sc.gap });
+          } else if (blk.type === "h3") {
+            var lines3 = layoutRunsIntoLines(ctx, blk.runs, contentW, sc.h3, theme.titleFont, 600);
+            var lh3 = Math.round(sc.h3 * 1.45);
+            out.push({ type: "h3", lines: lines3, fontSize: sc.h3, lineH: lh3, height: lines3.length * lh3 + 6, gapAfter: Math.round(sc.gap * 0.8) });
+          } else if (blk.type === "quote") {
+            var qPadX = 34;
+            var qLines = layoutRunsIntoLines(ctx, blk.runs, contentW - qPadX - 24, sc.body, theme.bodyFont, 500);
+            var qlh = Math.round(sc.lineH * 0.98);
+            var qH = qLines.length * qlh + 40;
+            out.push({ type: "quote", lines: qLines, fontSize: sc.body, lineH: qlh, height: qH, gapAfter: sc.gap + 6 });
+          } else if (blk.type === "li") {
+            var indent = blk.ordered ? 52 : 34;
+            var liLines = layoutRunsIntoLines(ctx, blk.runs, contentW - indent, sc.body, theme.bodyFont, 400);
+            out.push({
+              type: "li",
+              marker: blk.marker,
+              ordered: !!blk.ordered,
+              indent: indent,
+              lines: liLines,
+              fontSize: sc.body,
+              lineH: sc.lineH,
+              height: liLines.length * sc.lineH,
+              gapAfter: Math.round(sc.gap * 0.65)
+            });
+          } else {
+            var pLines = layoutRunsIntoLines(ctx, blk.runs, contentW, sc.body, theme.bodyFont, 400);
+            out.push({
+              type: "p",
+              lines: pLines,
+              fontSize: sc.body,
+              lineH: sc.lineH,
+              height: pLines.length * sc.lineH,
+              gapAfter: sc.gap
+            });
+          }
+        });
+        return out;
+      }
+
+      function paginateBlocks(laidOut, maxBodyH, isLong) {
+        if (isLong) return [laidOut];
+        var pages = [];
+        var cur = [];
+        var curH = 0;
+
+        laidOut.forEach(function (item) {
+          var need = item.height + (cur.length > 0 ? item.gapAfter : 0);
+          if (cur.length > 0 && curH + need > maxBodyH) {
+            pages.push(cur);
+            cur = [item];
+            curH = item.height;
+          } else {
+            cur.push(item);
+            curH += need;
+          }
+        });
+        if (cur.length > 0 || pages.length === 0) pages.push(cur);
+        return pages;
+      }
+
+      function drawDecorBackground(ctx, W, H, theme) {
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        if (theme.style === "xuan") {
+          // Subtle paper fibers + classic Song double frame
+          ctx.fillStyle = "rgba(120, 102, 78, 0.045)";
+          for (var i = 0; i < 160; i++) {
+            var fx = ((i * 197) % W);
+            var fy = ((i * 353) % H);
+            ctx.fillRect(fx, fy, 18 + (i % 24), 1.5);
+          }
+          ctx.strokeStyle = "rgba(34, 30, 26, 0.22)";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(42, 42, W - 84, H - 84);
+          ctx.strokeStyle = "rgba(34, 30, 26, 0.1)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(52, 52, W - 104, H - 104);
+        } else if (theme.style === "journal") {
+          // Dot-grid Muji notebook paper
+          ctx.fillStyle = theme.panel;
+          ctx.fillRect(36, 36, W - 72, H - 72);
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(36, 36, W - 72, H - 72);
+          ctx.fillStyle = "rgba(54, 44, 37, 0.11)";
+          for (var gx = 64; gx < W - 56; gx += 36) {
+            for (var gy = 64; gy < H - 56; gy += 36) {
+              ctx.beginPath();
+              ctx.arc(gx, gy, 1.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else if (theme.style === "swiss") {
+          // Crisp architectural top rule & grid accents
+          ctx.fillStyle = theme.accent;
+          ctx.fillRect(0, 0, W, 14);
+          ctx.strokeStyle = "rgba(17, 17, 17, 0.06)";
+          ctx.lineWidth = 1;
+          for (var sx = 96; sx < W; sx += 296) {
+            ctx.beginPath();
+            ctx.moveTo(sx, 14);
+            ctx.lineTo(sx, H);
+            ctx.stroke();
+          }
+        } else if (theme.style === "apple") {
+          // Realistic Apple Notes warm white sheet
+          ctx.fillStyle = theme.panel;
+          ctx.fillRect(34, 34, W - 68, H - 68);
+          ctx.strokeStyle = "rgba(29, 29, 31, 0.09)";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(34, 34, W - 68, H - 68);
+          // Yellow top bookmark bar
+          ctx.fillStyle = theme.accent;
+          ctx.fillRect(34, 34, W - 68, 7);
+          // Faint ruled lines
+          ctx.strokeStyle = "rgba(29, 29, 31, 0.035)";
+          ctx.lineWidth = 1;
+          for (var ry = 180; ry < H - 120; ry += 54) {
+            ctx.beginPath();
+            ctx.moveTo(72, ry);
+            ctx.lineTo(W - 72, ry);
+            ctx.stroke();
+          }
+        } else if (theme.style === "terminal") {
+          // Matte dark terminal window
+          ctx.fillStyle = theme.panel;
+          ctx.fillRect(38, 38, W - 76, H - 76);
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(38, 38, W - 76, H - 76);
+          // Subtle window control dots
+          var dots = ["#C46656", "#D6A756", "#649C6A"];
+          for (var d = 0; d < 3; d++) {
+            ctx.fillStyle = dots[d];
+            ctx.beginPath();
+            ctx.arc(82 + d * 26, 84, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (theme.style === "magazine") {
+          ctx.fillStyle = theme.panel;
+          ctx.fillRect(40, 40, W - 80, H - 80);
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(40, 40, W - 80, H - 80);
+          // Giant editorial watermark quotation glyph
+          ctx.fillStyle = "rgba(54, 92, 75, 0.08)";
+          ctx.font = '700 220px Georgia, "Songti SC", serif';
+          ctx.fillText("“", 72, 260);
+        }
+      }
+
+      function drawRunsLine(ctx, segs, x, y, baseSize, fontFamily, defaultWeight, theme, align, maxW, lineW) {
+        var drawX = x;
+        if (align === "center") {
+          drawX = x + Math.max(0, (maxW - lineW) / 2);
+        }
+        segs.forEach(function (seg) {
+          var w = seg.bold ? 700 : defaultWeight;
+          var fam = seg.code ? '"SF Mono", Consolas, monospace' : fontFamily;
+          var sz = seg.code ? Math.round(baseSize * 0.88) : baseSize;
+          ctx.font = fontStr(w, sz, fam);
+          if (seg.code) {
+            var tw = ctx.measureText(seg.text).width;
+            ctx.fillStyle = theme.codeBg;
+            ctx.fillRect(drawX + 1, y - sz + 4, tw + 12, sz + 8);
+            ctx.fillStyle = theme.accent;
+            ctx.fillText(seg.text, drawX + 7, y);
+            drawX += tw + 14;
+          } else {
+            ctx.fillStyle = seg.bold ? theme.ink : (defaultWeight >= 600 ? theme.ink : theme.soft);
+            if (seg.bold && theme.style === "terminal") ctx.fillStyle = "#FFFFFF";
+            ctx.fillText(seg.text, drawX, y);
+            drawX += ctx.measureText(seg.text).width;
+          }
+        });
+      }
+
+      function renderPageToCanvas(targetCanvas, pageIndex) {
+        var W = 1080;
+        var theme = THEMES[state.theme] || THEMES.xuan;
+        var sc = SCALE_CONFIG[state.scale] || SCALE_CONFIG.normal;
+        var padX = sc.padX;
+        var contentW = W - padX * 2;
+        var headerH = theme.style === "terminal" ? 168 : 164;
+        var footerH = 128;
+
+        var blocks = parseMarkdownBlocks(state.markdown);
+        var measureCtx = targetCanvas.getContext("2d");
+        var laidOut = computeLaidOutBlocks(measureCtx, blocks, theme, sc, contentW);
+
+        var isLong = state.ratio === "long";
+        var fixedH = state.ratio === "1:1" ? 1080 : 1440;
+        var maxBodyH = fixedH - headerH - footerH;
+        var pages = paginateBlocks(laidOut, maxBodyH, isLong);
+        state.totalPages = pages.length;
+        var safePage = Math.max(0, Math.min(pageIndex, pages.length - 1));
+        var pageItems = pages[safePage] || [];
+
+        var bodyTotalH = 0;
+        pageItems.forEach(function (it, idx) {
+          bodyTotalH += it.height + (idx < pageItems.length - 1 ? it.gapAfter : 0);
+        });
+
+        var H = isLong ? Math.max(900, Math.round(headerH + bodyTotalH + footerH + 30)) : fixedH;
+        targetCanvas.width = W;
+        targetCanvas.height = H;
+        var ctx = targetCanvas.getContext("2d");
+
+        drawDecorBackground(ctx, W, H, theme);
+
+        // Header Kicker Strip
+        var headY = theme.style === "terminal" ? 90 : 108;
+        ctx.fillStyle = theme.muted;
+        ctx.font = '600 19px "SF Mono", Consolas, monospace';
+        var kickerStr = (state.kicker || "EDITORIAL NOTE").trim();
+        var kickerX = theme.style === "terminal" ? 176 : padX;
+        ctx.fillText(kickerStr, kickerX, headY);
+
+        if (theme.style === "xuan") {
+          // Tiny vermilion seal on top-right
+          ctx.strokeStyle = theme.accent;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(W - padX - 44, headY - 26, 44, 34);
+          ctx.fillStyle = theme.accent;
+          ctx.font = '700 18px "Songti SC", "Microsoft YaHei", serif';
+          ctx.textAlign = "center";
+          ctx.fillText("摘", W - padX - 22, headY - 3);
+          ctx.textAlign = "left";
+        } else {
+          ctx.textAlign = "right";
+          ctx.fillStyle = theme.accent;
+          ctx.font = '600 18px "SF Mono", Consolas, monospace';
+          ctx.fillText(theme.name, W - padX, headY);
+          ctx.textAlign = "left";
+        }
+
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padX, headY + 26);
+        ctx.lineTo(W - padX, headY + 26);
+        ctx.stroke();
+
+        // Body Rendering (vertically balanced slightly when center quote mode on short single page)
+        var y = headerH;
+        if (!isLong && state.align === "center" && bodyTotalH < maxBodyH * 0.72) {
+          y = headerH + Math.round((maxBodyH - bodyTotalH) * 0.38);
+        }
+
+        pageItems.forEach(function (item) {
+          if (item.type === "hr") {
+            ctx.strokeStyle = theme.border;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (state.align === "center") {
+              ctx.moveTo(W / 2 - 90, y + 20);
+              ctx.lineTo(W / 2 + 90, y + 20);
+            } else {
+              ctx.moveTo(padX, y + 20);
+              ctx.lineTo(W - padX, y + 20);
+            }
+            ctx.stroke();
+            y += item.height + item.gapAfter;
+            return;
+          }
+
+          if (item.type === "h1") {
+            var ly1 = y + item.fontSize;
+            item.lines.forEach(function (ln) {
+              drawRunsLine(ctx, ln.segs, padX, ly1, item.fontSize, theme.titleFont, 700, theme, state.align, contentW, ln.width);
+              ly1 += item.lineH;
+            });
+            // Subtle accent bar beneath H1
+            ctx.fillStyle = theme.accent;
+            var barX = state.align === "center" ? W / 2 - 36 : padX;
+            ctx.fillRect(barX, y + item.height - 6, 72, 5);
+            y += item.height + item.gapAfter;
+            return;
+          }
+
+          if (item.type === "h2") {
+            var ly2 = y + item.fontSize;
+            if (state.align === "left") {
+              ctx.fillStyle = theme.accent;
+              ctx.fillRect(padX, y + 8, 7, item.height - 14);
+            }
+            item.lines.forEach(function (ln) {
+              var hx = state.align === "left" ? padX + 22 : padX;
+              drawRunsLine(ctx, ln.segs, hx, ly2, item.fontSize, theme.titleFont, 700, theme, state.align, contentW - 22, ln.width);
+              ly2 += item.lineH;
+            });
+            y += item.height + item.gapAfter;
+            return;
+          }
+
+          if (item.type === "h3") {
+            var ly3 = y + item.fontSize;
+            item.lines.forEach(function (ln) {
+              drawRunsLine(ctx, ln.segs, padX, ly3, item.fontSize, theme.titleFont, 600, theme, state.align, contentW, ln.width);
+              ly3 += item.lineH;
+            });
+            y += item.height + item.gapAfter;
+            return;
+          }
+
+          if (item.type === "quote") {
+            ctx.fillStyle = theme.quoteBg;
+            ctx.fillRect(padX, y, contentW, item.height);
+            ctx.fillStyle = theme.accent;
+            ctx.fillRect(padX, y, 7, item.height);
+            var qy = y + 20 + item.fontSize;
+            item.lines.forEach(function (ln) {
+              drawRunsLine(ctx, ln.segs, padX + 32, qy, item.fontSize, theme.bodyFont, 500, theme, "left", contentW - 56, ln.width);
+              qy += item.lineH;
+            });
+            y += item.height + item.gapAfter;
+            return;
+          }
+
+          if (item.type === "li") {
+            ctx.fillStyle = theme.accent;
+            ctx.font = item.ordered
+              ? '700 ' + Math.round(item.fontSize * 0.92) + 'px "SF Mono", Consolas, monospace'
+              : '700 ' + (item.fontSize + 4) + 'px sans-serif';
+            ctx.fillText(item.marker, padX, y + item.fontSize);
+
+            var liy = y + item.fontSize;
+            item.lines.forEach(function (ln) {
+              drawRunsLine(ctx, ln.segs, padX + item.indent, liy, item.fontSize, theme.bodyFont, 400, theme, "left", contentW - item.indent, ln.width);
+              liy += item.lineH;
+            });
+            y += item.height + item.gapAfter;
+            return;
+          }
+
+          // Paragraph
+          var py = y + item.fontSize;
+          item.lines.forEach(function (ln) {
+            drawRunsLine(ctx, ln.segs, padX, py, item.fontSize, theme.bodyFont, 400, theme, state.align, contentW, ln.width);
+            py += item.lineH;
+          });
+          y += item.height + item.gapAfter;
+        });
+
+        // Footer Signature & Page Indicator
+        var footY = H - 64;
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padX, footY - 34);
+        ctx.lineTo(W - padX, footY - 34);
+        ctx.stroke();
+
+        var sig = (state.signature || "").trim();
+        var fallbackDomain = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+        ctx.fillStyle = theme.muted;
+        ctx.font = '500 20px "SF Mono", "PingFang SC", sans-serif';
+        ctx.fillText(sig || fallbackDomain, padX, footY);
+
+        if (state.showPageNum) {
+          var pageStr = state.pageOverride.trim()
+            ? state.pageOverride.trim()
+            : String(safePage + 1).padStart(2, "0") + " / " + String(state.totalPages).padStart(2, "0");
+          ctx.textAlign = "right";
+          ctx.fillStyle = theme.soft;
+          ctx.font = '600 20px "SF Mono", Consolas, monospace';
+          ctx.fillText(pageStr, W - padX, footY);
+          ctx.textAlign = "left";
+        }
+
+        return { width: W, height: H, totalPages: pages.length, page: safePage };
+      }
+
+      function refreshPreview() {
+        var info = renderPageToCanvas(previewCanvas, state.currentPage);
+        if (state.currentPage >= info.totalPages) {
+          state.currentPage = Math.max(0, info.totalPages - 1);
+          info = renderPageToCanvas(previewCanvas, state.currentPage);
+        }
+        canvasDimTag.textContent = info.width + " × " + info.height + " px";
+        pagerInfo.textContent =
+          String(info.page + 1).padStart(2, "0") + " / " + String(info.totalPages).padStart(2, "0");
+        document.getElementById("prevPageBtn").disabled = info.page <= 0;
+        document.getElementById("nextPageBtn").disabled = info.page >= info.totalPages - 1;
+        downloadAllBtn.style.display = info.totalPages > 1 ? "inline-flex" : "none";
+
+        var plainChars = state.markdown.replace(/\s+/g, "").length;
+        document.getElementById("charCountTag").textContent = plainChars + " 字 · " + info.totalPages + " 页";
+      }
+
+      /* =====================================================================
+         UI Event Bindings
+         ===================================================================== */
+
+      document.getElementById("themeGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-theme]");
+        if (!btn) return;
+        state.theme = btn.getAttribute("data-theme");
+        document.querySelectorAll("#themeGrid .theme-card").forEach(function (el) {
+          el.classList.toggle("is-active", el === btn);
+        });
+        document.getElementById("activeThemeTag").textContent = THEMES[state.theme].name;
+        refreshPreview();
+      });
+
+      document.getElementById("ratioGroup").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-ratio]");
+        if (!btn) return;
+        state.ratio = btn.getAttribute("data-ratio");
+        state.currentPage = 0;
+        document.querySelectorAll("#ratioGroup .seg-btn").forEach(function (el) {
+          el.classList.toggle("is-active", el === btn);
+        });
+        refreshPreview();
+      });
+
+      document.getElementById("scaleGroup").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-scale]");
+        if (!btn) return;
+        state.scale = btn.getAttribute("data-scale");
+        document.querySelectorAll("#scaleGroup .seg-btn").forEach(function (el) {
+          el.classList.toggle("is-active", el === btn);
+        });
+        refreshPreview();
+      });
+
+      document.getElementById("alignGroup").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-align]");
+        if (!btn) return;
+        state.align = btn.getAttribute("data-align");
+        document.querySelectorAll("#alignGroup .seg-btn").forEach(function (el) {
+          el.classList.toggle("is-active", el === btn);
+        });
+        refreshPreview();
+      });
+
+      kickerInput.addEventListener("input", function () { state.kicker = kickerInput.value; refreshPreview(); });
+      signatureInput.addEventListener("input", function () { state.signature = signatureInput.value; refreshPreview(); });
+      pageOverrideInput.addEventListener("input", function () { state.pageOverride = pageOverrideInput.value; refreshPreview(); });
+      showPageNumCheck.addEventListener("change", function () { state.showPageNum = showPageNumCheck.checked; refreshPreview(); });
+
+      mdInput.addEventListener("input", function () {
+        state.markdown = mdInput.value;
+        refreshPreview();
+      });
+
+      document.getElementById("mdToolbar").addEventListener("click", function (e) {
+        var btn = e.target.closest("button");
+        if (!btn) return;
+        var start = mdInput.selectionStart;
+        var end = mdInput.selectionEnd;
+        var val = mdInput.value;
+        var ins = btn.getAttribute("data-insert");
+        var wrap = btn.getAttribute("data-wrap");
+
+        if (ins) {
+          var decoded = ins.replace(/\\n/g, "\n");
+          mdInput.value = val.slice(0, start) + decoded + val.slice(end);
+          mdInput.selectionStart = mdInput.selectionEnd = start + decoded.length;
+        } else if (wrap) {
+          var selected = val.slice(start, end) || "重点文字";
+          mdInput.value = val.slice(0, start) + wrap + selected + wrap + val.slice(end);
+          mdInput.selectionStart = start + wrap.length;
+          mdInput.selectionEnd = start + wrap.length + selected.length;
+        }
+        mdInput.focus();
+        state.markdown = mdInput.value;
+        refreshPreview();
+      });
+
+      document.getElementById("presetGroup").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-preset]");
+        if (!btn) return;
+        var key = btn.getAttribute("data-preset");
+        if (PRESETS[key]) {
+          state.markdown = PRESETS[key];
+          mdInput.value = state.markdown;
+          state.currentPage = 0;
+          refreshPreview();
+          showToast("已切换示例文案");
+        }
+      });
+
+      document.getElementById("clearTextBtn").addEventListener("click", function () {
+        state.markdown = "";
+        mdInput.value = "";
+        state.currentPage = 0;
+        refreshPreview();
+      });
+
+      document.getElementById("prevPageBtn").addEventListener("click", function () {
+        if (state.currentPage > 0) {
+          state.currentPage -= 1;
+          refreshPreview();
+        }
+      });
+
+      document.getElementById("nextPageBtn").addEventListener("click", function () {
+        if (state.currentPage < state.totalPages - 1) {
+          state.currentPage += 1;
+          refreshPreview();
+        }
+      });
+
+      function downloadCanvasPng(canvas, filename) {
+        var a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      function downloadCurrent() {
+        var pNum = String(state.currentPage + 1).padStart(2, "0");
+        downloadCanvasPng(previewCanvas, "xiaoshu-card-" + state.theme + "-p" + pNum + ".png");
+        showToast("第 " + pNum + " 页高清 PNG 已开始下载");
+      }
+
+      document.getElementById("topDownloadCurrentBtn").addEventListener("click", downloadCurrent);
+      document.getElementById("downloadCurrentBtn").addEventListener("click", downloadCurrent);
+      document.getElementById("modalDownloadBtn").addEventListener("click", downloadCurrent);
+
+      downloadAllBtn.addEventListener("click", function () {
+        var tempCanvas = document.createElement("canvas");
+        var total = state.totalPages;
+        for (var p = 0; p < total; p++) {
+          (function (idx) {
+            setTimeout(function () {
+              renderPageToCanvas(tempCanvas, idx);
+              downloadCanvasPng(tempCanvas, "xiaoshu-card-" + state.theme + "-p" + String(idx + 1).padStart(2, "0") + ".png");
+            }, idx * 240);
+          })(p);
+        }
+        showToast("正在依次导出全部 " + total + " 页高清 PNG…");
+      });
+
+      document.getElementById("openModalPreviewBtn").addEventListener("click", function () {
+        exportPreviewImg.src = previewCanvas.toDataURL("image/png");
+        document.getElementById("modalDimHint").textContent =
+          previewCanvas.width + " × " + previewCanvas.height + " px 无损 PNG";
+        exportModal.classList.add("is-open");
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", function () {
+        exportModal.classList.remove("is-open");
+      });
+      exportModal.addEventListener("click", function (e) {
+        if (e.target === exportModal) exportModal.classList.remove("is-open");
+      });
+
+      // Init
+      if (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) {
+        state.signature = "@" + window.XIAOSHU_LAB_CONFIG.domainLabel;
+        signatureInput.value = state.signature;
+      }
+      mdInput.value = state.markdown;
+      refreshPreview();
+    })();
+  </script>
+</body>
+</html>

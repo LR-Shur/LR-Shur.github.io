@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纯本地零追踪永久二维码生成器（Wi-Fi / 网址 / 名片 / SVG + 高清 PNG） · 小沭工具工坊</title>
+  <meta name="description" content="免费纯本地浏览器二维码生成器：内置标准 ISO/IEC 18004 矩阵编码引擎，零第三方短链跳转、永不过期、不限扫码次数，支持网址、Wi-Fi 扫码连网、中文 vCard 名片与纯文本，一键导出矢量 SVG 与 1024×1024 高清 PNG。">
+  <meta name="keywords" content="免费永久二维码生成器,WiFi二维码生成,矢量SVG二维码,零追踪活码替代,vCard名片二维码,纯本地二维码">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/studio.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "纯本地零追踪永久二维码生成器",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+    "description": "纯浏览器本地运行的标准 ISO/IEC 18004 永久静态二维码生成器，支持 URL、Wi-Fi、vCard 电子名片与 UTF-8 中文文本，直接导出矢量 SVG 与 1024px 高清 PNG。"
+  }
+  </script>
+  <style>
+    .qr-grid {
+      display: grid;
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .qr-grid > * {
+      min-width: 0;
+    }
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.is-active {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 14px;
+    }
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .textarea-input {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      resize: vertical;
+    }
+    .textarea-input:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      padding: 2px;
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .swatch-btn.is-active {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(17, 17, 19, 0.14);
+    }
+    .swatch-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      border: 1px solid rgba(17, 17, 19, 0.08);
+    }
+    .color-native {
+      width: 34px;
+      height: 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--surface);
+      padding: 2px;
+      cursor: pointer;
+    }
+    .qr-stage {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+    .qr-card-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 14px 36px -18px rgba(17, 17, 19, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+    }
+    .qr-svg-host {
+      width: 296px;
+      height: 296px;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-svg-host svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 6px;
+    }
+    .qr-export-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .payload-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .payload-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .payload-pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+    .contrast-warn {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .contrast-warn.is-visible {
+      display: block;
+    }
+    .dual-select {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .check-inline input {
+      accent-color: var(--ink);
+    }
+    .qr-error-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--rose-border);
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 13px;
+      text-align: center;
+    }
+    .qr-error-banner.is-visible {
+      display: block;
+    }
+    @media (max-width: 1024px) {
+      .qr-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .field-row-2,
+      .dual-select {
+        grid-template-columns: 1fr;
+      }
+      .qr-svg-host {
+        width: 240px;
+        height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">XiaoShu Studio</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="../index.html#software">桌面软件</a>
+        <a class="nav-link is-active" href="qrcode-studio.html">在线免费工具</a>
+        <a class="nav-link" href="../index.html#b2b-services">定制交付</a>
+        <a class="nav-link" href="../openclaw-guide.html">云端部署指南</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-sm btn-secondary btn-desktop-only" href="watermark-studio.html">
+          切换 · 证件防盗水印器
+        </a>
+        <button id="navToggle" class="nav-toggle" type="button" aria-label="切换导航菜单" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobileNav" class="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-list">
+        <a class="nav-link" href="../index.html">返回工坊首页</a>
+        <a class="nav-link" href="watermark-studio.html">证件防盗水印器</a>
+        <a class="nav-link" href="id-photo-maker.html">证件照裁剪换底排版</a>
+        <a class="nav-link" href="excel-csv-cleaner.html">CSV 乱码修复清洗器</a>
+        <a class="nav-link" href="subtitle-toolkit.html">SRT/VTT 字幕工具箱</a>
+        <a class="nav-link is-active" href="qrcode-studio.html">永久二维码生成器</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="tool-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href="../index.html">小沭工具工坊</a>
+          <span>/</span>
+          <span>在线免费工具</span>
+          <span>/</span>
+          <span style="color: var(--ink);">纯本地零追踪永久二维码生成器</span>
+        </nav>
+
+        <div class="tool-head-row">
+          <div class="tool-head-title">
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              ISO/IEC 18004 PURE-JS MATRIX · 零跳转 · 永不失效
+            </div>
+            <h1>纯本地零追踪永久二维码生成器</h1>
+            <p class="section-desc">
+              告别套壳短链、扫码插广告和「7 天后付费续期」的活码陷阱。本页内置纯静态 ISO/IEC 18004 二维码矩阵编码引擎（支持完整 UTF-8 中文），直接将网址、Wi-Fi 密码或电子名片编入静态点阵，导出印刷级矢量 <code>.svg</code> 与 <code>1024×1024</code> 高清 <code>.png</code>。
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span class="badge badge--emerald">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              零追踪 · 永久有效
+            </span>
+            <span class="badge">SVG + 1024px PNG</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--first" style="padding-top: 0;">
+      <div class="container">
+        <div class="qr-grid">
+          <!-- Left Configuration Panel -->
+          <aside class="tool-panel">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
+              <h3 style="font-size: 16px;">编码内容与样式</h3>
+              <button id="btnQrDemo" class="btn btn-secondary btn-sm" type="button" style="height: 30px; font-size: 12px;">
+                <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                一键切换演示示例
+              </button>
+            </div>
+
+            <!-- Mode Pills -->
+            <div class="filter-pills" role="tablist" aria-label="二维码类型" style="width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));">
+              <button class="filter-pill is-active" type="button" data-qr-tab="url">网址</button>
+              <button class="filter-pill" type="button" data-qr-tab="wifi">Wi-Fi</button>
+              <button class="filter-pill" type="button" data-qr-tab="vcard">名片</button>
+              <button class="filter-pill" type="button" data-qr-tab="text">文本</button>
+            </div>
+
+            <!-- Tab: URL -->
+            <div id="tab-url" class="tab-pane is-active field-stack">
+              <div class="control-group" style="margin-bottom: 0;">
+                <label class="control-label" for="qrUrl">
+                  <span>目标网址 URL（直链编码，无任何跳转追踪）</span>
+                </label>
+                <input id="qrUrl" class="input mono" type="url" style="width: 100%;" value="https://xiaoshu.studio/tools/qrcode-studio.html" placeholder="https://example.com">
+              </div>
+            </div>
+
+            <!-- Tab: Wi-Fi -->
+            <div id="tab-wifi" class="tab-pane field-stack">
+              <div class="control-group" style="margin-bottom: 0;">
+                <label class="control-label" for="wifiSsid"><span>Wi-Fi 名称 (SSID)</span></label>
+                <input id="wifiSsid" class="input" type="text" style="width: 100%;" value="XiaoShu_Guest_5G" placeholder="输入无线网络名称">
+              </div>
+              <div class="field-row-2">
+                <div>
+                  <label class="control-label" for="wifiPass"><span>Wi-Fi 密码</span></label>
+                  <input id="wifiPass" class="input mono" type="text" style="width: 100%;" value="Studio2026#Safe" placeholder="无密码可留空">
+                </div>
+                <div>
+                  <label class="control-label" for="wifiAuth"><span>加密方式</span></label>
+                  <select id="wifiAuth" class="select" style="width: 100%;">
+                    <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                    <option value="WEP">WEP</option>
+                    <option value="nopass">开放网络（无密码）</option>
+                  </select>
+                </div>
+              </div>
+              <label class="check-inline">
+                <input id="wifiHidden" type="checkbox">
+                <span>这是隐藏 SSID 网络</span>
+              </label>
+            </div>
+
+            <!-- Tab: vCard -->
+            <div id="tab-vcard" class="tab-pane field-stack">
+              <div class="field-row-2">
+                <div>
+                  <label class="control-label" for="vcName"><span>姓名</span></label>
+                  <input id="vcName" class="input" type="text" style="width: 100%;" value="林知秋" placeholder="联系人姓名">
+                </div>
+                <div>
+                  <label class="control-label" for="vcPhone"><span>手机 / 电话</span></label>
+                  <input id="vcPhone" class="input mono" type="text" style="width: 100%;" value="+86-13800138000" placeholder="手机号码">
+                </div>
+              </div>
+              <div class="field-row-2">
+                <div>
+                  <label class="control-label" for="vcOrg"><span>公司 / 工作室</span></label>
+                  <input id="vcOrg" class="input" type="text" style="width: 100%;" value="小沭工具工坊 XiaoShu Studio" placeholder="公司名称">
+                </div>
+                <div>
+                  <label class="control-label" for="vcTitle"><span>职位</span></label>
+                  <input id="vcTitle" class="input" type="text" style="width: 100%;" value="独立软件工程师" placeholder="职位头衔">
+                </div>
+              </div>
+              <div class="field-row-2">
+                <div>
+                  <label class="control-label" for="vcEmail"><span>电子邮箱</span></label>
+                  <input id="vcEmail" class="input mono" type="email" style="width: 100%;" value="hello@xiaoshu.studio" placeholder="name@domain.com">
+                </div>
+                <div>
+                  <label class="control-label" for="vcWeb"><span>个人网站</span></label>
+                  <input id="vcWeb" class="input mono" type="url" style="width: 100%;" value="https://xiaoshu.studio" placeholder="https://">
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Plain Text -->
+            <div id="tab-text" class="tab-pane field-stack">
+              <div class="control-group" style="margin-bottom: 0;">
+                <label class="control-label" for="qrText">
+                  <span>自由文本（完整支持 UTF-8 中文）</span>
+                </label>
+                <textarea id="qrText" class="textarea-input" placeholder="输入任意说明、快递单号、会议室编号或中文内容...">小沭工具工坊 · 纯本地离线桌面工具与零上传免费网页工坊（永久静态二维码，不经过任何服务器）</textarea>
+              </div>
+            </div>
+
+            <!-- Styling Options -->
+            <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);">
+              <div class="control-group">
+                <label class="control-label">
+                  <span>前景色（点阵颜色）</span>
+                  <span id="fgHexLabel" class="mono" style="font-size: 11.5px; color: var(--ink-muted);">#111113</span>
+                </label>
+                <div class="swatch-row">
+                  <button type="button" class="swatch-btn is-active" data-fg="#111113" aria-label="石墨黑"><span class="swatch-fill" style="background:#111113;"></span></button>
+                  <button type="button" class="swatch-btn" data-fg="#1E3A8A" aria-label="商务深蓝"><span class="swatch-fill" style="background:#1E3A8A;"></span></button>
+                  <button type="button" class="swatch-btn" data-fg="#14532D" aria-label="森林深绿"><span class="swatch-fill" style="background:#14532D;"></span></button>
+                  <button type="button" class="swatch-btn" data-fg="#7C2D12" aria-label="焦糖棕"><span class="swatch-fill" style="background:#7C2D12;"></span></button>
+                  <button type="button" class="swatch-btn" data-fg="#991B1B" aria-label="印章暗红"><span class="swatch-fill" style="background:#991B1B;"></span></button>
+                  <input id="qrFgColor" class="color-native" type="color" value="#111113" aria-label="自定义前景色">
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label">
+                  <span>背景色（画布底色）</span>
+                  <span id="bgHexLabel" class="mono" style="font-size: 11.5px; color: var(--ink-muted);">#FFFFFF</span>
+                </label>
+                <div class="swatch-row">
+                  <button type="button" class="swatch-btn is-active" data-bg="#FFFFFF" aria-label="纯白"><span class="swatch-fill" style="background:#FFFFFF;"></span></button>
+                  <button type="button" class="swatch-btn" data-bg="#F8F8F6" aria-label="暖白纸感"><span class="swatch-fill" style="background:#F8F8F6;"></span></button>
+                  <button type="button" class="swatch-btn" data-bg="#FFFBEB" aria-label="柔和米黄"><span class="swatch-fill" style="background:#FFFBEB;"></span></button>
+                  <input id="qrBgColor" class="color-native" type="color" value="#FFFFFF" aria-label="自定义背景色">
+                </div>
+                <div id="contrastWarn" class="contrast-warn">
+                  当前前景与背景对比度偏低，可能影响暗光环境下的微信/相机识别率，建议保持深色前景配浅色背景。
+                </div>
+              </div>
+
+              <div class="dual-select control-group">
+                <div>
+                  <label class="control-label" for="qrEcc"><span>容错等级 (ECC)</span></label>
+                  <select id="qrEcc" class="select" style="width: 100%;">
+                    <option value="L">L（7% · 密度最疏）</option>
+                    <option value="M" selected>M（15% · 标准推荐）</option>
+                    <option value="Q">Q（25% · 较强抗污）</option>
+                    <option value="H">H（30% · 带徽章必选）</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="control-label" for="qrStyle"><span>点阵样式</span></label>
+                  <select id="qrStyle" class="select" style="width: 100%;">
+                    <option value="square" selected>经典直角方块</option>
+                    <option value="rounded">柔和圆角点阵</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="qrMargin">
+                  <span>静区留白（Quiet Zone）</span>
+                  <span id="qrMarginVal" class="mono num">4 模块</span>
+                </label>
+                <input id="qrMargin" class="range-input" type="range" min="1" max="6" step="1" value="4">
+              </div>
+
+              <div class="control-group" style="margin-bottom: 0;">
+                <label class="control-label" for="qrBadgeText">
+                  <span>中心文字徽章（选填 · 最多 6 字）</span>
+                  <span class="mono" style="font-size: 11px; color: var(--ink-muted);">自动启用 H 容错</span>
+                </label>
+                <input id="qrBadgeText" class="input" type="text" maxlength="6" style="width: 100%;" placeholder="如：Wi-Fi / 小沭 / 扫码（留空则纯点阵）">
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Preview & Export Studio -->
+          <div>
+            <div class="tool-panel">
+              <div class="qr-stage">
+                <div class="qr-card-frame">
+                  <div id="qrSvgHost" class="qr-svg-host" aria-label="生成的矢量二维码预览"></div>
+                </div>
+                <div id="qrErrorBanner" class="qr-error-banner"></div>
+                <div class="qr-export-row">
+                  <button id="btnDownloadSvg" class="btn btn-primary" type="button">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    下载矢量 SVG (.svg)
+                  </button>
+                  <button id="btnDownloadPng" class="btn btn-secondary" type="button">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    下载高清 PNG (1024×1024)
+                  </button>
+                  <button id="btnCopySvg" class="btn btn-ghost btn-sm" type="button">
+                    复制 SVG 代码
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Encoded Payload Inspector -->
+              <div class="payload-box">
+                <div class="payload-box-head">
+                  <span>实际写入二维码矩阵的明文载荷（无任何隐藏跳转域名）</span>
+                  <span id="payloadByteLen" class="mono num">0 Bytes</span>
+                </div>
+                <pre id="payloadPreview" class="payload-pre"></pre>
+              </div>
+
+              <!-- KPI Cards -->
+              <div class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>矩阵版本与点数</span></div>
+                  <div id="kpiVersion" class="kpi-value num" style="font-size: 19px;">V1 · 21×21</div>
+                  <div id="kpiMaskInfo" class="kpi-sub">ISO 最优掩码自动评估</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>容错率与编码模式</span></div>
+                  <div id="kpiEccMode" class="kpi-value" style="font-size: 19px;">ECC M (15%)</div>
+                  <div class="kpi-sub">Byte Mode · 完整 UTF-8 字节流</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span>有效性保障</span></div>
+                  <div class="kpi-value" style="font-size: 19px; color: var(--emerald);">永久直连有效</div>
+                  <div class="kpi-sub">零云端活码依赖 · 印刷无忧</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calm Understated Desktop Funnel -->
+        <div class="funnel-callout">
+          <div class="funnel-callout-text">
+            <strong>需要将海报二维码、证照水印与几十页 PDF 资料打包压缩，或批量处理财务数电票与音视频字幕？</strong>
+            查看小沭工具工坊全系 Windows 纯本地桌面工具（BillCraft / SubCraft / DocForge），一次买断 ¥14.9–¥19.9，离线可用无年费。
+          </div>
+          <a class="btn btn-secondary" href="../index.html#software">
+            浏览全部纯本地桌面工具
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="../index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16"/>
+              <path d="M4 12h10"/>
+              <path d="M4 17h16"/>
+              <circle cx="19" cy="12" r="2" fill="#C86D3B" stroke="none"/>
+            </svg>
+          </span>
+          <span>小沭工具工坊</span>
+        </a>
+        <div class="footer-links">
+          <a href="../index.html">返回首页</a>
+          <a href="watermark-studio.html">证件防盗水印器</a>
+          <a href="id-photo-maker.html">证件照换底排版</a>
+          <a href="excel-csv-cleaner.html">CSV 乱码修复清洗</a>
+          <a href="subtitle-toolkit.html">SRT/VTT 字幕工具</a>
+          <a href="qrcode-studio.html">永久二维码生成</a>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>本页二维码矩阵由浏览器本地纯 JavaScript 算法直接计算，零网络传输、零短链追踪</span>
+        <span>小沭工具工坊 · XiaoShu Studio</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/site.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         Self-Contained ISO/IEC 18004 QR Code Model 2 Encoder (Pure JS)
+         Versions 1..14, Error Correction L/M/Q/H, Byte Mode (UTF-8), Masks 0..7
+         ===================================================================== */
+      var QR = (function () {
+        var ALIGN = {
+          1: [],
+          2: [6, 18],
+          3: [6, 22],
+          4: [6, 26],
+          5: [6, 30],
+          6: [6, 34],
+          7: [6, 22, 38],
+          8: [6, 24, 42],
+          9: [6, 26, 46],
+          10: [6, 28, 50],
+          11: [6, 30, 54],
+          12: [6, 32, 58],
+          13: [6, 34, 62],
+          14: [6, 26, 46, 66]
+        };
+
+        // [ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data]
+        var RS_TABLE = {
+          1:  { L: [7,  1, 19, 0, 0],  M: [10, 1, 16, 0, 0],  Q: [13, 1, 13, 0, 0],  H: [17, 1, 9,  0, 0] },
+          2:  { L: [10, 1, 34, 0, 0],  M: [16, 1, 28, 0, 0],  Q: [22, 1, 22, 0, 0],  H: [28, 1, 16, 0, 0] },
+          3:  { L: [15, 1, 55, 0, 0],  M: [26, 1, 44, 0, 0],  Q: [18, 2, 17, 0, 0],  H: [22, 2, 13, 0, 0] },
+          4:  { L: [20, 1, 80, 0, 0],  M: [18, 2, 32, 0, 0],  Q: [26, 2, 24, 0, 0],  H: [16, 4, 9,  0, 0] },
+          5:  { L: [26, 1, 108, 0, 0], M: [24, 2, 43, 0, 0],  Q: [18, 2, 15, 2, 16], H: [22, 2, 11, 2, 12] },
+          6:  { L: [18, 2, 68, 0, 0],  M: [16, 4, 27, 0, 0],  Q: [24, 4, 19, 0, 0],  H: [28, 4, 15, 0, 0] },
+          7:  { L: [20, 2, 78, 0, 0],  M: [18, 4, 31, 0, 0],  Q: [18, 2, 14, 4, 15], H: [26, 4, 13, 1, 14] },
+          8:  { L: [24, 2, 97, 0, 0],  M: [22, 2, 38, 2, 39], Q: [22, 4, 18, 2, 19], H: [26, 4, 14, 2, 15] },
+          9:  { L: [30, 2, 116, 0, 0], M: [22, 3, 36, 2, 37], Q: [20, 4, 16, 4, 17], H: [24, 4, 12, 4, 13] },
+          10: { L: [18, 2, 68, 2, 69], M: [26, 4, 43, 1, 44], Q: [24, 6, 19, 2, 20], H: [28, 6, 15, 2, 16] },
+          11: { L: [20, 4, 81, 0, 0],  M: [30, 1, 50, 4, 51], Q: [28, 4, 22, 4, 23], H: [24, 3, 12, 8, 13] },
+          12: { L: [24, 2, 92, 2, 93], M: [22, 6, 36, 2, 37], Q: [26, 4, 20, 6, 21], H: [28, 7, 14, 4, 15] },
+          13: { L: [26, 4, 107, 0, 0], M: [22, 8, 37, 1, 38], Q: [24, 8, 20, 4, 21], H: [22, 12, 11, 4, 12] },
+          14: { L: [30, 3, 115, 1, 116], M: [24, 4, 40, 5, 41], Q: [20, 11, 16, 5, 17], H: [24, 11, 12, 5, 13] }
+        };
+
+        var EC_BITS = { L: 1, M: 0, Q: 3, H: 2 };
+
+        // GF(256) with primitive polynomial 0x11D
+        var GF_EXP = new Uint8Array(512);
+        var GF_LOG = new Uint8Array(256);
+        (function initGF() {
+          var v = 1;
+          for (var i = 0; i < 255; i++) {
+            GF_EXP[i] = v;
+            GF_LOG[v] = i;
+            v <<= 1;
+            if (v & 0x100) v ^= 0x11D;
+          }
+          for (var j = 255; j < 512; j++) {
+            GF_EXP[j] = GF_EXP[j - 255];
+          }
+        })();
+
+        function gfMul(a, b) {
+          if (a === 0 || b === 0) return 0;
+          return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+        }
+
+        function rsGeneratorPoly(degree) {
+          var poly = [1];
+          for (var i = 0; i < degree; i++) {
+            var next = new Array(poly.length + 1).fill(0);
+            var factor = GF_EXP[i];
+            for (var j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= gfMul(poly[j], factor);
+            }
+            poly = next;
+          }
+          return poly; // length degree + 1, poly[0] = 1
+        }
+
+        function rsRemainder(dataBytes, ecCount) {
+          var gen = rsGeneratorPoly(ecCount);
+          var rem = new Uint8Array(ecCount);
+          for (var i = 0; i < dataBytes.length; i++) {
+            var factor = dataBytes[i] ^ rem[0];
+            for (var j = 0; j < ecCount - 1; j++) {
+              rem[j] = rem[j + 1] ^ gfMul(gen[j + 1], factor);
+            }
+            rem[ecCount - 1] = gfMul(gen[ecCount], factor);
+          }
+          return rem;
+        }
+
+        function formatBch(ecBits, mask) {
+          var data = (ecBits << 3) | mask;
+          var rem = data << 10;
+          for (var i = 4; i >= 0; i--) {
+            if ((rem >>> (i + 10)) & 1) {
+              rem ^= 0x537 << i;
+            }
+          }
+          return ((data << 10) | rem) ^ 0x5412;
+        }
+
+        function versionBch(v) {
+          var rem = v << 12;
+          for (var i = 5; i >= 0; i--) {
+            if ((rem >>> (i + 12)) & 1) {
+              rem ^= 0x1F25 << i;
+            }
+          }
+          return (v << 12) | rem;
+        }
+
+        function maskBit(mask, r, c) {
+          switch (mask) {
+            case 0: return (r + c) % 2 === 0;
+            case 1: return r % 2 === 0;
+            case 2: return c % 3 === 0;
+            case 3: return (r + c) % 3 === 0;
+            case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+            case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+            case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+            case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+            default: return false;
+          }
+        }
+
+        function evaluatePenalty(mat, size) {
+          var penalty = 0;
+          var r, c, run, prev, dark = 0;
+
+          // N1: horizontal runs
+          for (r = 0; r < size; r++) {
+            run = 1;
+            prev = mat[r][0];
+            if (prev) dark++;
+            for (c = 1; c < size; c++) {
+              if (mat[r][c]) dark++;
+              if (mat[r][c] === prev) {
+                run++;
+              } else {
+                if (run >= 5) penalty += 3 + (run - 5);
+                prev = mat[r][c];
+                run = 1;
+              }
+            }
+            if (run >= 5) penalty += 3 + (run - 5);
+          }
+
+          // N1: vertical runs
+          for (c = 0; c < size; c++) {
+            run = 1;
+            prev = mat[0][c];
+            for (r = 1; r < size; r++) {
+              if (mat[r][c] === prev) {
+                run++;
+              } else {
+                if (run >= 5) penalty += 3 + (run - 5);
+                prev = mat[r][c];
+                run = 1;
+              }
+            }
+            if (run >= 5) penalty += 3 + (run - 5);
+          }
+
+          // N2: 2x2 same-color blocks
+          for (r = 0; r < size - 1; r++) {
+            for (c = 0; c < size - 1; c++) {
+              var v = mat[r][c];
+              if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) {
+                penalty += 3;
+              }
+            }
+          }
+
+          // N3: finder-like 1:1:3:1:1 patterns (10111010000 or 00001011101)
+          for (r = 0; r < size; r++) {
+            for (c = 0; c <= size - 11; c++) {
+              if (
+                (mat[r][c] && !mat[r][c+1] && mat[r][c+2] && mat[r][c+3] && mat[r][c+4] && !mat[r][c+5] && mat[r][c+6] && !mat[r][c+7] && !mat[r][c+8] && !mat[r][c+9] && !mat[r][c+10]) ||
+                (!mat[r][c] && !mat[r][c+1] && !mat[r][c+2] && !mat[r][c+3] && mat[r][c+4] && !mat[r][c+5] && mat[r][c+6] && mat[r][c+7] && mat[r][c+8] && !mat[r][c+9] && mat[r][c+10])
+              ) {
+                penalty += 40;
+              }
+            }
+          }
+          for (c = 0; c < size; c++) {
+            for (r = 0; r <= size - 11; r++) {
+              if (
+                (mat[r][c] && !mat[r+1][c] && mat[r+2][c] && mat[r+3][c] && mat[r+4][c] && !mat[r+5][c] && mat[r+6][c] && !mat[r+7][c] && !mat[r+8][c] && !mat[r+9][c] && !mat[r+10][c]) ||
+                (!mat[r][c] && !mat[r+1][c] && !mat[r+2][c] && !mat[r+3][c] && mat[r+4][c] && !mat[r+5][c] && mat[r+6][c] && mat[r+7][c] && mat[r+8][c] && !mat[r+9][c] && mat[r+10][c])
+              ) {
+                penalty += 40;
+              }
+            }
+          }
+
+          // N4: dark ratio balance
+          var total = size * size;
+          var pct = (dark * 100) / total;
+          var k = Math.floor(Math.abs(pct - 50) / 5);
+          penalty += k * 10;
+          return penalty;
+        }
+
+        function writeFormatBits(mat, size, ecLevel, mask) {
+          var bits = formatBch(EC_BITS[ecLevel], mask);
+          // Copy 1: around top-left finder
+          var topLeftCols = [0, 1, 2, 3, 4, 5, 7, 8];
+          for (var i = 0; i < 8; i++) {
+            mat[8][topLeftCols[i]] = (bits >>> (14 - i)) & 1;
+          }
+          var topLeftRows = [7, 5, 4, 3, 2, 1, 0];
+          for (var j = 0; j < 7; j++) {
+            mat[topLeftRows[j]][8] = (bits >>> (6 - j)) & 1;
+          }
+          // Copy 2: bottom-left col 8 & top-right row 8
+          for (var k = 0; k < 7; k++) {
+            mat[size - 1 - k][8] = (bits >>> (14 - k)) & 1;
+          }
+          for (var m = 0; m < 8; m++) {
+            mat[8][size - 8 + m] = (bits >>> (7 - m)) & 1;
+          }
+          // Fixed dark module
+          mat[size - 8][8] = 1;
+        }
+
+        function writeVersionBits(mat, size, version) {
+          if (version < 7) return;
+          var bits = versionBch(version);
+          for (var i = 0; i < 18; i++) {
+            var b = (bits >>> i) & 1;
+            var r = Math.floor(i / 3);
+            var c = size - 11 + (i % 3);
+            mat[r][c] = b;
+            mat[c][r] = b;
+          }
+        }
+
+        function encode(text, ecLevel) {
+          var bytes = new TextEncoder().encode(text);
+          var level = RS_TABLE[1][ecLevel] ? ecLevel : "M";
+
+          // Pick smallest version 1..14 that fits
+          var version = -1;
+          var spec = null;
+          var totalDataCw = 0;
+          for (var v = 1; v <= 14; v++) {
+            var s = RS_TABLE[v][level];
+            var capCw = s[1] * s[2] + s[3] * s[4];
+            var headerBits = 4 + (v <= 9 ? 8 : 16);
+            var neededCw = Math.ceil((headerBits + bytes.length * 8) / 8);
+            if (neededCw <= capCw) {
+              version = v;
+              spec = s;
+              totalDataCw = capCw;
+              break;
+            }
+          }
+          if (version < 0) {
+            throw new Error("内容长度 (" + bytes.length + " Bytes) 超出当前容错级别最大容量，请精简文本或调低容错等级。");
+          }
+
+          // Build bit buffer: Mode 0100 + char count + UTF-8 bytes + terminator + pad
+          var bits = [];
+          function pushBits(val, len) {
+            for (var b = len - 1; b >= 0; b--) {
+              bits.push((val >>> b) & 1);
+            }
+          }
+          pushBits(0b0100, 4);
+          pushBits(bytes.length, version <= 9 ? 8 : 16);
+          for (var bi = 0; bi < bytes.length; bi++) {
+            pushBits(bytes[bi], 8);
+          }
+          var totalDataBits = totalDataCw * 8;
+          var termLen = Math.min(4, totalDataBits - bits.length);
+          pushBits(0, termLen);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          var dataCw = [];
+          for (var idx = 0; idx < bits.length; idx += 8) {
+            var byteVal = 0;
+            for (var k = 0; k < 8; k++) {
+              byteVal = (byteVal << 1) | bits[idx + k];
+            }
+            dataCw.push(byteVal);
+          }
+          var padToggle = 0;
+          while (dataCw.length < totalDataCw) {
+            dataCw.push(padToggle % 2 === 0 ? 0xEC : 0x11);
+            padToggle++;
+          }
+
+          // Split into RS blocks & compute EC codewords
+          var ecPerBlock = spec[0];
+          var g1Blocks = spec[1], g1Data = spec[2];
+          var g2Blocks = spec[3], g2Data = spec[4];
+          var dataBlocks = [];
+          var ecBlocks = [];
+          var offset = 0;
+
+          for (var b1 = 0; b1 < g1Blocks; b1++) {
+            var slice1 = dataCw.slice(offset, offset + g1Data);
+            offset += g1Data;
+            dataBlocks.push(slice1);
+            ecBlocks.push(rsRemainder(slice1, ecPerBlock));
+          }
+          for (var b2 = 0; b2 < g2Blocks; b2++) {
+            var slice2 = dataCw.slice(offset, offset + g2Data);
+            offset += g2Data;
+            dataBlocks.push(slice2);
+            ecBlocks.push(rsRemainder(slice2, ecPerBlock));
+          }
+
+          // Interleave codewords
+          var finalCw = [];
+          var maxDataLen = Math.max(g1Data, g2Data);
+          for (var col = 0; col < maxDataLen; col++) {
+            for (var blk = 0; blk < dataBlocks.length; blk++) {
+              if (col < dataBlocks[blk].length) {
+                finalCw.push(dataBlocks[blk][col]);
+              }
+            }
+          }
+          for (var ecol = 0; ecol < ecPerBlock; ecol++) {
+            for (var eblk = 0; eblk < ecBlocks.length; eblk++) {
+              finalCw.push(ecBlocks[eblk][ecol]);
+            }
+          }
+
+          // Initialize matrix & function mask
+          var size = 4 * version + 17;
+          var base = Array.from({ length: size }, function () { return new Uint8Array(size); });
+          var isFunc = Array.from({ length: size }, function () { return new Uint8Array(size); });
+
+          function setFunc(r, c, val) {
+            if (r >= 0 && r < size && c >= 0 && c < size) {
+              base[r][c] = val ? 1 : 0;
+              isFunc[r][c] = 1;
+            }
+          }
+
+          // 3 Finder patterns + 1-module separators
+          function drawFinder(top, left) {
+            for (var dr = -1; dr <= 7; dr++) {
+              for (var dc = -1; dc <= 7; dc++) {
+                var rr = top + dr, cc = left + dc;
+                if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+                var inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                var isBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+                var isCore = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+                setFunc(rr, cc, inOuter && (isBorder || isCore) ? 1 : 0);
+              }
+            }
+          }
+          drawFinder(0, 0);
+          drawFinder(0, size - 7);
+          drawFinder(size - 7, 0);
+
+          // Timing patterns
+          for (var t = 8; t < size - 8; t++) {
+            setFunc(6, t, t % 2 === 0 ? 1 : 0);
+            setFunc(t, 6, t % 2 === 0 ? 1 : 0);
+          }
+
+          // Alignment patterns
+          var pos = ALIGN[version];
+          for (var ai = 0; ai < pos.length; ai++) {
+            for (var aj = 0; aj < pos.length; aj++) {
+              var ar = pos[ai], ac = pos[aj];
+              if (isFunc[ar][ac]) continue; // Skip finder overlaps
+              for (var dr2 = -2; dr2 <= 2; dr2++) {
+                for (var dc2 = -2; dc2 <= 2; dc2++) {
+                  var dist = Math.max(Math.abs(dr2), Math.abs(dc2));
+                  setFunc(ar + dr2, ac + dc2, dist !== 1 ? 1 : 0);
+                }
+              }
+            }
+          }
+
+          // Reserve format & version strips
+          for (var fi = 0; fi < 9; fi++) {
+            if (!isFunc[8][fi]) setFunc(8, fi, 0);
+            if (!isFunc[fi][8]) setFunc(fi, 8, 0);
+          }
+          for (var fj = 0; fj < 8; fj++) {
+            setFunc(8, size - 1 - fj, 0);
+            setFunc(size - 1 - fj, 8, 0);
+          }
+          setFunc(size - 8, 8, 1);
+
+          if (version >= 7) {
+            for (var vi = 0; vi < 6; vi++) {
+              for (var vj = 0; vj < 3; vj++) {
+                setFunc(vi, size - 11 + vj, 0);
+                setFunc(size - 11 + vj, vi, 0);
+              }
+            }
+            writeVersionBits(base, size, version);
+          }
+
+          // Place data bits in ISO zig-zag order
+          var bitIdx = 0;
+          var totalBits = finalCw.length * 8;
+          var dir = -1;
+          for (var rightCol = size - 1; rightCol >= 1; rightCol -= 2) {
+            if (rightCol === 6) rightCol = 5;
+            for (var step = 0; step < size; step++) {
+              var row = dir === -1 ? (size - 1 - step) : step;
+              for (var dcIdx = 0; dcIdx < 2; dcIdx++) {
+                var colPos = rightCol - dcIdx;
+                if (isFunc[row][colPos]) continue;
+                var bitVal = 0;
+                if (bitIdx < totalBits) {
+                  bitVal = (finalCw[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                }
+                base[row][colPos] = bitVal;
+                bitIdx++;
+              }
+            }
+            dir = -dir;
+          }
+
+          // Try all 8 masks and choose lowest penalty
+          var bestMask = 0;
+          var bestPenalty = Infinity;
+          var bestMatrix = null;
+
+          for (var m = 0; m < 8; m++) {
+            var cand = base.map(function (rowArr) { return new Uint8Array(rowArr); });
+            for (var mr = 0; mr < size; mr++) {
+              for (var mc = 0; mc < size; mc++) {
+                if (!isFunc[mr][mc] && maskBit(m, mr, mc)) {
+                  cand[mr][mc] ^= 1;
+                }
+              }
+            }
+            writeFormatBits(cand, size, level, m);
+            var pen = evaluatePenalty(cand, size);
+            if (pen < bestPenalty) {
+              bestPenalty = pen;
+              bestMask = m;
+              bestMatrix = cand;
+            }
+          }
+
+          return {
+            version: version,
+            size: size,
+            ecLevel: level,
+            mask: bestMask,
+            byteLength: bytes.length,
+            matrix: bestMatrix
+          };
+        }
+
+        return { encode: encode };
+      })();
+
+      /* =====================================================================
+         Studio UI Controller
+         ===================================================================== */
+      var el = function (id) { return document.getElementById(id); };
+      var qrUrl = el("qrUrl");
+      var wifiSsid = el("wifiSsid");
+      var wifiPass = el("wifiPass");
+      var wifiAuth = el("wifiAuth");
+      var wifiHidden = el("wifiHidden");
+      var vcName = el("vcName");
+      var vcPhone = el("vcPhone");
+      var vcOrg = el("vcOrg");
+      var vcTitle = el("vcTitle");
+      var vcEmail = el("vcEmail");
+      var vcWeb = el("vcWeb");
+      var qrText = el("qrText");
+
+      var qrFgColor = el("qrFgColor");
+      var qrBgColor = el("qrBgColor");
+      var fgHexLabel = el("fgHexLabel");
+      var bgHexLabel = el("bgHexLabel");
+      var contrastWarn = el("contrastWarn");
+      var qrEcc = el("qrEcc");
+      var qrStyle = el("qrStyle");
+      var qrMargin = el("qrMargin");
+      var qrMarginVal = el("qrMarginVal");
+      var qrBadgeText = el("qrBadgeText");
+
+      var qrSvgHost = el("qrSvgHost");
+      var qrErrorBanner = el("qrErrorBanner");
+      var payloadPreview = el("payloadPreview");
+      var payloadByteLen = el("payloadByteLen");
+      var kpiVersion = el("kpiVersion");
+      var kpiMaskInfo = el("kpiMaskInfo");
+      var kpiEccMode = el("kpiEccMode");
+
+      var btnQrDemo = el("btnQrDemo");
+      var btnDownloadSvg = el("btnDownloadSvg");
+      var btnDownloadPng = el("btnDownloadPng");
+      var btnCopySvg = el("btnCopySvg");
+
+      var activeTab = "url";
+      var lastQr = null;
+      var lastSvgString = "";
+      var demoIndex = 0;
+
+      var ECC_LABELS = {
+        L: "ECC L (7%)",
+        M: "ECC M (15%)",
+        Q: "ECC Q (25%)",
+        H: "ECC H (30%)"
+      };
+
+      function escapeWifi(s) {
+        return String(s || "").replace(/([\\;,:"])/g, "\\$1");
+      }
+
+      function escapeXml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function hexToRelLum(hex) {
+        var c = hex.replace("#", "");
+        var n = parseInt(c, 16);
+        var vals = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
+          var s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * vals[0] + 0.7152 * vals[1] + 0.0722 * vals[2];
+      }
+
+      function contrastRatio(hex1, hex2) {
+        var l1 = hexToRelLum(hex1);
+        var l2 = hexToRelLum(hex2);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+
+      function buildPayload() {
+        if (activeTab === "url") {
+          return (qrUrl.value || "").trim() || "https://xiaoshu.studio";
+        }
+        if (activeTab === "wifi") {
+          var ssid = escapeWifi(wifiSsid.value.trim());
+          var auth = wifiAuth.value;
+          var pass = auth === "nopass" ? "" : escapeWifi(wifiPass.value);
+          var hidden = wifiHidden.checked ? "true" : "false";
+          return "WIFI:T:" + auth + ";S:" + ssid + ";P:" + pass + ";H:" + hidden + ";;";
+        }
+        if (activeTab === "vcard") {
+          var lines = ["BEGIN:VCARD", "VERSION:3.0"];
+          var name = vcName.value.trim();
+          if (name) {
+            lines.push("FN:" + name);
+            lines.push("N:;" + name + ";;;");
+          }
+          if (vcOrg.value.trim()) lines.push("ORG:" + vcOrg.value.trim());
+          if (vcTitle.value.trim()) lines.push("TITLE:" + vcTitle.value.trim());
+          if (vcPhone.value.trim()) lines.push("TEL;TYPE=CELL:" + vcPhone.value.trim());
+          if (vcEmail.value.trim()) lines.push("EMAIL:" + vcEmail.value.trim());
+          if (vcWeb.value.trim()) lines.push("URL:" + vcWeb.value.trim());
+          lines.push("END:VCARD");
+          return lines.join("\n");
+        }
+        return (qrText.value || "").trim() || "XiaoShu Studio";
+      }
+
+      function buildSvgString(qr, opts) {
+        var size = qr.size;
+        var margin = opts.margin;
+        var total = size + margin * 2;
+        var fg = opts.fg;
+        var bg = opts.bg;
+        var rounded = opts.style === "rounded";
+        var badge = opts.badge;
+
+        var parts = [];
+        parts.push(
+          '<svg id="qrSvgOutput" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
+          total + " " + total + '" shape-rendering="' + (rounded ? "geometricPrecision" : "crispEdges") + '">'
+        );
+        parts.push('<rect width="' + total + '" height="' + total + '" fill="' + bg + '"/>');
+
+        if (!rounded) {
+          // Single ultra-compact vector path for crisp square modules
+          var d = [];
+          for (var r = 0; r < size; r++) {
+            for (var c = 0; c < size; c++) {
+              if (qr.matrix[r][c]) {
+                d.push("M" + (c + margin) + " " + (r + margin) + "h1v1h-1z");
+              }
+            }
+          }
+          parts.push('<path fill="' + fg + '" d="' + d.join("") + '"/>');
+        } else {
+          // Crisp finder rings + softly rounded data modules
+          var rPath = [];
+          for (var rr = 0; rr < size; rr++) {
+            for (var cc = 0; cc < size; cc++) {
+              if (!qr.matrix[rr][cc]) continue;
+              var inFinder =
+                (rr < 7 && cc < 7) ||
+                (rr < 7 && cc >= size - 7) ||
+                (rr >= size - 7 && cc < 7);
+              var x = cc + margin;
+              var y = rr + margin;
+              if (inFinder) {
+                rPath.push("M" + x + " " + y + "h1v1h-1z");
+              } else {
+                parts.push('<rect x="' + (x + 0.06).toFixed(2) + '" y="' + (y + 0.06).toFixed(2) + '" width="0.88" height="0.88" rx="0.28" fill="' + fg + '"/>');
+              }
+            }
+          }
+          parts.push('<path fill="' + fg + '" d="' + rPath.join("") + '"/>');
+        }
+
+        // Optional Center Text Badge (clean halo box kept <= 22% of matrix area so ECC H scans effortlessly)
+        if (badge) {
+          var badgeW = Math.min(size * 0.42, Math.max(size * 0.24, badge.length * (size * 0.065) + 2.4));
+          var badgeH = Math.max(3.6, size * 0.165);
+          var bx = (total - badgeW) / 2;
+          var by = (total - badgeH) / 2;
+          var pad = 0.7;
+          parts.push(
+            '<rect x="' + (bx - pad).toFixed(2) + '" y="' + (by - pad).toFixed(2) +
+            '" width="' + (badgeW + pad * 2).toFixed(2) + '" height="' + (badgeH + pad * 2).toFixed(2) +
+            '" rx="' + (badgeH * 0.28).toFixed(2) + '" fill="' + bg + '"/>'
+          );
+          parts.push(
+            '<rect x="' + bx.toFixed(2) + '" y="' + by.toFixed(2) +
+            '" width="' + badgeW.toFixed(2) + '" height="' + badgeH.toFixed(2) +
+            '" rx="' + (badgeH * 0.22).toFixed(2) + '" fill="' + fg + '"/>'
+          );
+          var fontSize = Math.min(badgeH * 0.56, (badgeW * 0.84) / Math.max(1.8, badge.length));
+          parts.push(
+            '<text x="' + (total / 2).toFixed(2) + '" y="' + (total / 2 + fontSize * 0.35).toFixed(2) +
+            '" text-anchor="middle" fill="' + bg +
+            '" font-family="PingFang SC, Microsoft YaHei, Inter, sans-serif" font-weight="700" font-size="' +
+            fontSize.toFixed(2) + '">' + escapeXml(badge) + "</text>"
+          );
+        }
+
+        parts.push("</svg>");
+        return parts.join("");
+      }
+
+      function renderPngCanvas(qr, opts, pixelSize) {
+        var c = document.createElement("canvas");
+        c.width = pixelSize;
+        c.height = pixelSize;
+        var g = c.getContext("2d");
+
+        var size = qr.size;
+        var margin = opts.margin;
+        var total = size + margin * 2;
+        var cell = pixelSize / total;
+
+        g.fillStyle = opts.bg;
+        g.fillRect(0, 0, pixelSize, pixelSize);
+
+        g.fillStyle = opts.fg;
+        var rounded = opts.style === "rounded";
+
+        for (var r = 0; r < size; r++) {
+          for (var col = 0; col < size; col++) {
+            if (!qr.matrix[r][col]) continue;
+            var x = (col + margin) * cell;
+            var y = (r + margin) * cell;
+            var inFinder =
+              (r < 7 && col < 7) ||
+              (r < 7 && col >= size - 7) ||
+              (r >= size - 7 && col < 7);
+
+            if (!rounded || inFinder) {
+              g.fillRect(Math.floor(x), Math.floor(y), Math.ceil(cell), Math.ceil(cell));
+            } else {
+              var pad = cell * 0.06;
+              var w = cell - pad * 2;
+              var rad = cell * 0.28;
+              g.beginPath();
+              g.roundRect(x + pad, y + pad, w, w, rad);
+              g.fill();
+            }
+          }
+        }
+
+        if (opts.badge) {
+          var badge = opts.badge;
+          var badgeW = Math.min(size * 0.42, Math.max(size * 0.24, badge.length * (size * 0.065) + 2.4)) * cell;
+          var badgeH = Math.max(3.6, size * 0.165) * cell;
+          var bx = (pixelSize - badgeW) / 2;
+          var by = (pixelSize - badgeH) / 2;
+          var halo = 0.7 * cell;
+
+          g.fillStyle = opts.bg;
+          g.beginPath();
+          g.roundRect(bx - halo, by - halo, badgeW + halo * 2, badgeH + halo * 2, badgeH * 0.28);
+          g.fill();
+
+          g.fillStyle = opts.fg;
+          g.beginPath();
+          g.roundRect(bx, by, badgeW, badgeH, badgeH * 0.22);
+          g.fill();
+
+          var fontPx = Math.min(badgeH * 0.56, (badgeW * 0.84) / Math.max(1.8, badge.length));
+          g.fillStyle = opts.bg;
+          g.font = '700 ' + fontPx.toFixed(1) + 'px "PingFang SC", "Microsoft YaHei", Inter, sans-serif';
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.fillText(badge, pixelSize / 2, pixelSize / 2 + fontPx * 0.04);
+        }
+
+        return c;
+      }
+
+      function renderQr() {
+        var fg = qrFgColor.value;
+        var bg = qrBgColor.value;
+        fgHexLabel.textContent = fg.toUpperCase();
+        bgHexLabel.textContent = bg.toUpperCase();
+        qrMarginVal.textContent = qrMargin.value + " 模块";
+
+        var cr = contrastRatio(fg, bg);
+        contrastWarn.classList.toggle("is-visible", cr < 4.2);
+
+        var payload = buildPayload();
+        var badge = qrBadgeText.value.trim();
+        var ecc = badge ? "H" : qrEcc.value;
+        if (badge && qrEcc.value !== "H") {
+          qrEcc.value = "H";
+        }
+
+        payloadPreview.textContent = payload;
+
+        try {
+          var qr = QR.encode(payload, ecc);
+          lastQr = qr;
+          var opts = {
+            fg: fg,
+            bg: bg,
+            margin: Number(qrMargin.value),
+            style: qrStyle.value,
+            badge: badge
+          };
+          lastSvgString = buildSvgString(qr, opts);
+          qrSvgHost.innerHTML = lastSvgString;
+
+          qrErrorBanner.classList.remove("is-visible");
+          payloadByteLen.textContent = qr.byteLength + " Bytes (UTF-8)";
+          kpiVersion.textContent = "V" + qr.version + " · " + qr.size + "×" + qr.size;
+          kpiMaskInfo.textContent = "ISO 自动掩码 #" + qr.mask + " · 留白 " + opts.margin + " 模块";
+          kpiEccMode.textContent = ECC_LABELS[qr.ecLevel];
+          btnDownloadSvg.disabled = false;
+          btnDownloadPng.disabled = false;
+          btnCopySvg.disabled = false;
+        } catch (err) {
+          lastQr = null;
+          lastSvgString = "";
+          qrSvgHost.innerHTML = "";
+          qrErrorBanner.textContent = err.message || "生成失败";
+          qrErrorBanner.classList.add("is-visible");
+          btnDownloadSvg.disabled = true;
+          btnDownloadPng.disabled = true;
+          btnCopySvg.disabled = true;
+        }
+      }
+
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll("[data-qr-tab]").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-qr-tab") === tabName);
+        });
+        document.querySelectorAll(".tab-pane").forEach(function (pane) {
+          pane.classList.toggle("is-active", pane.id === "tab-" + tabName);
+        });
+        renderQr();
+      }
+
+      // Wire tab switching
+      document.querySelectorAll("[data-qr-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchTab(btn.getAttribute("data-qr-tab"));
+        });
+      });
+
+      // Swatches
+      document.querySelectorAll("[data-fg]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-fg]").forEach(function (b) { b.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+          qrFgColor.value = btn.getAttribute("data-fg");
+          renderQr();
+        });
+      });
+      document.querySelectorAll("[data-bg]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-bg]").forEach(function (b) { b.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+          qrBgColor.value = btn.getAttribute("data-bg");
+          renderQr();
+        });
+      });
+      qrFgColor.addEventListener("input", function () {
+        document.querySelectorAll("[data-fg]").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-fg").toUpperCase() === qrFgColor.value.toUpperCase());
+        });
+        renderQr();
+      });
+      qrBgColor.addEventListener("input", function () {
+        document.querySelectorAll("[data-bg]").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-bg").toUpperCase() === qrBgColor.value.toUpperCase());
+        });
+        renderQr();
+      });
+
+      // Live re-render on all inputs
+      [
+        qrUrl, wifiSsid, wifiPass, wifiAuth, wifiHidden,
+        vcName, vcPhone, vcOrg, vcTitle, vcEmail, vcWeb,
+        qrText, qrEcc, qrStyle, qrMargin, qrBadgeText
+      ].forEach(function (ctrl) {
+        ctrl.addEventListener("input", renderQr);
+        ctrl.addEventListener("change", renderQr);
+      });
+
+      // 1-click Demo switcher (cycles Wi-Fi + Badge -> vCard -> URL)
+      btnQrDemo.addEventListener("click", function () {
+        var demos = [
+          function () {
+            wifiSsid.value = "XiaoShu_Studio_5G";
+            wifiPass.value = "LocalFirst2026";
+            wifiAuth.value = "WPA";
+            wifiHidden.checked = false;
+            qrBadgeText.value = "Wi-Fi";
+            qrStyle.value = "rounded";
+            switchTab("wifi");
+            if (window.showStudioToast) window.showStudioToast("已生成访客 Wi-Fi 扫码连网永久二维码");
+          },
+          function () {
+            vcName.value = "林知秋";
+            vcOrg.value = "小沭工具工坊 XiaoShu Studio";
+            vcTitle.value = "独立工具开发者";
+            vcPhone.value = "+86-13800138000";
+            vcEmail.value = "hello@xiaoshu.studio";
+            vcWeb.value = "https://xiaoshu.studio";
+            qrBadgeText.value = "名片";
+            qrStyle.value = "square";
+            switchTab("vcard");
+            if (window.showStudioToast) window.showStudioToast("已生成 UTF-8 中文电子名片永久二维码");
+          },
+          function () {
+            qrUrl.value = "https://xiaoshu.studio/tools/qrcode-studio.html";
+            qrBadgeText.value = "小沭";
+            qrStyle.value = "square";
+            switchTab("url");
+            if (window.showStudioToast) window.showStudioToast("已生成直链网址永久二维码");
+          }
+        ];
+        demos[demoIndex % demos.length]();
+        demoIndex++;
+      });
+
+      btnDownloadSvg.addEventListener("click", function () {
+        if (!lastSvgString) return;
+        var blob = new Blob([lastSvgString], { type: "image/svg+xml;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "xiaoshu-qrcode-" + activeTab + ".svg";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        if (window.showStudioToast) window.showStudioToast("已导出印刷级矢量 SVG 二维码");
+      });
+
+      btnDownloadPng.addEventListener("click", function () {
+        if (!lastQr) return;
+        var opts = {
+          fg: qrFgColor.value,
+          bg: qrBgColor.value,
+          margin: Number(qrMargin.value),
+          style: qrStyle.value,
+          badge: qrBadgeText.value.trim()
+        };
+        var pngCanvas = renderPngCanvas(lastQr, opts, 1024);
+        var a = document.createElement("a");
+        a.href = pngCanvas.toDataURL("image/png");
+        a.download = "xiaoshu-qrcode-" + activeTab + "_1024px.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        if (window.showStudioToast) window.showStudioToast("已导出 1024×1024 高清 PNG 二维码");
+      });
+
+      btnCopySvg.addEventListener("click", function () {
+        if (!lastSvgString) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastSvgString).then(function () {
+            if (window.showStudioToast) window.showStudioToast("已复制矢量 SVG 源码到剪贴板");
+          });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = lastSvgString;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (window.showStudioToast) window.showStudioToast("已复制 SVG 源码");
+        }
+      });
+
+      // Expose read-only encoder hook for automated matrix verification
+      window.__QR_ENGINE__ = QR;
+
+      // Initial render
+      renderQr();
+    })();
+  </script>
+</body>
+</html>

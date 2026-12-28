@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>深夜许愿烟花墙 · 纯前端物理粒子夜空 · XiaoShu Lab</title>
+  <meta name="description" content="宁静和风花火物理粒子夜空与水面实时倒影：点击夜空或写下心愿放飞烟花与孔明许愿灯，一键保存高清烟花明信片 PNG。零广告、纯浏览器运行。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <style>
+    :root {
+      --fw-bg: #080D17;
+      --fw-glass: rgba(13, 20, 34, 0.74);
+      --fw-border: rgba(242, 236, 224, 0.14);
+      --fw-border-hover: rgba(242, 236, 224, 0.28);
+      --fw-ink: #F2EDE4;
+      --fw-ink-soft: rgba(242, 237, 228, 0.72);
+      --fw-ink-muted: rgba(242, 237, 228, 0.48);
+      --fw-gold: #E6BC7B;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--fw-bg);
+      color: var(--fw-ink);
+      overflow: hidden;
+    }
+
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      z-index: 0;
+    }
+
+    /* Overlay Chrome */
+    .fw-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .fw-topbar > * {
+      pointer-events: auto;
+    }
+
+    .fw-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fw-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--fw-border);
+      background: var(--fw-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--fw-ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .fw-pill:hover {
+      background: rgba(22, 32, 52, 0.88);
+      border-color: var(--fw-border-hover);
+    }
+
+    .fw-pill.is-active {
+      border-color: rgba(230, 188, 123, 0.55);
+      background: rgba(230, 188, 123, 0.16);
+      color: #F8DFB4;
+    }
+
+    .fw-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .fw-title-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--fw-ink-soft);
+      padding: 0 6px;
+    }
+
+    .fw-title-block strong {
+      color: var(--fw-ink);
+      font-weight: 600;
+    }
+
+    /* Subtle floating sky hint */
+    .sky-hint {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      pointer-events: none;
+      font-size: 12.5px;
+      letter-spacing: 0.06em;
+      color: rgba(242, 237, 228, 0.52);
+      white-space: nowrap;
+      transition: opacity 450ms ease;
+    }
+
+    /* Bottom Wish Console Dock */
+    .wish-dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: min(740px, calc(100% - 28px));
+      background: rgba(11, 17, 29, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--fw-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 20px 50px rgba(3, 6, 12, 0.55);
+      display: grid;
+      gap: 11px;
+    }
+
+    .wish-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .wish-input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--fw-border);
+      background: rgba(7, 11, 19, 0.66);
+      color: var(--fw-ink);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 180ms var(--ease-out);
+    }
+
+    .wish-input:focus {
+      border-color: rgba(230, 188, 123, 0.65);
+    }
+
+    .wish-input::placeholder {
+      color: rgba(242, 237, 228, 0.36);
+    }
+
+    .launch-btn {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1px solid #DFB16B;
+      background: #DFB16B;
+      color: #1A140B;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 160ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .launch-btn:hover {
+      background: #E9C283;
+    }
+
+    .launch-btn:active {
+      transform: translateY(1px);
+    }
+
+    .dock-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .palette-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pal-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--fw-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--fw-ink-soft);
+      font-size: 11.5px;
+      transition: all 160ms var(--ease-out);
+    }
+
+    .pal-chip:hover {
+      border-color: var(--fw-border-hover);
+      color: var(--fw-ink);
+    }
+
+    .pal-chip.is-active {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(242, 237, 228, 0.42);
+      color: var(--fw-ink);
+    }
+
+    .pal-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dock-stats {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--fw-ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dock-stats strong {
+      color: #F3D9AA;
+      font-weight: 500;
+    }
+
+    @media (max-width: 720px) {
+      .fw-topbar {
+        padding: 12px 14px;
+      }
+
+      .fw-title-block,
+      .sky-hint {
+        display: none;
+      }
+
+      .wish-dock {
+        bottom: 12px;
+        width: calc(100% - 20px);
+        padding: 12px;
+      }
+
+      .wish-form {
+        flex-wrap: wrap;
+      }
+
+      .launch-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="skyCanvas" aria-label="深夜许愿烟花画布，点击夜空任意处即可放飞烟花"></canvas>
+
+  <header class="fw-topbar">
+    <div class="fw-group">
+      <a class="fw-pill" href="../../index.html">
+        <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回实验室</span>
+      </a>
+      <div class="fw-title-block">
+        <strong>深夜许愿烟花墙</strong>
+        <span>· 和风物理粒子夜空</span>
+      </div>
+    </div>
+
+    <div class="fw-group">
+      <button id="autoShowBtn" class="fw-pill is-active" type="button">
+        <span id="autoShowLabel">自动漫放：开</span>
+      </button>
+      <button id="lanternToggleBtn" class="fw-pill is-active" type="button">
+        <span id="lanternToggleLabel">许愿灯：开</span>
+      </button>
+      <button id="muteAudioBtn" class="fw-pill" type="button">
+        <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="muteAudioLabel">烟花声效：开</span>
+      </button>
+      <button id="savePostcardBtn" class="fw-pill is-active" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>保存今夜烟花明信片 PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="skyHint" class="sky-hint">轻点夜空任意位置燃放花火，或在下方写下一句心愿</div>
+
+  <section class="wish-dock" aria-label="许愿与烟花控制台">
+    <form id="wishForm" class="wish-form">
+      <input id="wishInput" class="wish-input" type="text" maxlength="28" placeholder="写下一句今晚的心愿，如：家人平安顺遂 / 拿到心仪 Offer...">
+      <button class="launch-btn" type="submit">燃放许愿烟花</button>
+    </form>
+
+    <div class="dock-controls">
+      <div class="palette-row" role="group" aria-label="花火色盘选择">
+        <button class="pal-chip is-active" type="button" data-palette="auto">
+          <span class="pal-dot" style="background:linear-gradient(135deg,#F0C87E,#E5A199,#92C8B9);"></span>
+          <span>和风轮换</span>
+        </button>
+        <button class="pal-chip" type="button" data-palette="gold">
+          <span class="pal-dot" style="background:#F0C87E;"></span>
+          <span>菊花暖金</span>
+        </button>
+        <button class="pal-chip" type="button" data-palette="willow">
+          <span class="pal-dot" style="background:#EAE4D6;"></span>
+          <span>垂柳淡银</span>
+        </button>
+        <button class="pal-chip" type="button" data-palette="sakura">
+          <span class="pal-dot" style="background:#E6A19A;"></span>
+          <span>夜樱浅绯</span>
+        </button>
+        <button class="pal-chip" type="button" data-palette="celadon">
+          <span class="pal-dot" style="background:#93C8B9;"></span>
+          <span>青瓷微青</span>
+        </button>
+      </div>
+
+      <div class="dock-stats">
+        <span>今夜绽放 <strong id="burstCountText">0</strong> 朵</span>
+        <span>心愿 <strong id="wishCountText">0</strong> 条</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Postcard Preview Modal -->
+  <div id="postcardModal" class="export-modal" role="dialog" aria-modal="true" aria-labelledby="postcardModalTitle">
+    <div class="export-dialog" style="max-width:560px;">
+      <div class="export-dialog-head">
+        <h2 id="postcardModalTitle" class="export-dialog-title">今夜烟花明信片预览</h2>
+        <button id="closePostcardModal" class="btn btn-sm btn-ghost" type="button">关闭</button>
+      </div>
+      <div class="export-dialog-body">
+        <img id="postcardPreviewImg" class="export-preview-img" alt="今夜烟花明信片 PNG 预览">
+      </div>
+      <div class="export-dialog-foot">
+        <span class="export-hint">1200×900 留白装裱明信片 · 适合配文发朋友圈/小红书</span>
+        <button id="downloadPostcardPngBtn" class="btn btn-primary btn-sm" type="button">下载高清 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ================================================================
+         1. Tasteful Muted Japanese Hanabi Palettes (Zero Garish Neon)
+         ================================================================ */
+      var PALETTES = {
+        gold: {
+          name: "菊花暖金",
+          style: "chrysanthemum",
+          colors: ["#F4CF86", "#FFF3D4", "#DA9852", "#E8B96F"]
+        },
+        willow: {
+          name: "垂柳淡银",
+          style: "willow",
+          colors: ["#EFEAE0", "#DFCEA8", "#B5C5D6", "#FAF6EE"]
+        },
+        sakura: {
+          name: "夜樱浅绯",
+          style: "sakura",
+          colors: ["#EBA8A1", "#FBE4DC", "#CE7E7A", "#F2C6B8"]
+        },
+        celadon: {
+          name: "青瓷微青",
+          style: "crackle",
+          colors: ["#98CCC0", "#D3EAE3", "#C5D7E3", "#EDF4F2"]
+        }
+      };
+      var PALETTE_KEYS = ["gold", "willow", "sakura", "celadon"];
+
+      var selectedPalette = "auto";
+      var autoShow = true;
+      var lanternsEnabled = true;
+      var audioEnabled = true;
+      var burstCount = 0;
+      var wishCount = 0;
+      var latestWishText = "愿此刻微光，照见往后顺遂。";
+
+      var burstCountText = document.getElementById("burstCountText");
+      var wishCountText = document.getElementById("wishCountText");
+
+      /* ================================================================
+         2. Gentle Procedural Distant Firework WebAudio
+         ================================================================ */
+      var audioCtx = null;
+
+      function getAudio() {
+        if (!audioEnabled) return null;
+        if (!audioCtx) {
+          var Ctor = window.AudioContext || window.webkitAudioContext;
+          if (!Ctor) return null;
+          audioCtx = new Ctor();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playDistantBurstAudio(isGrand) {
+        var ctxA = getAudio();
+        if (!ctxA) return;
+        var now = ctxA.currentTime;
+
+        // Warm deep distant thump (low-frequency damped sine)
+        var osc = ctxA.createOscillator();
+        var oscGain = ctxA.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(isGrand ? 112 : 96, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.34);
+
+        oscGain.gain.setValueAtTime(0.0001, now);
+        oscGain.gain.linearRampToValueAtTime(isGrand ? 0.16 : 0.11, now + 0.015);
+        oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+        osc.connect(oscGain);
+        oscGain.connect(ctxA.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+
+        // Soft muffled air bloom + gentle high sparkle dust
+        var len = Math.floor(ctxA.sampleRate * 0.55);
+        var buf = ctxA.createBuffer(1, len, ctxA.sampleRate);
+        var ch = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) {
+          var env = Math.exp(-i / (len * 0.25));
+          ch[i] = (Math.random() * 2 - 1) * env;
+        }
+        var src = ctxA.createBufferSource();
+        src.buffer = buf;
+        var lp = ctxA.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 520;
+        var ng = ctxA.createGain();
+        ng.gain.value = isGrand ? 0.12 : 0.08;
+        src.connect(lp);
+        lp.connect(ng);
+        ng.connect(ctxA.destination);
+        src.start(now);
+      }
+
+      /* ================================================================
+         3. Serene Twilight Skyline + Water Reflection + Physics Particles
+         ================================================================ */
+      var canvas = document.getElementById("skyCanvas");
+      var ctx = canvas.getContext("2d");
+      if (!CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+          var rad = Math.min(r || 0, w / 2, h / 2);
+          this.moveTo(x + rad, y);
+          this.arcTo(x + w, y, x + w, y + h, rad);
+          this.arcTo(x + w, y + h, x, y + h, rad);
+          this.arcTo(x, y + h, x, y, rad);
+          this.arcTo(x, y, x + w, y, rad);
+          this.closePath();
+          return this;
+        };
+      }
+      var W = 0, H = 0, DPR = 1, WATER_Y = 0;
+
+      var stars = [];
+      var buildings = [];
+      var rockets = [];
+      var particles = [];
+      var lanterns = [];
+      var flashGlows = [];
+
+      function buildSkyline() {
+        stars = [];
+        for (var i = 0; i < 88; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * (WATER_Y * 0.78),
+            r: 0.5 + Math.random() * 1.15,
+            baseA: 0.22 + Math.random() * 0.48,
+            speed: 0.6 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        buildings = [];
+        var bx = -10;
+        var seed = 42;
+        function rnd() {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        }
+        while (bx < W + 40) {
+          var bw = 34 + Math.floor(rnd() * 58);
+          var bh = 22 + Math.floor(rnd() * Math.min(92, H * 0.12));
+          var wins = [];
+          var cols = Math.max(2, Math.floor((bw - 12) / 11));
+          var rows = Math.max(1, Math.floor((bh - 12) / 13));
+          for (var r = 0; r < rows; r++) {
+            for (var cIdx = 0; cIdx < cols; cIdx++) {
+              if (rnd() < 0.26) {
+                wins.push({
+                  x: bx + 8 + cIdx * 11,
+                  y: WATER_Y - bh + 9 + r * 13,
+                  a: 0.28 + rnd() * 0.44
+                });
+              }
+            }
+          }
+          buildings.push({ x: bx, w: bw, h: bh, wins: wins });
+          bx += bw + Math.floor(rnd() * 8) - 2;
+        }
+      }
+
+      function resizeSky() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        WATER_Y = Math.floor(H * 0.82);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        buildSkyline();
+      }
+
+      window.addEventListener("resize", resizeSky);
+      resizeSky();
+
+      function pickPaletteObj() {
+        if (selectedPalette !== "auto" && PALETTES[selectedPalette]) {
+          return PALETTES[selectedPalette];
+        }
+        var key = PALETTE_KEYS[Math.floor(Math.random() * PALETTE_KEYS.length)];
+        return PALETTES[key];
+      }
+
+      function launchFirework(targetX, targetY, isGrand) {
+        var pal = pickPaletteObj();
+        var tx = typeof targetX === "number" ? targetX : (W * 0.16 + Math.random() * W * 0.68);
+        var ty = typeof targetY === "number"
+          ? Math.min(WATER_Y - 70, Math.max(H * 0.12, targetY))
+          : (H * 0.16 + Math.random() * (WATER_Y * 0.42));
+
+        var startX = tx + (Math.random() - 0.5) * 90;
+        var startY = WATER_Y - 4;
+        var dx = tx - startX;
+        var dy = ty - startY;
+        var dist = Math.hypot(dx, dy);
+        var steps = Math.max(26, Math.min(48, dist / 11));
+
+        rockets.push({
+          x: startX,
+          y: startY,
+          vx: dx / steps,
+          vy: dy / steps,
+          tx: tx,
+          ty: ty,
+          stepsLeft: Math.round(steps),
+          color: pal.colors[0],
+          palette: pal,
+          isGrand: Boolean(isGrand),
+          trail: []
+        });
+      }
+
+      function explodeBurst(x, y, pal, isGrand) {
+        burstCount += 1;
+        burstCountText.textContent = String(burstCount);
+        playDistantBurstAudio(isGrand);
+
+        flashGlows.push({
+          x: x,
+          y: y,
+          color: pal.colors[0],
+          r: isGrand ? 220 : 150,
+          alpha: 0.28
+        });
+
+        var count = isGrand ? 112 : 76;
+        var style = pal.style;
+
+        for (var i = 0; i < count; i++) {
+          var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.08;
+          var ring = (i % 3 === 0) ? 0.62 : 1.0;
+          var baseSpeed = style === "willow"
+            ? (3.2 + Math.random() * 3.8) * ring
+            : (4.0 + Math.random() * (isGrand ? 5.2 : 4.0)) * ring;
+          if (style === "sakura" && i % 2 === 0) baseSpeed *= 0.64;
+
+          particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * baseSpeed,
+            vy: Math.sin(angle) * baseSpeed,
+            gravity: style === "willow" ? 0.068 : 0.044,
+            drag: style === "willow" ? 0.985 : 0.976,
+            color: pal.colors[i % pal.colors.length],
+            size: (isGrand ? 2.4 : 2.0) + Math.random() * 0.9,
+            alpha: 1,
+            decay: style === "willow" ? (0.0075 + Math.random() * 0.004) : (0.0105 + Math.random() * 0.006),
+            trail: [],
+            canSubBurst: (style === "crackle" || isGrand) && i % 10 === 0,
+            subDone: false
+          });
+        }
+      }
+
+      function spawnSubBurst(x, y, color) {
+        for (var i = 0; i < 12; i++) {
+          var a = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
+          var sp = 1.2 + Math.random() * 1.9;
+          particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            gravity: 0.036,
+            drag: 0.96,
+            color: color,
+            size: 1.4,
+            alpha: 0.92,
+            decay: 0.024 + Math.random() * 0.012,
+            trail: [],
+            canSubBurst: false,
+            subDone: true
+          });
+        }
+      }
+
+      function spawnWishLantern(wishText, startX) {
+        if (!lanternsEnabled) return;
+        lanterns.push({
+          x: startX || (W * 0.28 + Math.random() * W * 0.44),
+          y: WATER_Y - 120,
+          vy: 0.56 + Math.random() * 0.28,
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 0.014 + Math.random() * 0.008,
+          text: wishText,
+          alpha: 0.28
+        });
+        if (lanterns.length > 14) lanterns.shift();
+      }
+
+      var lastFrameTs = 0;
+
+      function drawSceneFrame(ts) {
+        var dt = lastFrameTs ? Math.min(2.6, Math.max(0.5, (ts - lastFrameTs) / 16.67)) : 1;
+        lastFrameTs = ts;
+        var t = ts * 0.001;
+
+        // Twilight-to-midnight sky gradient
+        var sky = ctx.createLinearGradient(0, 0, 0, WATER_Y);
+        sky.addColorStop(0, "#080D17");
+        sky.addColorStop(0.55, "#111B2D");
+        sky.addColorStop(1, "#1D2A40");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, WATER_Y);
+
+        // Soft stars
+        for (var s = 0; s < stars.length; s++) {
+          var st = stars[s];
+          var a = st.baseA * (0.65 + 0.35 * Math.sin(t * st.speed + st.phase));
+          ctx.fillStyle = "rgba(242, 238, 228, " + a.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle atmospheric flash glows in sky
+        for (var fg = flashGlows.length - 1; fg >= 0; fg--) {
+          var g = flashGlows[fg];
+          var rg = ctx.createRadialGradient(g.x, g.y, 4, g.x, g.y, g.r);
+          rg.addColorStop(0, g.color);
+          rg.addColorStop(1, "rgba(17, 27, 45, 0)");
+          ctx.save();
+          ctx.globalAlpha = g.alpha;
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          g.alpha *= 0.91;
+          if (g.alpha < 0.005) flashGlows.splice(fg, 1);
+        }
+
+        // Update & draw floating wish lanterns
+        for (var li = lanterns.length - 1; li >= 0; li--) {
+          var ln = lanterns[li];
+          ln.y -= ln.vy;
+          ln.x += Math.sin(ts * 0.0014 + ln.swayPhase) * 0.25;
+          if (ln.alpha < 0.92 && ln.y > 70) ln.alpha = Math.min(0.92, ln.alpha + 0.02);
+          if (ln.y < 70) ln.alpha -= 0.015;
+          if (ln.alpha <= 0 || ln.y < -30) {
+            lanterns.splice(li, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = ln.alpha;
+          // Lantern soft glow halo
+          var lg = ctx.createRadialGradient(ln.x, ln.y, 2, ln.x, ln.y, 28);
+          lg.addColorStop(0, "rgba(244, 198, 122, 0.45)");
+          lg.addColorStop(1, "rgba(244, 198, 122, 0)");
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(ln.x, ln.y, 28, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Warm paper lantern silhouette
+          ctx.fillStyle = "#E8B165";
+          ctx.beginPath();
+          ctx.roundRect(ln.x - 8, ln.y - 11, 16, 20, 5);
+          ctx.fill();
+          ctx.fillStyle = "#FFF1CF";
+          ctx.beginPath();
+          ctx.roundRect(ln.x - 4.5, ln.y - 6, 9, 12, 3);
+          ctx.fill();
+
+          if (ln.text) {
+            ctx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(247, 236, 214, 0.84)";
+            ctx.fillText(ln.text, ln.x, ln.y - 18);
+          }
+          ctx.restore();
+        }
+
+        // Update & draw rising rockets
+        for (var rIdx = rockets.length - 1; rIdx >= 0; rIdx--) {
+          var rk = rockets[rIdx];
+          rk.trail.push({ x: rk.x, y: rk.y });
+          if (rk.trail.length > 9) rk.trail.shift();
+          rk.x += rk.vx;
+          rk.y += rk.vy;
+          rk.stepsLeft -= 1;
+
+          ctx.save();
+          ctx.strokeStyle = rk.color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (var rt = 0; rt < rk.trail.length; rt++) {
+            var pt = rk.trail[rt];
+            if (rt === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.lineTo(rk.x, rk.y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#FFF7E5";
+          ctx.beginPath();
+          ctx.arc(rk.x, rk.y, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          if (rk.stepsLeft <= 0) {
+            explodeBurst(rk.x, rk.y, rk.palette, rk.isGrand);
+            rockets.splice(rIdx, 1);
+          }
+        }
+
+        // Update & draw firework physics particles
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (var pi = particles.length - 1; pi >= 0; pi--) {
+          var p = particles[pi];
+          p.trail.push({ x: p.x, y: p.y });
+          if (p.trail.length > 13) p.trail.shift();
+
+          var dragStep = Math.pow(p.drag, dt);
+          p.vx *= dragStep;
+          p.vy *= dragStep;
+          p.vy += p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.alpha -= p.decay * dt;
+
+          if (p.canSubBurst && !p.subDone && p.alpha < 0.44) {
+            p.subDone = true;
+            spawnSubBurst(p.x, p.y, p.color);
+          }
+
+          if (p.alpha <= 0.015 || p.y > WATER_Y + 6) {
+            particles.splice(pi, 1);
+            continue;
+          }
+
+          ctx.globalAlpha = Math.max(0, p.alpha * 0.78);
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.size * 0.82;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          for (var ti = 0; ti < p.trail.length; ti++) {
+            if (ti === 0) ctx.moveTo(p.trail[ti].x, p.trail[ti].y);
+            else ctx.lineTo(p.trail[ti].x, p.trail[ti].y);
+          }
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.78, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Distant soft hill contour
+        ctx.fillStyle = "#0F1828";
+        ctx.beginPath();
+        ctx.moveTo(0, WATER_Y);
+        ctx.quadraticCurveTo(W * 0.25, WATER_Y - 46, W * 0.52, WATER_Y - 22);
+        ctx.quadraticCurveTo(W * 0.78, WATER_Y - 52, W, WATER_Y - 18);
+        ctx.lineTo(W, WATER_Y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Minimalist Architectural Skyline Silhouette
+        ctx.fillStyle = "#090E18";
+        for (var bi = 0; bi < buildings.length; bi++) {
+          var b = buildings[bi];
+          ctx.fillRect(b.x, WATER_Y - b.h, b.w, b.h);
+          for (var wi = 0; wi < b.wins.length; wi++) {
+            var w = b.wins[wi];
+            ctx.fillStyle = "rgba(232, 190, 124, " + w.a.toFixed(2) + ")";
+            ctx.fillRect(w.x, w.y, 4, 5);
+          }
+          ctx.fillStyle = "#090E18";
+        }
+
+        // Calm Water Surface + Live Attenuated Reflections
+        var waterGrad = ctx.createLinearGradient(0, WATER_Y, 0, H);
+        waterGrad.addColorStop(0, "#0C1524");
+        waterGrad.addColorStop(1, "#070C15");
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(0, WATER_Y, W, H - WATER_Y);
+
+        // Horizon shoreline hairline
+        ctx.strokeStyle = "rgba(130, 162, 200, 0.24)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, WATER_Y);
+        ctx.lineTo(W, WATER_Y);
+        ctx.stroke();
+
+        // Reflected warm skyline window shimmers
+        for (var b2 = 0; b2 < buildings.length; b2++) {
+          var bld = buildings[b2];
+          for (var w2 = 0; w2 < bld.wins.length; w2++) {
+            var wn = bld.wins[w2];
+            var dyRef = WATER_Y - wn.y;
+            var ry = WATER_Y + dyRef * 0.48;
+            if (ry < H) {
+              ctx.fillStyle = "rgba(230, 188, 120, " + (wn.a * 0.14).toFixed(3) + ")";
+              ctx.fillRect(wn.x - 2 + Math.sin(t * 2 + wn.x) * 1.5, ry, 8, 2);
+            }
+          }
+        }
+
+        // Reflected firework blooms on calm water
+        ctx.save();
+        for (var f2 = 0; f2 < flashGlows.length; f2++) {
+          var fg2 = flashGlows[f2];
+          var ry2 = WATER_Y + (WATER_Y - fg2.y) * 0.28;
+          ctx.globalAlpha = fg2.alpha * 0.55;
+          ctx.fillStyle = fg2.color;
+          ctx.beginPath();
+          ctx.ellipse(fg2.x, Math.min(H - 12, ry2), fg2.r * 0.65, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Reflected active particle shimmer dots
+        for (var p2 = 0; p2 < particles.length; p2 += 3) {
+          var pt2 = particles[p2];
+          var ryP = WATER_Y + (WATER_Y - pt2.y) * 0.25;
+          if (ryP > WATER_Y && ryP < H) {
+            ctx.globalAlpha = pt2.alpha * 0.22;
+            ctx.fillStyle = pt2.color;
+            ctx.fillRect(pt2.x - 4 + Math.sin(t * 4 + p2) * 3, ryP, 8, 1.5);
+          }
+        }
+        ctx.restore();
+
+        // Subtle horizontal water ripple lines
+        ctx.strokeStyle = "rgba(180, 202, 228, 0.045)";
+        ctx.lineWidth = 1;
+        for (var rl = 0; rl < 7; rl++) {
+          var rly = WATER_Y + 12 + rl * 18;
+          if (rly >= H) break;
+          ctx.beginPath();
+          ctx.moveTo(0, rly);
+          ctx.lineTo(W, rly);
+          ctx.stroke();
+        }
+
+        requestAnimationFrame(drawSceneFrame);
+      }
+
+      requestAnimationFrame(drawSceneFrame);
+
+      // Kick off an immediate graceful opening firework pair so the sky is alive on load
+      setTimeout(function () {
+        launchFirework(W * 0.34, H * 0.28, false);
+      }, 260);
+      setTimeout(function () {
+        launchFirework(W * 0.66, H * 0.24, true);
+      }, 720);
+
+      // Gentle ambient auto-show loop
+      setInterval(function () {
+        if (autoShow && !document.hidden) {
+          launchFirework(null, null, Math.random() < 0.35);
+        }
+      }, 3100);
+
+      /* ================================================================
+         4. User Interactions (Click Sky + Wish Form + Controls)
+         ================================================================ */
+      var skyHint = document.getElementById("skyHint");
+      canvas.addEventListener("pointerdown", function (e) {
+        skyHint.style.opacity = "0";
+        launchFirework(e.clientX, e.clientY, true);
+      });
+
+      var wishForm = document.getElementById("wishForm");
+      var wishInput = document.getElementById("wishInput");
+
+      function submitWish(text) {
+        var clean = String(text || "").trim();
+        if (!clean) clean = "愿今夜安好，万事顺意";
+        latestWishText = clean;
+        wishCount += 1;
+        wishCountText.textContent = String(wishCount);
+        skyHint.style.opacity = "0";
+
+        var tx = W * 0.24 + Math.random() * W * 0.52;
+        var ty = H * 0.18 + Math.random() * (WATER_Y * 0.32);
+        launchFirework(tx, ty, true);
+        setTimeout(function () {
+          launchFirework(Math.min(W * 0.85, tx + 95), Math.max(H * 0.14, ty - 24), false);
+        }, 220);
+        spawnWishLantern(clean, tx);
+      }
+
+      wishForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        submitWish(wishInput.value);
+        wishInput.value = "";
+      });
+
+      document.querySelectorAll(".pal-chip").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectedPalette = this.getAttribute("data-palette") || "auto";
+          document.querySelectorAll(".pal-chip").forEach(function (c) { c.classList.remove("is-active"); });
+          this.classList.add("is-active");
+          launchFirework(W * 0.5 + (Math.random() - 0.5) * 180, H * 0.26, false);
+        });
+      });
+
+      var autoShowBtn = document.getElementById("autoShowBtn");
+      var autoShowLabel = document.getElementById("autoShowLabel");
+      autoShowBtn.addEventListener("click", function () {
+        autoShow = !autoShow;
+        autoShowBtn.classList.toggle("is-active", autoShow);
+        autoShowLabel.textContent = autoShow ? "自动漫放：开" : "自动漫放：关";
+      });
+
+      var lanternToggleBtn = document.getElementById("lanternToggleBtn");
+      var lanternToggleLabel = document.getElementById("lanternToggleLabel");
+      lanternToggleBtn.addEventListener("click", function () {
+        lanternsEnabled = !lanternsEnabled;
+        lanternToggleBtn.classList.toggle("is-active", lanternsEnabled);
+        lanternToggleLabel.textContent = lanternsEnabled ? "许愿灯：开" : "许愿灯：关";
+      });
+
+      var muteAudioBtn = document.getElementById("muteAudioBtn");
+      var muteAudioLabel = document.getElementById("muteAudioLabel");
+      muteAudioBtn.addEventListener("click", function () {
+        audioEnabled = !audioEnabled;
+        muteAudioLabel.textContent = audioEnabled ? "烟花声效：开" : "烟花声效：关";
+      });
+
+      /* ================================================================
+         5. Editorial Framed Night Sky Postcard PNG Generator (1200x900)
+         ================================================================ */
+      var postcardModal = document.getElementById("postcardModal");
+      var postcardPreviewImg = document.getElementById("postcardPreviewImg");
+      var latestPostcardUrl = "";
+
+      function renderPostcardDataUrl() {
+        var cw = 1200, ch = 900;
+        var oc = document.createElement("canvas");
+        oc.width = cw;
+        oc.height = ch;
+        var c = oc.getContext("2d");
+
+        // Archival warm alabaster postcard mat
+        c.fillStyle = "#F6F4EE";
+        c.fillRect(0, 0, cw, ch);
+
+        // Subtle outer hairline border
+        c.strokeStyle = "#DED8CC";
+        c.lineWidth = 2;
+        c.strokeRect(20, 20, cw - 40, ch - 40);
+
+        // Snapshot frame area
+        var fx = 52, fy = 52, fw = cw - 104, fh = 648;
+        c.fillStyle = "#0A101C";
+        c.fillRect(fx, fy, fw, fh);
+
+        // Center-crop draw live skyCanvas into postcard window
+        var srcRatio = canvas.width / Math.max(1, canvas.height);
+        var dstRatio = fw / fh;
+        var sx = 0, sy = 0, sw = canvas.width, sh = canvas.height;
+        if (srcRatio > dstRatio) {
+          sw = canvas.height * dstRatio;
+          sx = (canvas.width - sw) * 0.5;
+        } else {
+          sh = canvas.width / dstRatio;
+          sy = Math.max(0, (canvas.height - sh) * 0.45);
+        }
+        c.drawImage(canvas, sx, sy, sw, sh, fx, fy, fw, fh);
+
+        // Hairline frame around photo
+        c.strokeStyle = "rgba(27, 26, 24, 0.14)";
+        c.lineWidth = 1;
+        c.strokeRect(fx, fy, fw, fh);
+
+        // Editorial caption strip below image
+        var now = new Date();
+        var dateStr = now.getFullYear() + "." + String(now.getMonth() + 1).padStart(2, "0") + "." + String(now.getDate()).padStart(2, "0");
+        var timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+        c.fillStyle = "#1D1B19";
+        c.font = '600 30px "Songti SC", "Noto Serif CJK SC", "SimSun", "Microsoft YaHei", serif';
+        c.fillText("「" + latestWishText + "」", fx, 764);
+
+        c.fillStyle = "#766F66";
+        c.font = '15px "SF Mono", Consolas, monospace';
+        c.fillText("NIGHT WISH HANABI  ·  " + dateStr + " " + timeStr + "  ·  BURSTS " + burstCount + " / WISHES " + wishCount, fx, 808);
+
+        // Right-aligned stamp mark
+        var domainLabel = (window.XIAOSHU_LAB_CONFIG && window.XIAOSHU_LAB_CONFIG.domainLabel) || "XIAOSHU LAB";
+        c.strokeStyle = "#B9382C";
+        c.lineWidth = 1.5;
+        c.strokeRect(fx + fw - 134, 730, 134, 44);
+        c.fillStyle = "#B9382C";
+        c.font = '700 17px "Songti SC", "Noto Serif CJK SC", "SimSun", "Microsoft YaHei", serif';
+        c.textAlign = "center";
+        c.fillText("今夜花火留念", fx + fw - 67, 758);
+
+        c.fillStyle = "#8A837A";
+        c.font = '14px "SF Mono", Consolas, monospace';
+        c.textAlign = "right";
+        c.fillText(domainLabel, fx + fw, 808);
+        c.textAlign = "left";
+
+        latestPostcardUrl = oc.toDataURL("image/png");
+        return latestPostcardUrl;
+      }
+
+      document.getElementById("savePostcardBtn").addEventListener("click", function () {
+        postcardPreviewImg.src = renderPostcardDataUrl();
+        postcardModal.classList.add("is-open");
+      });
+
+      document.getElementById("closePostcardModal").addEventListener("click", function () {
+        postcardModal.classList.remove("is-open");
+      });
+      postcardModal.addEventListener("click", function (e) {
+        if (e.target === postcardModal) postcardModal.classList.remove("is-open");
+      });
+
+      document.getElementById("downloadPostcardPngBtn").addEventListener("click", function () {
+        if (!latestPostcardUrl) renderPostcardDataUrl();
+        var a = document.createElement("a");
+        a.href = latestPostcardUrl;
+        a.download = "night-wish-fireworks-postcard-" + new Date().toISOString().slice(0, 10) + ".png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      window.__pixelFireworks = {
+        launchWish: function (txt) { submitWish(txt); },
+        explodeImmediateSample: function () {
+          explodeBurst(W * 0.38, H * 0.28, PALETTES.gold, true);
+          explodeBurst(W * 0.64, H * 0.24, PALETTES.sakura, true);
+        },
+        renderPostcardDataUrl: renderPostcardDataUrl,
+        getStats: function () {
+          return { burstCount: burstCount, wishCount: wishCount, latestWishText: latestWishText, activeParticles: particles.length };
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

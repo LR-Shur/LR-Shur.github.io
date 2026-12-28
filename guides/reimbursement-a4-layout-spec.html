@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>电子发票报销贴票 A4 拼版尺寸规范（二合一 / 四合一省纸标准） · 小沭实用速查库</title>
+  <meta name="description" content="电子发票打印报销 A4 纸尺寸规范：ISO A4 毫米像素参数、2-Up 二合一与 4-Up 四合一省纸拼版排版比例、二维码清晰度底线与财务贴票装订注意事项。">
+  <meta name="keywords" content="电子发票A4拼版尺寸,发票二合一打印尺寸,发票四合一报销规范,报销贴票标准,A4纸300DPI像素">
+  <link rel="canonical" href="https://lr-shur.github.io/guides/reimbursement-a4-layout-spec.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="小沭工具工坊 · XiaoShu Studio">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="电子发票报销贴票 A4 拼版尺寸规范（二合一 / 四合一省纸标准）">
+  <meta property="og:description" content="电子发票打印报销 A4 纸尺寸规范：ISO A4 毫米像素参数、2-Up 二合一与 4-Up 四合一省纸拼版排版比例、二维码清晰度底线与财务贴票装订注意事项。">
+  <meta property="og:url" content="https://lr-shur.github.io/guides/reimbursement-a4-layout-spec.html">
+  <link rel="stylesheet" href="./guides.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "电子发票报销贴票 A4 拼版尺寸规范（二合一 / 四合一省纸标准）",
+  "description": "电子发票打印报销 A4 纸尺寸规范：ISO A4 毫米像素参数、2-Up 二合一与 4-Up 四合一省纸拼版排版比例、二维码清晰度底线与财务贴票装订注意事项。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "author": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lr-shur.github.io/guides/reimbursement-a4-layout-spec.html"
+  },
+  "articleSection": "财税与票据速查",
+  "keywords": "电子发票A4拼版尺寸,发票二合一打印尺寸,发票四合一报销规范,报销贴票标准,A4纸300DPI像素"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "为什么我在浏览器里选“每页打印 2 张”，打印出来还是每张 A4 只有 1 张发票？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "因为每个 PDF 文件只包含 1 页，浏览器或系统打印机的“每页多版”仅作用于同一个多页文档内部。正确做法是先将所有发票文件合并并按 2-Up 坐标重新排版成一个矢量 PDF，再统一打印。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "发票四合一打印后，财务说二维码扫不出来怎么办？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "四合一会将原版面宽高各缩小至约 50%，若原文件本身是低分辨率图片型 PDF 或打印机碳粉偏淡，二维码模块会粘连。建议统一改用 A4 纵向二合一（2-Up），清晰度与省纸平衡最佳。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "电子发票拼版打印需要用彩色打印机吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不需要。国家税务总局明确电子发票黑白打印即可作为有效报销辅助凭证，无需彩印红章。"
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://lr-shur.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "实用速查百科",
+      "item": "https://lr-shur.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "报销贴票 A4 拼版尺寸规范",
+      "item": "https://lr-shur.github.io/guides/reimbursement-a4-layout-spec.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2.2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">GUIDES · 实用速查库</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/">治愈实验室</a>
+        <a class="nav-link is-active" href="./index.html">速查百科 (25)</a>
+        <a class="nav-link" href="/studio/#web-tools">零上传工具 (7)</a>
+        <a class="nav-link" href="/studio/#software">离线桌面软件</a>
+        <a class="nav-link" href="/studio/#b2b-services">定制交付</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html">实用速查百科</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html#tax-invoice">财税与票据速查</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>报销贴票 A4 拼版尺寸规范</span>
+      </nav>
+
+      <header class="guide-hero">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>GUIDE 03 · 财税与票据速查</span>
+        </div>
+        <h1>电子发票报销贴票 A4 拼版尺寸规范（二合一 / 四合一省纸标准）</h1>
+        <p class="guide-lead">每次报销把 20 张电子发票按默认“1 页 1 张 A4”打印，不仅浪费一半以上纸张，还会导致财务凭证厚如砖头。按标准 A4 比例做二合一或四合一矢量拼版，既省纸又符合多数企业财务装订规范。</p>
+        <div class="meta-row">
+          <span class="badge badge--emerald">已核验 2026 标准</span>
+          <span class="badge">3 分钟速查</span>
+          <span>更新日期：2026-12-22</span>
+          <span>整理：小沭工具工坊编辑部</span>
+        </div>
+        <div class="facts-strip">
+          <div class="fact-cell">
+            <div class="fact-label">ISO A4 物理尺寸</div>
+            <div class="fact-value">210 x 297 mm</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">A4 @ 300 DPI 像素</div>
+            <div class="fact-value">2480 x 3508 px</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">通用报销黄金拼版</div>
+            <div class="fact-value">A4 纵向二合一（2-Up）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">安全打印页边距</div>
+            <div class="fact-value">四周留白 &gt;= 8–10 mm</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="article-layout">
+        <article class="article-body">
+          <section id="paper-specs" class="content-section">
+            <h2>一、A4 纸与电子发票版面尺寸参数对照</h2>
+            <p>中国电子发票原始版面近似 A5 规格（宽约 210 mm，高约 139.7–148 mm），恰好是标准 A4 纸（210 x 297 mm）纵向对折后的大小。这意味着 A4 纵向二合一几乎无需过度缩放，能完整保留发票清晰度与二维码识别率。</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>排版模式</th><th>纸张方向</th><th>单张发票占用区域（含边距）</th><th>适用场景与财务接受度</th></tr></thead>
+                <tbody>
+                  <tr><td>1-Up 单张原尺寸</td><td>横向 / 纵向</td><td>约 190 x 130 mm</td><td>大额专票、工程清单或明确要求 1:1 原大打印的政府/国企项目</td></tr>
+                  <tr><td>2-Up 二合一（最推荐）</td><td>A4 纵向</td><td>上下各占 190 x 134 mm（居中附剪裁虚线）</td><td>日常差旅、办公、餐饮报销通用标准，省纸 50%，95% 以上企业财务直接通过</td></tr>
+                  <tr><td>4-Up 四合一</td><td>A4 横向</td><td>田字格每格约 136 x 93 mm</td><td>高频小额打车票、高速通行费、火车票备查清单（先确认本单位财务允许 4 拼）</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="print-pitfalls" class="content-section">
+            <h2>二、拼版打印 5 大高频被退单避坑清单</h2>
+            <p>财务退回纸质报销单，80% 并非金额算错，而是打印拼版破坏了关键识别元素或装订区域：</p>
+            <ul class="bullet-list">
+              <li>左上角发票二维码被裁切或压糊：激光打印机省墨模式或低分辨率截图转 PDF 极易导致二维码无法扫码验真，务必采用矢量 PDF 拼版（而非截图拼接）。</li>
+              <li>左侧装订区未留白：财务凭证通常在纸张左侧 18–25 mm 处打孔装订，拼版时建议左侧页边距不小于 12–15 mm，避免关键发票号码被订书针压住。</li>
+              <li>混合缩放比例不一：直接用系统打印驱动的“每页 2 版”功能打印多份独立 PDF 往往只能每张纸打 1 张票（因为分属不同文件），必须先合并为一个多页矢量 PDF 再执行 2-Up 拼版。</li>
+              <li>忽略剪裁虚线与序号：若单位要求沿虚线裁开粘贴在报销粘贴单上，拼版时添加 0.5pt 浅灰剪裁虚线与右上角编号，裁剪效率翻倍且不易丢票。</li>
+              <li>只交纸质件不交 XML：如本系列上一篇指南所述，打印二合一仅用于线下审批，务必将同一批次的数电票 XML 压缩包发给财务完成电子归档。</li>
+            </ul>
+          </section>
+          <section id="manual-paste" class="content-section">
+            <h2>三、传统报销粘贴单（鱼鳞式贴票）尺寸速查</h2>
+            <p>如果仍需粘贴纸质定额发票、过路费小票或裁开后的电子发票，应按如下规范保持平整：</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>贴票要点</th><th>规范做法</th><th>常见错误</th></tr></thead>
+                <tbody>
+                  <tr><td>粘贴方向</td><td>从右往左、从下往上“鱼鳞式”错位粘贴，间距约 10–15 mm</td><td>整张糊满胶水死贴在一起，导致凭证一侧厚得无法装订</td></tr>
+                  <tr><td>纸张边界</td><td>任何票据不得超出粘贴单（通常为 210 x 130 mm 或 A4 半幅）边缘</td><td>小票露出粘贴单外，翻阅时撕裂丢失</td></tr>
+                  <tr><td>胶水选择</td><td>仅在票据左侧边缘涂抹少量固体胶</td><td>使用液体胶水或订书钉，造成票面洇墨或划手</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="faq" class="content-section">
+            <h2>高频问答与实操排坑 (FAQ)</h2>
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>为什么我在浏览器里选“每页打印 2 张”，打印出来还是每张 A4 只有 1 张发票？</summary>
+                <div class="faq-answer">因为每个 PDF 文件只包含 1 页，浏览器或系统打印机的“每页多版”仅作用于同一个多页文档内部。正确做法是先将所有发票文件合并并按 2-Up 坐标重新排版成一个矢量 PDF，再统一打印。</div>
+              </details>
+              <details class="faq-item">
+                <summary>发票四合一打印后，财务说二维码扫不出来怎么办？</summary>
+                <div class="faq-answer">四合一会将原版面宽高各缩小至约 50%，若原文件本身是低分辨率图片型 PDF 或打印机碳粉偏淡，二维码模块会粘连。建议统一改用 A4 纵向二合一（2-Up），清晰度与省纸平衡最佳。</div>
+              </details>
+              <details class="faq-item">
+                <summary>电子发票拼版打印需要用彩色打印机吗？</summary>
+                <div class="faq-answer">不需要。国家税务总局明确电子发票黑白打印即可作为有效报销辅助凭证，无需彩印红章。</div>
+              </details>
+            </div>
+          </section>
+          <section id="recommended-tools" class="cta-panel">
+            <h2>配套零上传在线工具与离线桌面软件</h2>
+            <p class="cta-sub">上述规格与排坑步骤可直接搭配小沭工具工坊同源工具使用：数据均在本地处理，零云端上传，免费工具即开即用。</p>
+            <div class="cta-grid">
+              <a class="cta-card" href="/studio/#billcraft">
+                <div>
+                  <span class="badge badge--accent">¥19.9 一次买断</span>
+                  <div class="cta-card-title">BillCraft 票据工坊（矢量 2-Up / 4-Up 拼版）</div>
+                  <p class="cta-card-desc">拖入整批 PDF/OFD 发票，一键输出带剪裁虚线的 A4 二合一/四合一矢量打印 PDF。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/studio/#docforge">
+                <div>
+                  <span class="badge badge--accent">¥14.9 一次买断</span>
+                  <div class="cta-card-title">DocForge 纸墨工坊（PDF 编排合并）</div>
+                  <p class="cta-card-desc">纯离线拖拽排序、旋转、合并与压缩合同及报销附件 PDF。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/tools/invoice-xml-check.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">数电票 XML 本地解析与查重器</div>
+                  <p class="cta-card-desc">打印前先查重并核对总金额，避免打印出重复发票返工。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+            </div>
+          </section>
+          <section class="related-section" aria-label="同专题延伸速查">
+            <h2>延伸速查指南</h2>
+            <div class="related-grid">
+              <a class="related-card" href="./einvoice-xml-ofd-pdf-guide.html">
+                <div class="related-code">GUIDE 02 · 财税与票据速查</div>
+                <div class="related-title">中国数电票 XML / OFD / PDF 三种格式区别与 2026 报销归档规范</div>
+              </a>
+              <a class="related-card" href="./vat-rates-formulas.html">
+                <div class="related-code">GUIDE 01 · 财税与票据速查</div>
+                <div class="related-title">2026 增值税常见税率（13%/9%/6%/0%）与小规模 1% 计算公式速查</div>
+              </a>
+              <a class="related-card" href="./pdf-lossless-compression-guide.html">
+                <div class="related-code">GUIDE 14 · 办公表格与编码排坑</div>
+                <div class="related-title">PDF 体积过大原因排查与离线无损瘦身压缩原理（字库/图片流/DPI）</div>
+              </a>
+              <a class="related-card" href="./rmb-uppercase-standard.html">
+                <div class="related-code">GUIDE 04 · 财税与票据速查</div>
+                <div class="related-title">人民币金额大写标准对照表与财务填写避坑规范（附零/整/拾规则）</div>
+              </a>
+            </div>
+          </section>
+        </article>
+
+        <aside class="sidebar" aria-label="页内导航与快捷工具">
+          <div class="side-box">
+            <h2 class="side-title">本页目录</h2>
+            <ul class="toc-list">
+            <li><a href="#paper-specs">一、A4 纸与电子发票版面尺寸参数对照</a></li>
+            <li><a href="#print-pitfalls">二、拼版打印 5 大高频被退单避坑清单</a></li>
+            <li><a href="#manual-paste">三、传统报销粘贴单（鱼鳞式贴票）尺寸速查</a></li>
+            <li><a href="#faq">高频问答 (FAQ)</a></li>
+            <li><a href="#recommended-tools">配套零上传工具</a></li>
+            </ul>
+          </div>
+          <div class="side-box side-cta">
+            <h2 class="side-title">直接动手处理</h2>
+            <p>拖入整批 PDF/OFD 发票，一键输出带剪裁虚线的 A4 二合一/四合一矢量打印 PDF。</p>
+            <a class="side-btn" href="/studio/#billcraft">打开：BillCraft 票据工坊（矢量 2-Up / 4-Up 拼版）</a>
+          </div>
+          <div class="side-box">
+            <h2 class="side-title">全站速查分类</h2>
+            <ul class="toc-list">
+              <li><a href="./index.html#tax-invoice">01 · 财税与票据速查 (5)</a></li>
+              <li><a href="./index.html#photo-privacy">02 · 证件照与图片隐私 (5)</a></li>
+              <li><a href="./index.html#office-data">03 · 办公表格与编码排坑 (5)</a></li>
+              <li><a href="./index.html#media-creator">04 · 音视频与自媒体规格 (5)</a></li>
+              <li><a href="./index.html#dev-2027">05 · 程序员与 2027 效率 (5)</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>小沭工具工坊 · XiaoShu Studio</strong> — 纯本地离线软件、零上传浏览器工具与常青效率速查库 · 零外部 CDN · 零追踪广告
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">全部 25 篇速查指南</a>
+        <a href="/studio/#web-tools">7 款免费工具</a>
+        <a href="/studio/#software">桌面软件买断</a>
+        <a href="./sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.copy-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          var btn = this;
+          var pre = btn.closest('.code-box').querySelector('pre');
+          if (!pre) return;
+          var text = pre.innerText || pre.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

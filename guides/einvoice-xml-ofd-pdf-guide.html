@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中国数电票 XML / OFD / PDF 三种格式区别与 2026 报销归档规范 · 小沭实用速查库</title>
+  <meta name="description" content="详解全面数字化电子发票（数电票）XML、OFD、PDF 三种文件格式的核心区别、验签能力与财政部电子凭证入账归档规范，避免仅存 PDF 导致审计不合规。">
+  <meta name="keywords" content="数电票XML和PDF区别,数电票OFD格式,电子发票报销必须存XML吗,电子凭证会计数据标准,铁路电子客票报销">
+  <link rel="canonical" href="https://lr-shur.github.io/guides/einvoice-xml-ofd-pdf-guide.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="小沭工具工坊 · XiaoShu Studio">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="中国数电票 XML / OFD / PDF 三种格式区别与 2026 报销归档规范">
+  <meta property="og:description" content="详解全面数字化电子发票（数电票）XML、OFD、PDF 三种文件格式的核心区别、验签能力与财政部电子凭证入账归档规范，避免仅存 PDF 导致审计不合规。">
+  <meta property="og:url" content="https://lr-shur.github.io/guides/einvoice-xml-ofd-pdf-guide.html">
+  <link rel="stylesheet" href="./guides.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "中国数电票 XML / OFD / PDF 三种格式区别与 2026 报销归档规范",
+  "description": "详解全面数字化电子发票（数电票）XML、OFD、PDF 三种文件格式的核心区别、验签能力与财政部电子凭证入账归档规范，避免仅存 PDF 导致审计不合规。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "author": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lr-shur.github.io/guides/einvoice-xml-ofd-pdf-guide.html"
+  },
+  "articleSection": "财税与票据速查",
+  "keywords": "数电票XML和PDF区别,数电票OFD格式,电子发票报销必须存XML吗,电子凭证会计数据标准,铁路电子客票报销"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "商家只给我发了 PDF 发票，没有发 XML 怎么办？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "企业财务可登录全国统一规范电子税务局“税务数字账户 -> 发票查询统计 -> 全量发票查询”，输入购买方企业账户即可按日期一键批量导出所有收到数电票的 XML 原件，无需逐个找商家补发。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "XML 文件双击打开是一堆代码乱码，怎么快速看懂里面的金额？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "XML 本身是给财务软件读取的结构化代码。你可以直接把一批 XML 文件拖入本地浏览器解析工具（零上传、断网可用），1 秒内即可展开为清晰的发票明细表、自动标红重复号码并导出 Excel。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "OFD 文件在 Windows 上打不开怎么处理？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Windows 系统默认未内置 OFD 阅读器，可安装国产免费阅读器（如数科 OFD 阅读器、WPS 最新版）查看；若只需批量提取金额台账与拼版打印，可直接使用支持原生 OFD 解析的离线票据工具。"
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://lr-shur.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "实用速查百科",
+      "item": "https://lr-shur.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "数电票 XML/OFD/PDF 格式区别",
+      "item": "https://lr-shur.github.io/guides/einvoice-xml-ofd-pdf-guide.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2.2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">GUIDES · 实用速查库</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/">治愈实验室</a>
+        <a class="nav-link is-active" href="./index.html">速查百科 (25)</a>
+        <a class="nav-link" href="/studio/#web-tools">零上传工具 (7)</a>
+        <a class="nav-link" href="/studio/#software">离线桌面软件</a>
+        <a class="nav-link" href="/studio/#b2b-services">定制交付</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html">实用速查百科</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html#tax-invoice">财税与票据速查</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>数电票 XML/OFD/PDF 格式区别</span>
+      </nav>
+
+      <header class="guide-hero">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>GUIDE 02 · 财税与票据速查</span>
+        </div>
+        <h1>中国数电票 XML / OFD / PDF 三种格式区别与 2026 报销归档规范</h1>
+        <p class="guide-lead">随着数电票及铁路/民航电子客票全面普及，财务和员工经常同时收到 XML、OFD、PDF 三份文件。很多人习惯只下载 PDF 打印报销，这在 2026 年电子会计档案规范下存在明显合规隐患。</p>
+        <div class="meta-row">
+          <span class="badge badge--emerald">已核验 2026 标准</span>
+          <span class="badge">4 分钟速查</span>
+          <span>更新日期：2026-12-22</span>
+          <span>整理：小沭工具工坊编辑部</span>
+        </div>
+        <div class="facts-strip">
+          <div class="fact-cell">
+            <div class="fact-label">法定核心电子原件</div>
+            <div class="fact-value">含数字签名的 XML 源文件</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">国标版式文件</div>
+            <div class="fact-value">OFD（GB/T 33190）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">仅用于预览打印</div>
+            <div class="fact-value">PDF（不可单独作电子档案）</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">铁路/民航客运</div>
+            <div class="fact-value">全面电子化，180 天内开具</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="article-layout">
+        <article class="article-body">
+          <section id="format-matrix" class="content-section">
+            <h2>一、XML / OFD / PDF 三种格式核心能力对比</h2>
+            <p>三类文件服务于“机器处理”“国标版式查验”与“人眼通用打印”三种不同场景，法律归档地位并不等同。</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>对比维度</th><th>XML（结构化数据原件）</th><th>OFD（国标版式文件）</th><th>PDF（通用预览版式）</th></tr></thead>
+                <tbody>
+                  <tr><td>文件本质</td><td>纯文本结构化数据 + 税务数字签名，体积仅几 KB</td><td>中国自主标准版式文件（类似 ZIP 封装 XML + 矢量布局）</td><td>国际通用视觉版式，方便跨设备打开与打印</td></tr>
+                  <tr><td>数字签名与验真</td><td>原生内置完整签名与全量结构化要素</td><td>支持国产 OFD 阅读器（数科、福昕等）直接验证签章</td><td>不支持直接在线校验税务数字签名真伪</td></tr>
+                  <tr><td>数据提取准确率</td><td>100% 精准读取（无 OCR 误识风险）</td><td>高（可解析内嵌结构化 XML 或矢量文本）</td><td>中（遇扫描转图或字体子集易出现乱码或串行）</td></tr>
+                  <tr><td>单独入账归档</td><td>可以（财政部电子凭证数据标准核心原件）</td><td>需与 XML 原件或规范归档套件配套使用</td><td>不可以（仅有 PDF 或纸质打印件无法通过电子档案审计）</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="archive-rules" class="content-section">
+            <h2>二、2026 报销入账与归档实操铁律</h2>
+            <p>依据财政部《电子凭证会计数据标准—全面数字化的电子发票》及财会〔2020〕6 号文、DA/T 94—2022 电子会计档案管理规范，企业无论是否打印纸质件，核心都必须抓住 XML 源文件：</p>
+            <ul class="bullet-list">
+              <li>纯电子归档模式（推荐）：直接收集含数字签名的 XML 文件，配合系统自动查重、验真与入账状态回写，完全无需打印纸张。</li>
+              <li>纸电混合过渡模式：若公司内控仍要求贴纸质报销单，可打印 PDF/OFD 附在审批单后，但财务必须同步按凭证号归集保存对应的 XML 电子原件，形成“纸质审批 + XML 归档”双轨。</li>
+              <li>防重复报销校验：必须按 20 位全电发票号码建立全局唯一索引（Excel 台账或专业工具去重），避免员工先后把同一张票的 PDF 和 OFD 当两张票提交。</li>
+              <li>铁路与民航数电票提醒：铁路电子客票与航空电子行程单均已取消传统纸质报销凭证，出差人员需在行程结束后 180 天内通过 12306 或航司 App 导出 XML + PDF 一并提交财务。</li>
+            </ul>
+          </section>
+          <section id="xml-fields" class="content-section">
+            <h2>三、数电票 XML 常见关键节点速查</h2>
+            <p>如果团队需要用脚本或工具批量读取数电票 XML，以下为核心字段节点对照（不同票种在 TaxSupervisionInfo / BasicInformation 下略有差异，支持大小写兼容提取）：</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>业务含义</th><th>XML 典型标签名</th><th>字段格式说明</th></tr></thead>
+                <tbody>
+                  <tr><td>20 位全电发票号码</td><td>InvoiceNumber</td><td>20 位纯数字（第 1–2 位年份，第 3–4 位省代码）</td></tr>
+                  <tr><td>开票日期</td><td>IssueTime</td><td>YYYY-MM-DD（部分带时分秒）</td></tr>
+                  <tr><td>购买方名称 / 税号</td><td>BuyerName / BuyerIdNum</td><td>用于自动比对本公司抬头与 18 位统一社会信用代码</td></tr>
+                  <tr><td>销售方名称 / 税号</td><td>SellerName / SellerIdNum</td><td>识别消费商户与自动归类费用科目（差旅/餐饮/办公）</td></tr>
+                  <tr><td>合计不含税金额 / 税额</td><td>TotalAmWithoutTax / TotalTaxAm</td><td>高精度小数，需校验两者之和等于价税合计</td></tr>
+                  <tr><td>价税合计（小写/大写）</td><td>TotalTax-includedAmount / TaxIncludedAmountCn</td><td>报销实付核心金额字段</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="faq" class="content-section">
+            <h2>高频问答与实操排坑 (FAQ)</h2>
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>商家只给我发了 PDF 发票，没有发 XML 怎么办？</summary>
+                <div class="faq-answer">企业财务可登录全国统一规范电子税务局“税务数字账户 -&gt; 发票查询统计 -&gt; 全量发票查询”，输入购买方企业账户即可按日期一键批量导出所有收到数电票的 XML 原件，无需逐个找商家补发。</div>
+              </details>
+              <details class="faq-item">
+                <summary>XML 文件双击打开是一堆代码乱码，怎么快速看懂里面的金额？</summary>
+                <div class="faq-answer">XML 本身是给财务软件读取的结构化代码。你可以直接把一批 XML 文件拖入本地浏览器解析工具（零上传、断网可用），1 秒内即可展开为清晰的发票明细表、自动标红重复号码并导出 Excel。</div>
+              </details>
+              <details class="faq-item">
+                <summary>OFD 文件在 Windows 上打不开怎么处理？</summary>
+                <div class="faq-answer">Windows 系统默认未内置 OFD 阅读器，可安装国产免费阅读器（如数科 OFD 阅读器、WPS 最新版）查看；若只需批量提取金额台账与拼版打印，可直接使用支持原生 OFD 解析的离线票据工具。</div>
+              </details>
+            </div>
+          </section>
+          <section id="recommended-tools" class="cta-panel">
+            <h2>配套零上传在线工具与离线桌面软件</h2>
+            <p class="cta-sub">上述规格与排坑步骤可直接搭配小沭工具工坊同源工具使用：数据均在本地处理，零云端上传，免费工具即开即用。</p>
+            <div class="cta-grid">
+              <a class="cta-card" href="/tools/invoice-xml-check.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">数电票 XML 本地解析与查重器</div>
+                  <p class="cta-card-desc">拖拽多个 .xml 发票秒级解析抬头、税额、重复拦截，并支持一键导出 CSV。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/studio/#billcraft">
+                <div>
+                  <span class="badge badge--accent">¥19.9 一次买断</span>
+                  <div class="cta-card-title">BillCraft 票据工坊（PDF/OFD/XML 混合）</div>
+                  <p class="cta-card-desc">同时解析 PDF、OFD 与数电票 XML，自动生成 4 表公式 Excel 与 A4 拼版打印件。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+            </div>
+          </section>
+          <section class="related-section" aria-label="同专题延伸速查">
+            <h2>延伸速查指南</h2>
+            <div class="related-grid">
+              <a class="related-card" href="./vat-rates-formulas.html">
+                <div class="related-code">GUIDE 01 · 财税与票据速查</div>
+                <div class="related-title">2026 增值税常见税率（13%/9%/6%/0%）与小规模 1% 计算公式速查</div>
+              </a>
+              <a class="related-card" href="./reimbursement-a4-layout-spec.html">
+                <div class="related-code">GUIDE 03 · 财税与票据速查</div>
+                <div class="related-title">电子发票报销贴票 A4 拼版尺寸规范（二合一 / 四合一省纸标准）</div>
+              </a>
+              <a class="related-card" href="./rmb-uppercase-standard.html">
+                <div class="related-code">GUIDE 04 · 财税与票据速查</div>
+                <div class="related-title">人民币金额大写标准对照表与财务填写避坑规范（附零/整/拾规则）</div>
+              </a>
+              <a class="related-card" href="./excel-utf8-csv-garbled-fix.html">
+                <div class="related-code">GUIDE 11 · 办公表格与编码排坑</div>
+                <div class="related-title">中文 Excel 打开 UTF-8 CSV 乱码原因分析与 UTF-8-BOM 根治方案</div>
+              </a>
+            </div>
+          </section>
+        </article>
+
+        <aside class="sidebar" aria-label="页内导航与快捷工具">
+          <div class="side-box">
+            <h2 class="side-title">本页目录</h2>
+            <ul class="toc-list">
+            <li><a href="#format-matrix">一、XML / OFD / PDF 三种格式核心能力对比</a></li>
+            <li><a href="#archive-rules">二、2026 报销入账与归档实操铁律</a></li>
+            <li><a href="#xml-fields">三、数电票 XML 常见关键节点速查</a></li>
+            <li><a href="#faq">高频问答 (FAQ)</a></li>
+            <li><a href="#recommended-tools">配套零上传工具</a></li>
+            </ul>
+          </div>
+          <div class="side-box side-cta">
+            <h2 class="side-title">直接动手处理</h2>
+            <p>拖拽多个 .xml 发票秒级解析抬头、税额、重复拦截，并支持一键导出 CSV。</p>
+            <a class="side-btn" href="/tools/invoice-xml-check.html">打开：数电票 XML 本地解析与查重器</a>
+          </div>
+          <div class="side-box">
+            <h2 class="side-title">全站速查分类</h2>
+            <ul class="toc-list">
+              <li><a href="./index.html#tax-invoice">01 · 财税与票据速查 (5)</a></li>
+              <li><a href="./index.html#photo-privacy">02 · 证件照与图片隐私 (5)</a></li>
+              <li><a href="./index.html#office-data">03 · 办公表格与编码排坑 (5)</a></li>
+              <li><a href="./index.html#media-creator">04 · 音视频与自媒体规格 (5)</a></li>
+              <li><a href="./index.html#dev-2027">05 · 程序员与 2027 效率 (5)</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>小沭工具工坊 · XiaoShu Studio</strong> — 纯本地离线软件、零上传浏览器工具与常青效率速查库 · 零外部 CDN · 零追踪广告
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">全部 25 篇速查指南</a>
+        <a href="/studio/#web-tools">7 款免费工具</a>
+        <a href="/studio/#software">桌面软件买断</a>
+        <a href="./sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.copy-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          var btn = this;
+          var pre = btn.closest('.code-box').querySelector('pre');
+          if (!pre) return;
+          var text = pre.innerText || pre.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

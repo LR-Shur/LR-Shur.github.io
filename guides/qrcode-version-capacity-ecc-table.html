@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纯静态二维码 Version 1–40 字节容量与纠错等级 L/M/Q/H 选型对照 · 小沭实用速查库</title>
+  <meta name="description" content="严格依据 ISO/IEC 18004 标准的纯静态二维码技术速查：Version 1 至 Version 40 矩阵点数、纠错等级 L(7%)/M(15%)/Q(25%)/H(30%) 最大字节与汉字容量、Wi-Fi 扫码连接格式及永久静态码 vs 活码避坑。">
+  <meta name="keywords" content="二维码容量对照表,二维码纠错等级LMQH,静态二维码永久免费,WiFi二维码格式,二维码印刷最小尺寸">
+  <link rel="canonical" href="https://lr-shur.github.io/guides/qrcode-version-capacity-ecc-table.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="小沭工具工坊 · XiaoShu Studio">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="纯静态二维码 Version 1–40 字节容量与纠错等级 L/M/Q/H 选型对照">
+  <meta property="og:description" content="严格依据 ISO/IEC 18004 标准的纯静态二维码技术速查：Version 1 至 Version 40 矩阵点数、纠错等级 L(7%)/M(15%)/Q(25%)/H(30%) 最大字节与汉字容量、Wi-Fi 扫码连接格式及永久静态码 vs 活码避坑。">
+  <meta property="og:url" content="https://lr-shur.github.io/guides/qrcode-version-capacity-ecc-table.html">
+  <link rel="stylesheet" href="./guides.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "纯静态二维码 Version 1–40 字节容量与纠错等级 L/M/Q/H 选型对照",
+  "description": "严格依据 ISO/IEC 18004 标准的纯静态二维码技术速查：Version 1 至 Version 40 矩阵点数、纠错等级 L(7%)/M(15%)/Q(25%)/H(30%) 最大字节与汉字容量、Wi-Fi 扫码连接格式及永久静态码 vs 活码避坑。",
+  "inLanguage": "zh-CN",
+  "datePublished": "2026-12-22",
+  "dateModified": "2026-12-22",
+  "author": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "小沭工具工坊 (XiaoShu Studio)",
+    "url": "https://lr-shur.github.io/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://lr-shur.github.io/guides/qrcode-version-capacity-ecc-table.html"
+  },
+  "articleSection": "程序员与 2027 效率速查",
+  "keywords": "二维码容量对照表,二维码纠错等级LMQH,静态二维码永久免费,WiFi二维码格式,二维码印刷最小尺寸"
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "怎么辨别自己生成的二维码是“永久静态码”还是会过期的“套路活码”？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "拿微信或普通扫码器扫一下看它跳向哪里：如果直接展示你的目标网址、Wi-Fi 或纯文本，就是 100% 永久静态码；如果网址变成了某个陌生第三方短链域名（如 xxx.cn/abc），那就是对方服务器控制的活码，一旦停服或欠费印出去的物料全部作废。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "印刷二维码最小可以印多小？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "近距离名片/包装盒（扫码距离 15–25 cm）建议不小于 20 x 20 mm（网址短、V2–V4 为佳）；海报远距离扫码可按“二维码边长 >= 扫码距离 / 10”估算，并且务必导出矢量 SVG 或 >= 300 DPI 高清 PNG，四周留足白边。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "深色背景上放白色二维码（反色二维码）能扫出来吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "强烈不建议。老旧扫码枪和部分手机低光环境下对反色二维码识别率极差，最稳妥的印刷规范永远是“深色前景色块（对比度 >= 7:1）+ 纯白或极浅背景 + 4 模块留白静区”。"
+      }
+    }
+  ]
+}
+</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://lr-shur.github.io/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "实用速查百科",
+      "item": "https://lr-shur.github.io/guides/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "二维码容量与纠错等级对照",
+      "item": "https://lr-shur.github.io/guides/qrcode-version-capacity-ecc-table.html"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F8F8F6" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16"/>
+            <path d="M4 12h10"/>
+            <path d="M4 17h16"/>
+            <circle cx="19" cy="12" r="2.2" fill="#C86D3B" stroke="none"/>
+          </svg>
+        </span>
+        <span>小沭工具工坊</span>
+        <span class="brand-sub">GUIDES · 实用速查库</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="/">治愈实验室</a>
+        <a class="nav-link is-active" href="./index.html">速查百科 (25)</a>
+        <a class="nav-link" href="/studio/#web-tools">零上传工具 (7)</a>
+        <a class="nav-link" href="/studio/#software">离线桌面软件</a>
+        <a class="nav-link" href="/studio/#b2b-services">定制交付</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html">实用速查百科</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="./index.html#dev-2027">程序员与 2027 效率速查</a>
+        <span class="breadcrumb-sep">/</span>
+        <span>二维码容量与纠错等级对照</span>
+      </nav>
+
+      <header class="guide-hero">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>GUIDE 23 · 程序员与 2027 效率速查</span>
+        </div>
+        <h1>纯静态二维码 Version 1–40 字节容量与纠错等级 L/M/Q/H 选型对照</h1>
+        <p class="guide-lead">许多商用活码平台用“免费生成”吸引你印了几千张宣传单，7 天后突然停机弹窗要求续费几百元年费。了解 ISO/IEC 18004 纯静态二维码的容量与纠错原理，自己本地生成永不过期、零第三方跳转追踪的矢量 SVG 二维码。</p>
+        <div class="meta-row">
+          <span class="badge badge--emerald">已核验 2026 标准</span>
+          <span class="badge">4 分钟速查</span>
+          <span>更新日期：2026-12-22</span>
+          <span>整理：小沭工具工坊编辑部</span>
+        </div>
+        <div class="facts-strip">
+          <div class="fact-cell">
+            <div class="fact-label">国际标准号</div>
+            <div class="fact-value">ISO/IEC 18004</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">四档纠错恢复率</div>
+            <div class="fact-value">L 7% / M 15% / Q 25% / H 30%</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">静区白边底线</div>
+            <div class="fact-value">四周至少保留 4 个模块宽度 (Quiet Zone)</div>
+          </div>
+          <div class="fact-cell">
+            <div class="fact-label">静态码本质优势</div>
+            <div class="fact-value">内容直编进黑白点阵，永不过期零月费</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="article-layout">
+        <article class="article-body">
+          <section id="ecc-table" class="content-section">
+            <h2>一、四档纠错等级（L / M / Q / H）选型对照表</h2>
+            <p>QR 码基于里德-所罗门（Reed-Solomon）纠错算法。纠错等级越高，抗污损能力越强（甚至可在中心叠放 Logo），但相同内容下二维码黑点也会更密集：</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>纠错等级</th><th>最大可恢复面积比例</th><th>点阵密度</th><th>推荐实战场景</th></tr></thead>
+                <tbody>
+                  <tr><td>L (Low)</td><td>约 7%</td><td>最稀疏（极易远距离扫出）</td><td>屏幕展示、超长链接或大段纯文本、干净室内电子屏</td></tr>
+                  <tr><td>M (Medium，最通用)</td><td>约 15%</td><td>均衡适中</td><td>常规印刷宣传单、名片、快递标签、货位标牌默认首选</td></tr>
+                  <tr><td>Q (Quartile)</td><td>约 25%</td><td>较密</td><td>工业车间设备铭牌、户外易磨损防雨贴纸</td></tr>
+                  <tr><td>H (High)</td><td>约 30%</td><td>最密集</td><td>需要在二维码正中心叠加品牌小 Logo，或恶劣户外磨损环境</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="version-capacity" class="content-section">
+            <h2>二、代表性 Version 矩阵尺寸与最大字节/UTF-8 汉字容量表</h2>
+            <p>QR 码共有 Version 1（21x21 模块）至 Version 40（177x177 模块），版本号每加 1，宽高各增加 4 个模块。UTF-8 编码下每个常见汉字占 3 字节：</p>
+            <div class="table-wrap">
+              <table class="spec-table">
+                <thead><tr><th>版本号 (矩阵点数)</th><th>L (7%) 字节容量</th><th>M (15%) 字节容量</th><th>Q (25%) 字节容量</th><th>H (30%) 字节容量</th><th>M 档约合纯汉字数</th></tr></thead>
+                <tbody>
+                  <tr><td>V1 (21 x 21)</td><td>17 B</td><td>14 B</td><td>11 B</td><td>7 B</td><td>约 4 字</td></tr>
+                  <tr><td>V3 (29 x 29)</td><td>53 B</td><td>42 B</td><td>32 B</td><td>24 B</td><td>约 14 字</td></tr>
+                  <tr><td>V5 (37 x 37)</td><td>106 B</td><td>84 B</td><td>60 B</td><td>44 B</td><td>约 28 字</td></tr>
+                  <tr><td>V10 (57 x 57)</td><td>271 B</td><td>213 B</td><td>151 B</td><td>119 B</td><td>约 71 字</td></tr>
+                  <tr><td>V20 (97 x 97)</td><td>858 B</td><td>666 B</td><td>482 B</td><td>382 B</td><td>约 222 字</td></tr>
+                  <tr><td>V40 (177 x 177)</td><td>2,953 B</td><td>2,331 B</td><td>1,663 B</td><td>1,273 B</td><td>约 777 字</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="wifi-vcard" class="content-section">
+            <h2>三、无需 App 直连 Wi-Fi 与电子名片（vCard）标准文本协议</h2>
+            <p>iOS 相机与主流安卓相机均原生支持识别以下标准纯文本协议，直接生成静态二维码打印贴在店里或名片上即可永久使用：</p>
+            <div class="code-box">
+              <div class="code-head">
+                <span>静态二维码标准负载格式</span>
+                <button class="copy-btn" type="button">复制内容</button>
+              </div>
+              <pre><code># 1. 手机扫码一键连 Wi-Fi（WPA/WPA2）
+WIFI:T:WPA;S:MyStudio_5G;P:YourPassword2026;;
+
+# 2. 手机扫码一键存通讯录（vCard 3.0）
+BEGIN:VCARD
+VERSION:3.0
+N:小沭;;;
+FN:小沭工具工坊
+ORG:XiaoShu Studio
+TEL;TYPE=CELL:13800138000
+EMAIL:hello@example.com
+URL:https://example.com
+END:VCARD</code></pre>
+            </div>
+          </section>
+          <section id="faq" class="content-section">
+            <h2>高频问答与实操排坑 (FAQ)</h2>
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>怎么辨别自己生成的二维码是“永久静态码”还是会过期的“套路活码”？</summary>
+                <div class="faq-answer">拿微信或普通扫码器扫一下看它跳向哪里：如果直接展示你的目标网址、Wi-Fi 或纯文本，就是 100% 永久静态码；如果网址变成了某个陌生第三方短链域名（如 xxx.cn/abc），那就是对方服务器控制的活码，一旦停服或欠费印出去的物料全部作废。</div>
+              </details>
+              <details class="faq-item">
+                <summary>印刷二维码最小可以印多小？</summary>
+                <div class="faq-answer">近距离名片/包装盒（扫码距离 15–25 cm）建议不小于 20 x 20 mm（网址短、V2–V4 为佳）；海报远距离扫码可按“二维码边长 &gt;= 扫码距离 / 10”估算，并且务必导出矢量 SVG 或 &gt;= 300 DPI 高清 PNG，四周留足白边。</div>
+              </details>
+              <details class="faq-item">
+                <summary>深色背景上放白色二维码（反色二维码）能扫出来吗？</summary>
+                <div class="faq-answer">强烈不建议。老旧扫码枪和部分手机低光环境下对反色二维码识别率极差，最稳妥的印刷规范永远是“深色前景色块（对比度 &gt;= 7:1）+ 纯白或极浅背景 + 4 模块留白静区”。</div>
+              </details>
+            </div>
+          </section>
+          <section id="recommended-tools" class="cta-panel">
+            <h2>配套零上传在线工具与离线桌面软件</h2>
+            <p class="cta-sub">上述规格与排坑步骤可直接搭配小沭工具工坊同源工具使用：数据均在本地处理，零云端上传，免费工具即开即用。</p>
+            <div class="cta-grid">
+              <a class="cta-card" href="/tools/qrcode-studio.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">零追踪永久二维码生成器（SVG / PNG）</div>
+                  <p class="cta-card-desc">纯原生前端直出静态二维码，支持网址/Wi-Fi/vCard 与完整中文，永不过期免费导出矢量 SVG。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/tools/image-privacy.html">
+                <div>
+                  <span class="badge badge--emerald">免费零上传</span>
+                  <div class="cta-card-title">图片格式优化与批量压缩工具</div>
+                  <p class="cta-card-desc">将生成的二维码与宣传图一起本地压缩优化并清除元数据。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+              <a class="cta-card" href="/studio/#docforge">
+                <div>
+                  <span class="badge badge--accent">¥14.9 一次买断</span>
+                  <div class="cta-card-title">DocForge 纸墨工坊</div>
+                  <p class="cta-card-desc">离线排版打印说明书与产品 PDF，附规范批量重命名。</p>
+                </div>
+                <span class="cta-card-go">立即前往 &rarr;</span>
+              </a>
+            </div>
+          </section>
+          <section class="related-section" aria-label="同专题延伸速查">
+            <h2>延伸速查指南</h2>
+            <div class="related-grid">
+              <a class="related-card" href="./inventory-safety-stock-formulas.html">
+                <div class="related-code">GUIDE 13 · 办公表格与编码排坑</div>
+                <div class="related-title">仓库进销存安全库存、再订货点（ROP）与库存周转率预警公式</div>
+              </a>
+              <a class="related-card" href="./webp-jpg-png-format-guide.html">
+                <div class="related-code">GUIDE 10 · 证件照与图片隐私速查</div>
+                <div class="related-title">WebP / JPG / PNG 图片格式画质、透明度与体积选型实战指南</div>
+              </a>
+              <a class="related-card" href="./photo-print-5inch-6inch-a4.html">
+                <div class="related-code">GUIDE 07 · 证件照与图片隐私速查</div>
+                <div class="related-title">5 寸 / 6 寸 / A4 证件照冲印排版规格与张数计算指南</div>
+              </a>
+              <a class="related-card" href="./batch-rename-windows-reserved-names.html">
+                <div class="related-code">GUIDE 15 · 办公表格与编码排坑</div>
+                <div class="related-title">文件批量重命名命名规范与 Windows 保留字 / 非法字符避坑清单</div>
+              </a>
+            </div>
+          </section>
+        </article>
+
+        <aside class="sidebar" aria-label="页内导航与快捷工具">
+          <div class="side-box">
+            <h2 class="side-title">本页目录</h2>
+            <ul class="toc-list">
+            <li><a href="#ecc-table">一、四档纠错等级（L / M / Q / H）选型对照表</a></li>
+            <li><a href="#version-capacity">二、代表性 Version 矩阵尺寸与最大字节/UTF-8 汉字容量表</a></li>
+            <li><a href="#wifi-vcard">三、无需 App 直连 Wi-Fi 与电子名片（vCard）标准文本协议</a></li>
+            <li><a href="#faq">高频问答 (FAQ)</a></li>
+            <li><a href="#recommended-tools">配套零上传工具</a></li>
+            </ul>
+          </div>
+          <div class="side-box side-cta">
+            <h2 class="side-title">直接动手处理</h2>
+            <p>纯原生前端直出静态二维码，支持网址/Wi-Fi/vCard 与完整中文，永不过期免费导出矢量 SVG。</p>
+            <a class="side-btn" href="/tools/qrcode-studio.html">打开：零追踪永久二维码生成器（SVG / PNG）</a>
+          </div>
+          <div class="side-box">
+            <h2 class="side-title">全站速查分类</h2>
+            <ul class="toc-list">
+              <li><a href="./index.html#tax-invoice">01 · 财税与票据速查 (5)</a></li>
+              <li><a href="./index.html#photo-privacy">02 · 证件照与图片隐私 (5)</a></li>
+              <li><a href="./index.html#office-data">03 · 办公表格与编码排坑 (5)</a></li>
+              <li><a href="./index.html#media-creator">04 · 音视频与自媒体规格 (5)</a></li>
+              <li><a href="./index.html#dev-2027">05 · 程序员与 2027 效率 (5)</a></li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>小沭工具工坊 · XiaoShu Studio</strong> — 纯本地离线软件、零上传浏览器工具与常青效率速查库 · 零外部 CDN · 零追踪广告
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">全部 25 篇速查指南</a>
+        <a href="/studio/#web-tools">7 款免费工具</a>
+        <a href="/studio/#software">桌面软件买断</a>
+        <a href="./sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btns = document.querySelectorAll('.copy-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function () {
+          var btn = this;
+          var pre = btn.closest('.code-box').querySelector('pre');
+          if (!pre) return;
+          var text = pre.innerText || pre.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = '已复制';
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
